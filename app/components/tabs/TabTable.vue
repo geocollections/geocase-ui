@@ -1,3 +1,245 @@
+<script setup lang="ts">
+import ImageWrapper from "~/components/image/ImageWrapper.vue";
+import HeaderControls from "~/components/tables/HeaderControls.vue";
+import PaginationControls from "~/components/tables/PaginationControls.vue";
+import ExportControls from "~/components/tables/ExportControls.vue";
+import SearchEmptyState from "~/components/search/SearchEmptyState.vue";
+import { useSearchStore } from "~/stores/search";
+
+defineOptions({ name: "TabTable" });
+
+const props = defineProps({
+  responseResults: { type: Array, required: true },
+  responseResultsCount: { type: Number, required: true },
+  page: { type: Number, required: true },
+  paginateBy: { type: Number, required: true },
+  sortBy: { type: Array, required: true },
+  sortDesc: { type: Array, required: true },
+  isLoading: { type: Boolean, default: false },
+  tabIndex: { type: Number, default: 0 },
+});
+
+const emit = defineEmits([
+  "sortBy:changed",
+  "sortDesc:changed",
+  "update:page",
+  "update:paginateBy",
+  "open:gallery",
+]);
+
+const { t } = useI18n();
+
+const searchStore = useSearchStore();
+const { isTableHeaderFixed, getAllShownTableHeaders, translatedTableHeaders } =
+  storeToRefs(searchStore);
+const { updateTableHeaders, resetTableHeaders, updateTableHeaderFixedState } =
+  searchStore;
+
+const tableDensity = ref(2);
+const updateTableDensity = () => {
+  const width = window.innerWidth;
+  tableDensity.value =
+    width >= 1920
+      ? 4
+      : width >= 1536
+        ? 3
+        : width >= 1280
+          ? 2
+          : width >= 1024
+            ? 1
+            : 0;
+};
+
+onMounted(() => {
+  updateTableDensity();
+  window.addEventListener("resize", updateTableDensity);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", updateTableDensity);
+});
+
+const responsiveHeaders = computed(() => {
+  const headers = getAllShownTableHeaders.value.filter(
+    (header) => !["icon", "url"].includes(header.value),
+  );
+  if (tableDensity.value >= 2) {
+    const additionalPriorities =
+      tableDensity.value === 2
+        ? []
+        : tableDensity.value === 3
+          ? ["recordbasis", "collectorname", "datasetowner", "providername"]
+          : [
+              "recordbasis",
+              "collectorname",
+              "datasetowner",
+              "providername",
+              "gatheringareas",
+              "country_code",
+              "coordinates",
+              "highertaxa",
+            ];
+    const shownValues = new Set(headers.map((header) => header.value));
+    const additionalHeaders = translatedTableHeaders.value.filter(
+      (header) =>
+        additionalPriorities.includes(header.value) &&
+        !shownValues.has(header.value),
+    );
+    const priority = [
+      "unitid",
+      "fullscientificname",
+      "country",
+      "locality",
+      "collectioncode",
+      "highertaxon",
+      "stratigraphy",
+      "recordURI",
+      ...additionalPriorities,
+    ];
+    const priorityOrder = new Map(
+      priority.map((value, index) => [value, index]),
+    );
+    const sorted = [
+      ...headers,
+      ...additionalHeaders.sort(
+        (left, right) =>
+          (priorityOrder.get(left.value) ?? priority.length) -
+          (priorityOrder.get(right.value) ?? priority.length),
+      ),
+    ].sort(
+      (left, right) =>
+        (priorityOrder.get(left.value) ?? priority.length) -
+        (priorityOrder.get(right.value) ?? priority.length),
+    );
+
+    return sorted.slice(
+      0,
+      tableDensity.value === 2 ? 6 : tableDensity.value === 3 ? 8 : 10,
+    );
+  }
+
+  const priority =
+    tableDensity.value === 0
+      ? ["unitid", "fullscientificname", "country", "locality"]
+      : [
+          "unitid",
+          "fullscientificname",
+          "country",
+          "locality",
+          "collectioncode",
+          "highertaxon",
+          "stratigraphy",
+          "recordURI",
+        ];
+  const priorityOrder = new Map(priority.map((value, index) => [value, index]));
+
+  return headers
+    .sort(
+      (left, right) =>
+        (priorityOrder.get(left.value) ?? priority.length) -
+        (priorityOrder.get(right.value) ?? priority.length),
+    )
+    .slice(0, tableDensity.value === 0 ? 2 : 4);
+});
+
+const hasPageImages = computed(() =>
+  props.responseResults.some((item) => item.images?.some(Boolean)),
+);
+
+const tableColumns = computed(() => {
+  const columns = responsiveHeaders.value.map((header) => ({
+    accessorKey: header.value,
+    header: header.text,
+    enableSorting: header.sortable !== false,
+    meta: {
+      class: {
+        th: [
+          header.align === "center" ? "tw:text-center" : "",
+          header.value === "unitid"
+            ? "tw:sticky tw:left-0 tw:z-20 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
+            : "",
+        ].join(" "),
+        td: [
+          header.align === "center" ? "tw:text-center" : "",
+          header.value === "unitid"
+            ? "tw:sticky tw:left-0 tw:z-10 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
+            : "",
+          "tw:whitespace-normal tw:break-words",
+        ].join(" "),
+      },
+    },
+  }));
+  return [
+    ...columns.filter((column) => column.accessorKey === "unitid"),
+    ...(tableDensity.value > 0
+      ? [
+          {
+            accessorKey: "preview",
+            header: t("search.tab.images"),
+            enableSorting: false,
+            meta: {
+              class: {
+                th: hasPageImages.value ? "tw:w-20" : "tw:w-20 tw:invisible",
+                td: hasPageImages.value ? "" : "tw:invisible",
+              },
+            },
+          },
+        ]
+      : []),
+    ...columns.filter((column) => column.accessorKey !== "unitid"),
+  ];
+});
+
+const tableSort = computed(() =>
+  props.sortBy.map((id, index) => ({
+    id,
+    desc: Boolean(props.sortDesc[index]),
+  })),
+);
+
+const tableOptions = computed(() => ({
+  page: props.page,
+  itemsPerPage: props.paginateBy,
+}));
+
+const tablePagination = computed(() => ({
+  page: props.page,
+  itemsLength: props.responseResultsCount,
+  pageCount: Math.max(
+    1,
+    Math.ceil(props.responseResultsCount / props.paginateBy),
+  ),
+  pageStart: (props.page - 1) * props.paginateBy,
+  pageStop: Math.min(props.page * props.paginateBy, props.responseResultsCount),
+}));
+
+function updateTableSort(sort = []) {
+  emit(
+    "sortBy:changed",
+    sort.map((item) => item.id),
+  );
+  emit(
+    "sortDesc:changed",
+    sort.map((item) => item.desc),
+  );
+}
+
+function handleHeadersChange(header) {
+  let visibleHeaders = getAllShownTableHeaders.value.map((item) => item.value);
+
+  visibleHeaders = visibleHeaders.includes(header.value)
+    ? visibleHeaders.filter((value) => value !== header.value)
+    : [...visibleHeaders, header.value];
+
+  updateTableHeaders(visibleHeaders);
+}
+
+function updateTableOptions(options) {
+  if (props.page !== options.page) emit("update:page", options.page);
+  if (props.paginateBy !== options.itemsPerPage)
+    emit("update:paginateBy", options.itemsPerPage);
+}
+</script>
+
 <template>
   <section>
     <div
@@ -344,263 +586,3 @@
     </div>
   </section>
 </template>
-
-<script>
-import { onBeforeUnmount, onMounted, ref } from "vue";
-import { mapActions, mapState } from "pinia";
-import { useSearchStore } from "@/stores/search";
-import ImageWrapper from "@/components/image/ImageWrapper.vue";
-import HeaderControls from "@/components/tables/HeaderControls.vue";
-import PaginationControls from "@/components/tables/PaginationControls.vue";
-import ExportControls from "@/components/tables/ExportControls.vue";
-import SearchEmptyState from "@/components/search/SearchEmptyState.vue";
-
-export default {
-  name: "TabTable",
-  setup() {
-    const tableDensity = ref(2);
-    const updateTableDensity = () => {
-      const width = window.innerWidth;
-      tableDensity.value =
-        width >= 1920
-          ? 4
-          : width >= 1536
-            ? 3
-            : width >= 1280
-              ? 2
-              : width >= 1024
-                ? 1
-                : 0;
-    };
-
-    onMounted(() => {
-      updateTableDensity();
-      window.addEventListener("resize", updateTableDensity);
-    });
-    onBeforeUnmount(() => {
-      window.removeEventListener("resize", updateTableDensity);
-    });
-
-    return { tableDensity };
-  },
-  components: {
-    SearchEmptyState,
-    ImageWrapper,
-    ExportControls,
-    PaginationControls,
-    HeaderControls,
-  },
-  emits: [
-    "sortBy:changed",
-    "sortDesc:changed",
-    "update:page",
-    "update:paginateBy",
-    "open:gallery",
-  ],
-  props: {
-    responseResults: { type: Array, required: true },
-    responseResultsCount: { type: Number, required: true },
-    page: { type: Number, required: true },
-    paginateBy: { type: Number, required: true },
-    sortBy: { type: Array, required: true },
-    sortDesc: { type: Array, required: true },
-    isLoading: { type: Boolean, default: false },
-    tabIndex: { type: Number, default: 0 },
-  },
-  computed: {
-    responsiveHeaders() {
-      const headers = this.getAllShownTableHeaders.filter(
-        (header) => !["icon", "url"].includes(header.value),
-      );
-      if (this.tableDensity >= 2) {
-        const additionalPriorities =
-          this.tableDensity === 2
-            ? []
-            : this.tableDensity === 3
-              ? ["recordbasis", "collectorname", "datasetowner", "providername"]
-              : [
-                  "recordbasis",
-                  "collectorname",
-                  "datasetowner",
-                  "providername",
-                  "gatheringareas",
-                  "country_code",
-                  "coordinates",
-                  "highertaxa",
-                ];
-        const shownValues = new Set(headers.map((header) => header.value));
-        const additionalHeaders = this.translatedTableHeaders.filter(
-          (header) =>
-            additionalPriorities.includes(header.value) &&
-            !shownValues.has(header.value),
-        );
-        const priority = [
-          "unitid",
-          "fullscientificname",
-          "country",
-          "locality",
-          "collectioncode",
-          "highertaxon",
-          "stratigraphy",
-          "recordURI",
-          ...additionalPriorities,
-        ];
-        const priorityOrder = new Map(
-          priority.map((value, index) => [value, index]),
-        );
-        const responsiveHeaders = [
-          ...headers,
-          ...additionalHeaders.sort(
-            (left, right) =>
-              (priorityOrder.get(left.value) ?? priority.length) -
-              (priorityOrder.get(right.value) ?? priority.length),
-          ),
-        ].sort(
-          (left, right) =>
-            (priorityOrder.get(left.value) ?? priority.length) -
-            (priorityOrder.get(right.value) ?? priority.length),
-        );
-
-        return responsiveHeaders.slice(
-          0,
-          this.tableDensity === 2 ? 6 : this.tableDensity === 3 ? 8 : 10,
-        );
-      }
-
-      const priority =
-        this.tableDensity === 0
-          ? ["unitid", "fullscientificname", "country", "locality"]
-          : [
-              "unitid",
-              "fullscientificname",
-              "country",
-              "locality",
-              "collectioncode",
-              "highertaxon",
-              "stratigraphy",
-              "recordURI",
-            ];
-      const priorityOrder = new Map(
-        priority.map((value, index) => [value, index]),
-      );
-
-      return headers
-        .sort(
-          (left, right) =>
-            (priorityOrder.get(left.value) ?? priority.length) -
-            (priorityOrder.get(right.value) ?? priority.length),
-        )
-        .slice(0, this.tableDensity === 0 ? 2 : 4);
-    },
-    hasPageImages() {
-      return this.responseResults.some((item) => item.images?.some(Boolean));
-    },
-    tableColumns() {
-      const columns = this.responsiveHeaders.map((header) => ({
-        accessorKey: header.value,
-        header: header.text,
-        enableSorting: header.sortable !== false,
-        meta: {
-          class: {
-            th: [
-              header.align === "center" ? "tw:text-center" : "",
-              header.value === "unitid"
-                ? "tw:sticky tw:left-0 tw:z-20 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
-                : "",
-            ].join(" "),
-            td: [
-              header.align === "center" ? "tw:text-center" : "",
-              header.value === "unitid"
-                ? "tw:sticky tw:left-0 tw:z-10 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
-                : "",
-              "tw:whitespace-normal tw:break-words",
-            ].join(" "),
-          },
-        },
-      }));
-      return [
-        ...columns.filter((column) => column.accessorKey === "unitid"),
-        ...(this.tableDensity > 0
-          ? [
-              {
-                accessorKey: "preview",
-                header: this.$t("search.tab.images"),
-                enableSorting: false,
-                meta: {
-                  class: {
-                    th: this.hasPageImages ? "tw:w-20" : "tw:w-20 tw:invisible",
-                    td: this.hasPageImages ? "" : "tw:invisible",
-                  },
-                },
-              },
-            ]
-          : []),
-        ...columns.filter((column) => column.accessorKey !== "unitid"),
-      ];
-    },
-    tableSort() {
-      return this.sortBy.map((id, index) => ({
-        id,
-        desc: Boolean(this.sortDesc[index]),
-      }));
-    },
-    tableOptions() {
-      return { page: this.page, itemsPerPage: this.paginateBy };
-    },
-    tablePagination() {
-      return {
-        page: this.page,
-        itemsLength: this.responseResultsCount,
-        pageCount: Math.max(
-          1,
-          Math.ceil(this.responseResultsCount / this.paginateBy),
-        ),
-        pageStart: (this.page - 1) * this.paginateBy,
-        pageStop: Math.min(
-          this.page * this.paginateBy,
-          this.responseResultsCount,
-        ),
-      };
-    },
-    ...mapState(useSearchStore, [
-      "isTableHeaderFixed",
-      "getAllShownTableHeaders",
-      "translatedTableHeaders",
-    ]),
-  },
-  methods: {
-    ...mapActions(useSearchStore, [
-      "resetSearch",
-      "updateTableHeaders",
-      "resetTableHeaders",
-      "updateTableHeaderFixedState",
-    ]),
-    updateTableSort(sort = []) {
-      this.$emit(
-        "sortBy:changed",
-        sort.map((item) => item.id),
-      );
-      this.$emit(
-        "sortDesc:changed",
-        sort.map((item) => item.desc),
-      );
-    },
-    handleHeadersChange(header) {
-      let visibleHeaders = this.getAllShownTableHeaders.map(
-        (item) => item.value,
-      );
-
-      visibleHeaders = visibleHeaders.includes(header.value)
-        ? visibleHeaders.filter((value) => value !== header.value)
-        : [...visibleHeaders, header.value];
-
-      this.updateTableHeaders(visibleHeaders);
-    },
-    updateTableOptions(options) {
-      if (this.page !== options.page) this.$emit("update:page", options.page);
-      if (this.paginateBy !== options.itemsPerPage)
-        this.$emit("update:paginateBy", options.itemsPerPage);
-    },
-  },
-};
-</script>
