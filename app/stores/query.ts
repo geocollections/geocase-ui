@@ -1,10 +1,11 @@
+import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
 
 export const ageFilters = [
     "age_min",
     "age_max",
     "age_unit",
-]
+] as const;
 
 export const inputFilters = [
     "q",
@@ -12,7 +13,7 @@ export const inputFilters = [
     "stratigraphy",
     "locality",
     "unitid",
-]
+] as const;
 
 export const filters = [
     "recordbasis",
@@ -23,7 +24,9 @@ export const filters = [
     "datasetowner",
     "providername",
     "providercountry"
-];
+] as const;
+
+export type FilterField = (typeof filters)[number];
 
 export const useQueryStore = defineStore('query', () => {
     const age = reactive<{age_min?: number; age_max?: number; age_unit: string}>({
@@ -41,14 +44,14 @@ export const useQueryStore = defineStore('query', () => {
     });
 
     const selectedFilters = reactive({
-        recordbasis: new Set(),
-        kindofunit: new Set(),
-        highertaxon: new Set(),
-        type_status: new Set(),
-        country: new Set(),
-        datasetowner: new Set(),
-        providername: new Set(),
-        providercountry: new Set()
+        recordbasis: new Set<string>(),
+        kindofunit: new Set<string>(),
+        highertaxon: new Set<string>(),
+        type_status: new Set<string>(),
+        country: new Set<string>(),
+        datasetowner: new Set<string>(),
+        providername: new Set<string>(),
+        providercountry: new Set<string>()
     });
 
     const hasActiveFilters = computed(() => {
@@ -79,23 +82,25 @@ export const useQueryStore = defineStore('query', () => {
         age.age_unit = "My";
     };
 
-    const readQueryParams = (urlQueryParams: unknown) => {
+    const readQueryParams = (urlQueryParams: LocationQuery) => {
         if (!urlQueryParams) {
             return;
         }
     
         for (const field of filters) {
             const queryParams = urlQueryParams[field];
-            if (!queryParams) {
+            if (typeof queryParams !== "string" || !queryParams) {
                 continue;
             }
             
-            Array.from(queryParams.matchAll(/"([^"]+)"/g), match => selectedFilters[field].add(match[1]!));
+            for (const match of queryParams.matchAll(/"([^"]+)"/g)) {
+                selectedFilters[field].add(match[1]!);
+            }
         }
 
         for (const field of inputFilters) {
             const queryParams = urlQueryParams[field];
-            if (!queryParams) {
+            if (typeof queryParams !== "string" || !queryParams) {
                 continue;
             }
 
@@ -104,11 +109,15 @@ export const useQueryStore = defineStore('query', () => {
 
         for (const field of ageFilters) {
             const queryParams = urlQueryParams[field];
-            if (!queryParams) {
+            if (typeof queryParams !== "string" || !queryParams) {
                 continue;
             }
 
-            age[field] = queryParams;
+            if (field === "age_unit") {
+                age[field] = queryParams;
+            } else if (Number.isFinite(Number(queryParams))) {
+                age[field] = Number(queryParams);
+            }
         }
     };
 

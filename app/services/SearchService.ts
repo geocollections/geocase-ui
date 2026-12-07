@@ -1,3 +1,4 @@
+import type { FilterField } from "@/stores/query";
 import axios from "axios";
 import { parseSourceFilter, quoteFilterValue } from "@/utils/sourceFilters";
 import { cloneDeep } from "lodash";
@@ -58,11 +59,17 @@ export type MapLevel = "country" | "locality" | "points";
 
 type TermsClause = { terms: Record<string, string[]> };
 
+export type FilterBucket = { key: string; doc_count: number };
+type Buckets = { buckets: FilterBucket[] };
+
 export async function opensearchSearch(
   body: {
     query?: unknown;
     size?: number;
     aggs?: unknown;
+    from?: number;
+    track_total_hits?: boolean;
+    sort?: Record<string, "asc" | "desc">[];
   },
 ) {
   const response = await fetch("https://api.geocase.eu/v1/opensearch/search", {
@@ -73,7 +80,10 @@ export async function opensearchSearch(
     body: JSON.stringify(body),
   });
 
-  const result = await response.json();
+  const result: {
+    hits: { total: { value: number }; hits: { _source: Record<string, unknown> }[] };
+    aggregations?: Partial<Record<FilterField, Buckets | { records: Buckets }>>;
+  } = await response.json();
   const hits = result.hits.hits;
 
 

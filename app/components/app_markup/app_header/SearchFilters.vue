@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSearchFilters } from "@/composables/useSearchFilters";
 import { opensearchSearch } from "@/services/SearchService";
-import { inputFilters, useQueryStore, filters } from "@/stores/query";
+import { inputFilters, useQueryStore, filters, type FilterField, type ageFilters } from "@/stores/query";
 import { debounce }  from "lodash";
 
 const { t } = useI18n();
@@ -19,7 +19,7 @@ const { selectedInputFilters, selectedFilters, age, hasActiveFilters } = storeTo
 
 const route = useRoute();
 const router = useRouter();
-const aggs = ref();
+const aggs = ref<Awaited<ReturnType<typeof opensearchSearch>>["aggs"]>();
 
 function reset(){
   resetFilters();
@@ -47,27 +47,32 @@ function updateQuery(
   return router.replace({ path: route.path, query, hash: route.hash });
 }
 
-function toggleFilter(value: string, field: string) {
+function toggleFilter(value: string, field: FilterField) {
   const set = selectedFilters.value[field];
-  set.has(value) ? set.delete(value) : set.add(value);
+  if (set.has(value)) {
+    set.delete(value);
+  } else {
+    set.add(value);
+  }
   return updateQuery({ [field]: [...set].map((v) => `"${v}"`).join(" ") });
 }
 
 const onInputUpdate = debounce(
-  (field: string) => updateQuery({ [field]: selectedInputFilters.value[field] }),
+  (field: (typeof inputFilters)[number]) => updateQuery({ [field]: selectedInputFilters.value[field] }),
   300,
 );
 
-const ageUpdate = debounce((value: string | number, field: string) => {
+const ageUpdate = debounce((value: string | number, field: (typeof ageFilters)[number]) => {
   const query = {...route.query};
-  age.value[field] = value;
-
-  if (field !== "age_unit"){
+  if (field === "age_unit") {
+    age.value.age_unit = String(value);
+  } else {
+    age.value[field] = value === "" ? undefined : Number(value);
     query["age_unit"] = age.value.age_unit;
   }
 
-  if (value) {
-    query[field] = value;
+  if (value !== "") {
+    query[field] = String(value);
   } else {
     delete query[field];
   }
@@ -90,13 +95,13 @@ function buildSharedFilters() {
     out.push({ wildcard: { [field]: { value: `${value}`, case_insensitive: true } } });
   }
   const { age_min, age_max, age_unit } = age.value;
-  if (age_min){
+  if (age_min != null){
     out.push({ range: { upper_value: { gte: age_min } } });
   } 
-  if (age_max){
+  if (age_max != null){
     out.push({ range: { lower_value: { lte: age_max } } });
   } 
-  if (age_min || age_max){
+  if (age_min != null || age_max != null){
     out.push({ term: { unit_of_measurement: age_unit } });
   } 
   return out;
@@ -208,10 +213,10 @@ watch(() => route.query, async (query) => {
 
       <section v-if="aggs" class="tw:space-y-3">
         <!-- Filtered counts are in records.buckets. A plain terms aggregation returns buckets directly. -->
-        <FilterDropdown v-for="[key, values] in Object.entries(aggs)"
+        <FilterDropdown v-for="(values, key) in aggs"
           :key="key"
           :title="key"
-          :items="(values.records ?? values).buckets"
+          :items="values ? ('records' in values ? values.records : values).buckets : []"
           :filters="selectedFilters[key]!"
           @select="toggleFilter"
           class="tw:rounded-xl tw:bg-muted/50 tw:px-4 tw:py-3" 

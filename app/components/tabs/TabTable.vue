@@ -4,20 +4,20 @@ import HeaderControls from "~/components/tables/HeaderControls.vue";
 import PaginationControls from "~/components/tables/PaginationControls.vue";
 import ExportControls from "~/components/tables/ExportControls.vue";
 import SearchEmptyState from "~/components/search/SearchEmptyState.vue";
-import { useSearchStore } from "~/stores/search";
+import { useSearchStore, type SearchResult } from "~/stores/search";
 
 defineOptions({ name: "TabTable" });
 
-const props = defineProps({
-  responseResults: { type: Array, required: true },
-  responseResultsCount: { type: Number, required: true },
-  page: { type: Number, required: true },
-  paginateBy: { type: Number, required: true },
-  sortBy: { type: Array, required: true },
-  sortDesc: { type: Array, required: true },
-  isLoading: { type: Boolean, default: false },
-  tabIndex: { type: Number, default: 0 },
-});
+const props = withDefaults(defineProps<{
+  responseResults: SearchResult[];
+  responseResultsCount: number;
+  page: number;
+  paginateBy: number;
+  sortBy: string[];
+  sortDesc: boolean[];
+  isLoading?: boolean;
+  tabIndex?: number;
+}>(), { isLoading: false, tabIndex: 0 });
 
 const emit = defineEmits([
   "sortBy:changed",
@@ -212,7 +212,7 @@ const tablePagination = computed(() => ({
   pageStop: Math.min(props.page * props.paginateBy, props.responseResultsCount),
 }));
 
-function updateTableSort(sort = []) {
+function updateTableSort(sort: { id: string; desc: boolean }[] = []) {
   emit(
     "sortBy:changed",
     sort.map((item) => item.id),
@@ -223,7 +223,7 @@ function updateTableSort(sort = []) {
   );
 }
 
-function handleHeadersChange(header) {
+function handleHeadersChange(header: { value: string }) {
   let visibleHeaders = getAllShownTableHeaders.value.map((item) => item.value);
 
   visibleHeaders = visibleHeaders.includes(header.value)
@@ -233,7 +233,7 @@ function handleHeadersChange(header) {
   updateTableHeaders(visibleHeaders);
 }
 
-function updateTableOptions(options) {
+function updateTableOptions(options: typeof tableOptions.value) {
   if (props.page !== options.page) emit("update:page", options.page);
   if (props.paginateBy !== options.itemsPerPage)
     emit("update:paginateBy", options.itemsPerPage);
@@ -536,7 +536,7 @@ function updateTableOptions(options) {
 
           <template #url-cell="{ row: { original: item } }">
             <UButton
-              v-if="item.has_image"
+              v-if="item.has_image && item.images?.[0]"
               icon="i-lucide-image"
               color="primary"
               variant="ghost"

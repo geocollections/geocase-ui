@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import type { FilterField } from "@/stores/query";
+import type { FilterBucket } from "@/services/SearchService";
+
 const props = defineProps<{
-  title: string
-  items: unknown
+  title: FilterField
+  items: FilterBucket[]
   filters: Set<string>
 }>();
-const emit = defineEmits(['select']);
+const emit = defineEmits<{ select: [value: string, field: FilterField] }>();
 
 const { t } = useI18n();
 const open = ref(true);

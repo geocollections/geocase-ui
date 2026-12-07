@@ -2,7 +2,9 @@ import js from "@eslint/js";
 import vue from "eslint-plugin-vue";
 import ts from "typescript-eslint";
 import globals from "globals";
-export default [
+import withNuxt from "./.nuxt/eslint.config.mjs";
+
+export default withNuxt(
   {
     ignores: [
       ".nuxt/**",
@@ -21,33 +23,6 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...Object.fromEntries(
-          [
-            "defineNuxtConfig",
-            "defineNuxtPlugin",
-            "defineNuxtRouteMiddleware",
-            "definePageMeta",
-            "defineEventHandler",
-            "setResponseHeader",
-            "useRuntimeConfig",
-            "proxyRequest",
-            "getRequestURL",
-            "useNuxtApp",
-            "useAppNavigation",
-            "useRoute",
-            "useHead",
-            "useI18n",
-            "useAppNavigation",
-            "useSeoMeta",
-            "navigateTo",
-            "abortNavigation",
-            "watch",
-            "onMounted",
-            "computed",
-            "ref",
-            "onBeforeUnmount",
-          ].map((key) => [key, "readonly"]),
-        ),
       },
     },
     rules: {
@@ -62,4 +37,4 @@ export default [
     files: ["**/*.vue"],
     languageOptions: { parserOptions: { parser: ts.parser } },
   },
-];
+);

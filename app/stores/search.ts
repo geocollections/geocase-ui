@@ -5,6 +5,7 @@ import { useSettingsStore } from "./settings";
 import i18n from "@/i18n";
 
 type SolrRecord = Record<string, any>;
+export type SearchResult = SolrRecord & { images?: string[] };
 type FacetValue = string | number;
 const FACET_IDS = [
   "recordbasis",
@@ -59,7 +60,7 @@ interface TableHeader {
 }
 
 interface SearchState {
-  responseResults: SolrRecord[];
+  responseResults: SearchResult[];
   responseResultsCount: number;
   mapResults: SolrRecord[];
   mapResultsLevel: MapLevel;
@@ -418,18 +419,12 @@ export const useSearchStore = defineStore("search", {
       } else return null;
     },
 
-    getAllNonFixedTableHeaders: (state) => {
-      const getters = state as unknown as Record<string, any>;
-      return getters.translatedTableHeaders.filter(
-        (item: TableHeader) => !item.fixed,
-      );
+    getAllNonFixedTableHeaders(): TableHeader[] {
+      return this.translatedTableHeaders.filter((item) => !item.fixed);
     },
 
-    getAllShownTableHeaders: (state) => {
-      const getters = state as unknown as Record<string, any>;
-      return getters.translatedTableHeaders.filter(
-        (item: TableHeader) => item.show,
-      );
+    getAllShownTableHeaders(): TableHeader[] {
+      return this.translatedTableHeaders.filter((item) => item.show);
     },
 
     translatedTableHeaders: (state) => {
@@ -453,7 +448,7 @@ export const useSearchStore = defineStore("search", {
     },
   },
   actions: {
-    UPDATE_RESPONSE_RESULTS(payload: SolrRecord[]) {
+    UPDATE_RESPONSE_RESULTS(payload: SearchResult[]) {
       this.responseResults = payload;
     },
 

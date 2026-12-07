@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useRoute, useRouter } from "#imports";
+import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
 import SearchResultsMap from "@/components/search/SearchResultsMap.vue";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
@@ -103,7 +103,7 @@ const deconstructQueryParams =
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
 const tableGalleryIndex = ref(0);
-const previousImageFilter = ref();
+const previousImageFilter = ref<LocationQuery[string]>();
 const imageFilterAddedByTab = ref(false);
 
 const tableGalleryImages = computed(() =>
@@ -210,21 +210,21 @@ watch(
 );
 watch(
   page,
-  debounce((newVal) => {
+  debounce((newVal: number) => {
     constructQueryParams(null, { page: newVal.toString() });
   }, 300),
 );
 watch(
   paginateBy,
-  debounce((newVal) => {
+  debounce((newVal: number) => {
     constructQueryParams(null, { paginate_by: newVal.toString() });
   }, 300),
 );
 watch(
   sortDesc,
-  debounce((newVal) => {
+  debounce((newVal: boolean[]) => {
     constructQueryParams(null, {
-      sort_desc: newVal,
+      sort_desc: newVal.map(String),
       sort_by: sortBy.value,
     });
   }, 300),
@@ -241,7 +241,7 @@ watch(tab, (newVal, oldVal) => {
       });
     }
   } else if (oldVal === 1 && imageFilterAddedByTab.value) {
-    const query = { ...route.query, page: "1" };
+    const query: LocationQuery = { ...route.query, page: "1" };
     if (previousImageFilter.value === undefined) delete query.has_image;
     else query.has_image = previousImageFilter.value;
     imageFilterAddedByTab.value = false;
@@ -253,7 +253,7 @@ watch(tab, (newVal, oldVal) => {
   }
 });
 
-function openGallery(image) {
+function openGallery(image: string) {
   tableGalleryIndex.value = Math.max(
     0,
     tableGalleryImages.value.findIndex((item) => item.originalImage === image),
@@ -261,7 +261,7 @@ function openGallery(image) {
   tableGalleryOpen.value = true;
 }
 
-const updateSearchParamDebounced = debounce((action, value) => {
+const updateSearchParamDebounced = debounce(<T,>(action: (value: T) => void, value: T) => {
   action(value);
 }, 300);
 defineExpose({ updateSearchParamDebounced });
