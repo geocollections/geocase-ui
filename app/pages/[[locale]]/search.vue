@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "#imports";
 import { useI18n } from "vue-i18n";
@@ -14,6 +14,8 @@ import Pagination from "@/components/search/Pagination.vue";
 import TabImages from "@/components/tabs/TabImages.vue";
 import TabTable from "@/components/tabs/TabTable.vue";
 import { debounce } from "lodash";
+import { opensearchSearch } from "@/services/SearchService";
+import { inputFilters, filters, useQueryStore } from "@/stores/query";
 
 defineOptions({ name: "SearchPage" });
 definePageMeta({ name: "Search", path: "/:locale(en|ee|de)?/search" });
@@ -52,6 +54,11 @@ watch(
 useHead(() => ({ title: t("header.search") }));
 
 const store = useSearchStore();
+
+const queryStore = useQueryStore();
+const { readQueryParams } = queryStore;
+const { selectedInputFilters, selectedFilters, age } = storeToRefs(queryStore);
+
 const {
   responseResults,
   responseResultsCount,
@@ -68,7 +75,6 @@ const {
   updatePaginateBy,
   updateSortBy,
   updateSortDesc,
-  fetchResults,
 } = store;
 
 const queryContext = {
@@ -125,20 +131,81 @@ const viewTabs = computed(() => [
   },
 ]);
 
+async function isLoadingWrapper(callback: () => void){
+  isLoading.value = true;
+  callback();
+  isLoading.value = false;
+
+}
+
+async function fetchResults() {
+  const filter = [];
+
+  for (const [key, value] of Object.entries(selectedFilters.value)){
+    if (value.size === 0){
+      continue;
+    }
+
+    filter.push({terms: {[key]: Array.from(value)}})
+  }
+
+  for (const [key, value] of Object.entries(selectedInputFilters.value)){
+    if (value === ""){
+      continue;
+    }
+
+    if (key === "q"){
+      filter.push({ query_string: { default_field: "*", query: value, lenient: true } });
+      continue;
+    }
+
+
+    const pattern = { value, case_insensitive: true };
+
+    if (key === "stratigraphy"){
+      filter.push({ wildcard: { ["stratigraphies"]: pattern } });
+      continue;
+    }
+
+    filter.push({ wildcard: { [key]: pattern } });
+  }
+
+  try {
+    const results = await opensearchSearch({
+        size: paginateBy.value,
+        from: (page.value - 1) * paginateBy.value,
+        track_total_hits: true,
+        query: filter.length ? { bool: { filter } } : undefined,
+        sort: sortBy.value.length
+          ? sortBy.value.map((field, i) => ({ [field]: sortDesc.value[i] ? "desc" : "asc" }))
+          : undefined,
+    });
+    responseResults.value = results.hits;
+    responseResultsCount.value = results.count;
+    resultsError.value = false;
+  } catch (e) {
+    resultsError.value = true;
+  }
+}
+
+onMounted(() => {
+  readQueryParams(route.query);
+  isLoadingWrapper(fetchResults);
+})
+
 watch(
   () => route.query,
-  (newVal, oldVal) => {
-    if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
-      if (tab.value === 1 && newVal.has_image !== "true") {
-        imageFilterAddedByTab.value = false;
-        tab.value = 0;
-      }
-      const geometry = store.search.map.value;
-      store.resetSearch();
-      store.updateSearchField({ id: "map", value: geometry });
-      deconstructQueryParams(newVal);
-      fetchResults();
+  (query) => {
+    if (tab.value === 1 && query.has_image !== "true") {
+      imageFilterAddedByTab.value = false;
+      tab.value = 0;
     }
+    const geometry = store.search.map.value;
+    store.resetSearch();
+    store.updateSearchField({ id: "map", value: geometry });
+    deconstructQueryParams(query);
+    isLoadingWrapper(fetchResults);
+    store.fetchMapResults();
   },
 );
 watch(
@@ -185,11 +252,6 @@ watch(tab, (newVal, oldVal) => {
     });
   }
 });
-
-if (route.query) {
-  deconstructQueryParams(route.query);
-  fetchResults();
-}
 
 function openGallery(image) {
   tableGalleryIndex.value = Math.max(

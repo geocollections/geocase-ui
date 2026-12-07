@@ -2,26 +2,133 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSearchFilters } from "@/composables/useSearchFilters";
+import { opensearchSearch } from "@/services/SearchService";
+import { inputFilters, useQueryStore, filters } from "@/stores/query";
+import { debounce }  from "lodash";
+
 const { t } = useI18n();
 const {
   store,
   fields,
-  textValues,
   updateValue,
-  updateText,
-  clearField,
-  isSelected,
-  toggleFacet,
-  reset,
 } = useSearchFilters();
-const hasActiveFilters = computed(() =>
-  store.searchIds.some((id) => {
-    const value = fields.value[id]?.value;
-    return typeof value === "string" ? value.trim().length > 0 : !!value;
-  }),
+
+const queryStore = useQueryStore();
+const { resetFilters } = queryStore;
+const { selectedInputFilters, selectedFilters, age, hasActiveFilters } = storeToRefs(queryStore);
+
+const route = useRoute();
+const router = useRouter();
+const aggs = ref();
+
+function reset(){
+  resetFilters();
+  return router.replace({ path: route.path, query: {}, hash: route.hash });
+}
+
+function updateQuery(
+  patch: Record<string, string | number | null | undefined>,
+  { resetPage = true } = {},
+) {
+  const query = { ...route.query };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null || value === undefined || value === ""){
+      delete query[key];
+      continue;
+    }
+
+    query[key] = String(value);
+  }
+
+  if (resetPage){
+    delete query.page;
+  } 
+
+  return router.replace({ path: route.path, query, hash: route.hash });
+}
+
+function toggleFilter(value: string, field: string) {
+  const set = selectedFilters.value[field];
+  set.has(value) ? set.delete(value) : set.add(value);
+  return updateQuery({ [field]: [...set].map((v) => `"${v}"`).join(" ") });
+}
+
+const onInputUpdate = debounce(
+  (field: string) => updateQuery({ [field]: selectedInputFilters.value[field] }),
+  300,
 );
-const clearLabel = (id: string) =>
-  t("search.drawer.clearFilters", { field: t(`search.table.${id}`) });
+
+const ageUpdate = debounce((value: string | number, field: string) => {
+  const query = {...route.query};
+  age.value[field] = value;
+
+  if (field !== "age_unit"){
+    query["age_unit"] = age.value.age_unit;
+  }
+
+  if (value) {
+    query[field] = value;
+  } else {
+    delete query[field];
+  }
+
+  return router.replace({ path: route.path, query, hash: route.hash });
+}, 300);
+
+/**
+ * mpeedo: do not touch this magic spaghetti unless something is broken
+ */
+function buildSharedFilters() {
+  const out: unknown[] = [];
+  for (const key of inputFilters) {
+    const value = selectedInputFilters.value[key];
+    if (!value){
+      continue;
+    } 
+
+    const field = key === "stratigraphy" ? "stratigraphies" : key;
+    out.push({ wildcard: { [field]: { value: `${value}`, case_insensitive: true } } });
+  }
+  const { age_min, age_max, age_unit } = age.value;
+  if (age_min){
+    out.push({ range: { upper_value: { gte: age_min } } });
+  } 
+  if (age_max){
+    out.push({ range: { lower_value: { lte: age_max } } });
+  } 
+  if (age_min || age_max){
+    out.push({ term: { unit_of_measurement: age_unit } });
+  } 
+  return out;
+}
+
+/**
+ * mpeedo: do not touch this magic spaghetti unless something is broken
+ * it builds the opensearch aggregation such that filters apply to each other as well
+ * but not itself (for example filtering by country gets the group count filtered by said country
+ * but the countries count shouldn't be filtered by the selected country)
+ */
+function buildAggs() {
+  const shared = buildSharedFilters();
+  const aggs: Record<string, unknown> = {};
+  for (const field of filters) {
+    const others = filters
+      .filter((f) => f !== field && selectedFilters.value[f].size)
+      .map((f) => ({ terms: { [f]: [...selectedFilters.value[f]] } }));
+    const records = { terms: { field, min_doc_count: 0, size: 1000 } };
+    const conditions = [...others, ...shared];
+    aggs[field] = conditions.length
+      ? { filter: { bool: { filter: conditions } }, aggs: { records } }
+      : records;
+  }
+  return aggs;
+}
+
+watch(() => route.query, async (query) => {
+  const results = await opensearchSearch({ size: 0, aggs: buildAggs() });
+  aggs.value = results.aggs;
+}, { immediate: true });
+
 </script>
 
 <template>
@@ -40,93 +147,25 @@ const clearLabel = (id: string) =>
         @click="reset"
       />
     </div>
-    <div>
-      <UFormField
-        :label="t('frontPage.quickSearch')"
-        size="lg"
-        :ui="{ label: 'tw:text-highlighted tw:font-extrabold' }"
-      >
-        <UInput
-          :model-value="textValues.q ?? fields.q?.value ?? ''"
-          :aria-label="t('frontPage.quickSearch')"
-          icon="i-lucide-search"
-          size="lg"
-          class="search-drawer-text-field tw:w-full"
-          :ui="{ base: 'tw:font-bold tw:ring-2 tw:ring-geocase-300' }"
-          @update:model-value="updateText('q', $event)"
-        >
-          <template v-if="fields.q?.value" #trailing
-            ><UButton
-              icon="i-lucide-x"
-              color="neutral"
-              variant="link"
-              :aria-label="clearLabel('q')"
-              @click="clearField('q')"
-          /></template>
-        </UInput>
-      </UFormField>
-    </div>
     <div class="tw:space-y-6">
-      <UFormField
-        v-for="id in store.searchTextIds"
-        :key="id"
-        :label="t(`search.table.${id}`)"
-        :ui="{ label: 'tw:text-highlighted tw:font-semibold' }"
-      >
-        <div class="tw:space-y-2">
-          <UInput
-            :model-value="textValues[id] ?? fields[id]?.value ?? ''"
-            :readonly="id === 'coordinates'"
-            :placeholder="
-              t(`search.table.${id}${id === 'coordinates' ? 'ReadOnly' : ''}`)
-            "
-            :aria-label="t(`search.table.${id}`)"
-            class="search-drawer-text-field tw:w-full"
-            @update:model-value="updateText(id, $event)"
-          >
-            <template v-if="fields[id]?.value && id !== 'coordinates'" #trailing
-              ><UButton
-                icon="i-lucide-x"
-                color="neutral"
-                variant="link"
-                :aria-label="clearLabel(id)"
-                @click="clearField(id)"
-            /></template>
-          </UInput>
-          <details class="tw:text-xs tw:text-muted">
-            <summary class="tw:cursor-pointer tw:py-1">
-              {{ t("search.drawer.matchMode") }}:
-              {{
-                t(
-                  `search.activeFilters.operators.${fields[id]?.lookUpType.replaceAll(" ", "_")}`,
-                )
-              }}
-            </summary>
-            <USelect
-              :content="{ position: 'popper', bodyLock: false }"
-              :ui="{ content: 'tw:z-[3400]' }"
-              :items="
-                store.lookUpTypes.map((value) => ({
-                  value,
-                  label: t(
-                    `search.activeFilters.operators.${value.replaceAll(' ', '_')}`,
-                  ),
-                }))
-              "
-              :model-value="fields[id]?.lookUpType"
-              :disabled="id === 'coordinates'"
-              :aria-label="
-                t('a11y.filterOperator', { field: t(`search.table.${id}`) })
-              "
-              class="tw:mt-2 tw:w-full"
-              @update:model-value="
-                store.updateSearchField({ id, lookUpType: $event });
-                store.updatePage(1);
-              "
-            />
-          </details>
-        </div>
-      </UFormField>
+      <!-- Search inputs -->
+    <UFormField
+      v-for="filter in inputFilters"
+      :key="filter"
+      class="tw:space-y-2"
+      :ui="{
+        label: filter === 'q'
+          ? 'tw:font-extrabold tw:text-highlighted'
+          : 'tw:font-semibold tw:text-highlighted'
+      }"
+      :label="filter === 'q' ? t('frontPage.quickSearch') : t(`search.table.${filter}`)"
+    >
+      <ClearableInput 
+        v-model="selectedInputFilters[filter]"
+        @update="onInputUpdate(filter)"
+      />
+    </UFormField>
+      <!-- Age filter -->
       <section class="tw:space-y-3 tw:rounded-xl tw:bg-muted/50 tw:p-4">
         <h3 class="tw:font-bold">{{ t("search.table.geologicalAge") }}</h3>
         <div class="tw:grid tw:grid-cols-2 tw:gap-2">
@@ -135,10 +174,10 @@ const clearLabel = (id: string) =>
               type="number"
               min="0"
               step="any"
-              :model-value="textValues.age_min ?? fields.age_min?.value ?? ''"
+              :model-value="age.age_min"
               :aria-label="t('search.table.age_min')"
               class="tw:w-full"
-              @update:model-value="updateText('age_min', $event)"
+              @update:model-value="ageUpdate($event, 'age_min')"
             />
           </UFormField>
           <UFormField :label="t('search.table.age_max')">
@@ -146,10 +185,10 @@ const clearLabel = (id: string) =>
               type="number"
               min="0"
               step="any"
-              :model-value="textValues.age_max ?? fields.age_max?.value ?? ''"
+              :model-value="age.age_max"
               :aria-label="t('search.table.age_max')"
               class="tw:w-full"
-              @update:model-value="updateText('age_max', $event)"
+              @update:model-value="ageUpdate($event, 'age_max')"
             />
           </UFormField>
         </div>
@@ -159,91 +198,27 @@ const clearLabel = (id: string) =>
               { label: t('search.drawer.millionYears'), value: 'My' },
               { label: t('search.drawer.years'), value: 'years' },
             ]"
-            :model-value="fields.age_unit?.value ?? 'My'"
+            :model-value="age.age_unit"
             :aria-label="t('search.table.age_unit')"
             class="tw:w-full"
-            :content="{ position: 'popper', bodyLock: false }"
-            :ui="{ content: 'tw:z-[3400]' }"
-            @update:model-value="updateValue('age_unit', $event)"
+            @update:model-value="ageUpdate($event, 'age_unit')"
           />
         </UFormField>
       </section>
-      <section
-        v-for="id in store.searchCheckboxIds"
-        :key="id"
-        class="tw:bg-muted/50 tw:space-y-3 tw:rounded-xl tw:px-4 tw:py-3"
-      >
-        <div class="tw:flex tw:items-center tw:gap-2">
-          <UButton
-            :label="t(`search.table.${id}`)"
-            :aria-expanded="!!fields[id]?.showCheckboxes"
-            :aria-controls="`facet-${id}`"
-            :trailing-icon="
-              fields[id]?.showCheckboxes
-                ? 'i-lucide-chevron-up'
-                : 'i-lucide-chevron-down'
-            "
-            color="neutral"
-            variant="ghost"
-            :ui="{ label: 'tw:font-bold' }"
-            class="tw:text-highlighted tw:min-w-0 tw:flex-1 tw:justify-between tw:px-0 tw:font-bold tw:hover:bg-transparent"
-            @click="
-              store.updateSearchField({
-                id,
-                showCheckboxes: !fields[id]?.showCheckboxes,
-              })
-            "
-          />
-          <UButton
-            v-if="store.getActiveCheckboxesCount(id) > 0"
-            icon="i-lucide-trash-2"
-            color="error"
-            variant="ghost"
-            :aria-label="clearLabel(id)"
-            @click="clearField(id)"
-            >{{ store.getActiveCheckboxesCount(id) }}</UButton
-          >
-        </div>
-        <div
-          v-if="fields[id]?.showCheckboxes"
-          :id="`facet-${id}`"
-          class="tw:space-y-2 tw:pb-1"
-        >
-          <UCheckbox
-            v-for="(entity, index) in store.getCheckboxes(
-              id,
-              true,
-              fields[id]?.showMore,
-            )"
-            :key="entity"
-            :model-value="isSelected(id, entity)"
-            :label="`${entity} (${store.getCheckboxesCount(id)[index]})`"
-            class="search-filter-checkbox"
-            :ui="{ label: 'tw:text-highlighted' }"
-            @update:model-value="toggleFacet(id, entity, $event === true)"
-          />
-          <UButton
-            v-if="store.getCheckboxesLength(id) > 4"
-            :label="
-              t(
-                fields[id]?.showMore
-                  ? 'search.drawer.less'
-                  : 'search.drawer.more',
-              )
-            "
-            :icon="fields[id]?.showMore ? 'i-lucide-minus' : 'i-lucide-plus'"
-            color="neutral"
-            variant="link"
-            class="tw:text-highlighted tw:font-semibold"
-            @click="
-              store.updateSearchField({
-                id,
-                showMore: !fields[id]?.showMore,
-              })
-            "
-          />
-        </div>
+
+      <section v-if="aggs" class="tw:space-y-3">
+        <!-- Filtered counts are in records.buckets. A plain terms aggregation returns buckets directly. -->
+        <FilterDropdown v-for="[key, values] in Object.entries(aggs)"
+          :key="key"
+          :title="key"
+          :items="(values.records ?? values).buckets"
+          :filters="selectedFilters[key]!"
+          @select="toggleFilter"
+          class="tw:rounded-xl tw:bg-muted/50 tw:px-4 tw:py-3" 
+         />
       </section>
+
+
       <UCheckbox
         v-for="id in store.searchSingleCheckboxIds"
         :key="id"
@@ -260,38 +235,3 @@ const clearLabel = (id: string) =>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* Checkbox buttons need their own size, independent of generic button targets. */
-.search-filter-checkbox :deep(button[role="checkbox"]) {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  flex-shrink: 0;
-}
-
-.search-filter-checkbox :deep([data-slot="container"]) {
-  height: 24px;
-}
-
-@media (max-width: 1023px) {
-  .search-filter-checkbox {
-    min-height: 44px;
-    align-items: center;
-  }
-
-  .search-filter-checkbox :deep([data-slot="label"]) {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
-  /* Match field and label sizes while avoiding focus zoom on mobile browsers. */
-  .search-filters :deep(input),
-  .search-filters :deep([role="combobox"]),
-  .search-filters :deep([data-slot="label"]) {
-    font-size: 16px;
-  }
-}
-</style>
