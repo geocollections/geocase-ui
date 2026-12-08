@@ -4,12 +4,13 @@ import { useRouter } from "#imports";
 import "leaflet/dist/leaflet.css";
 import {
   getInstitutionCountryMarkers,
-  institutionCountrySearchQuery,
 } from "@/utils/institutionMap";
+import { institutionCollectionSearchQuery } from "@/utils/institutionCatalog";
 
 const props = defineProps({
   countries: { type: Array, default: () => [] },
-  datasetOwner: { type: String, default: "" },
+  sourceUrls: { type: Array, default: () => [] },
+  owners: { type: Array, default: () => [] },
   institution: { type: Object, required: true },
   label: { type: String, required: true },
   homeLabel: { type: String, required: true },
@@ -48,9 +49,26 @@ function updatePoints() {
   collectionLayer.clearLayers();
   locations.value.forEach((point) => {
     const radius = Math.min(38, 20 + Math.log10(point.count) * 2);
+    const position = L.latLng(point.latitude, point.longitude);
+    const [homeLongitude, homeLatitude] = props.institution.coordinates;
+    const homePixel = map.latLngToLayerPoint([homeLatitude, homeLongitude]);
+    const countryPixel = map.latLngToLayerPoint(position);
+    const delta = countryPixel.subtract(homePixel);
+    const distance = countryPixel.distanceTo(homePixel);
+    const clearance = radius + 18 + 8;
+    let offset = L.point(0, 0);
+    // Separate nearby symbols in screen pixels while retaining the country anchor.
+    if (distance < clearance) {
+      const direction = distance ? delta.divideBy(distance) : L.point(1, 0);
+      offset = direction.multiplyBy(clearance - distance);
+      L.polyline([position, map.layerPointToLatLng(countryPixel.add(offset))], {
+        color: "#a96ac3",
+        weight: 1,
+        interactive: false,
+      }).addTo(collectionLayer);
+    }
     const content = document.createElement("span");
-    content.className =
-      "tw:absolute tw:inset-0 tw:flex tw:items-center tw:justify-center";
+    content.className = "tw:leading-none tw:whitespace-nowrap";
     content.textContent =
       point.count >= 1_000_000
         ? `${(point.count / 1_000_000).toFixed(1)}M`
@@ -59,27 +77,26 @@ function updatePoints() {
           : String(point.count);
     const tooltip = document.createElement("span");
     tooltip.textContent = `${point.country}: ${point.count.toLocaleString()} ${props.countLabel}`;
-    const countryMarker = L.marker([point.latitude, point.longitude], {
+    const countryMarker = L.marker(position, {
       title: `${point.country}: ${point.count}`,
       icon: L.divIcon({
-        className: "map-country-count tw:relative",
+        className: "map-country-count",
         html: content.outerHTML,
         iconSize: [radius * 2, radius * 2],
-        iconAnchor: [radius, radius],
+        iconAnchor: [radius - offset.x, radius - offset.y],
       }),
     })
-      .bindTooltip(tooltip)
+      .bindTooltip(tooltip, { offset })
       .addTo(collectionLayer);
     countryMarker.on("click", () => {
-      if (!props.datasetOwner) return;
+      if (!props.sourceUrls.length) return;
       router.push({
         path: localePath("/search"),
-        query: institutionCountrySearchQuery(props.datasetOwner, point.country),
+        query: institutionCollectionSearchQuery(props.sourceUrls, point.country, props.owners),
       });
     });
   });
   pointCount.value = locations.value.length;
-  fitCollection();
 }
 watch(locations, updatePoints, { deep: true });
 onMounted(() => {
@@ -88,7 +105,7 @@ onMounted(() => {
   map = L.map(container.value, {
     preferCanvas: true,
     scrollWheelZoom: false,
-  }).setView([latitude, longitude], 10);
+  }).setView([46, 12], 3);
   L.tileLayer(
     "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     {
@@ -122,6 +139,7 @@ onMounted(() => {
     );
   // Leaflet layers are independent of tile loading and work without WebGL/workers.
   updatePoints();
+  map.on("zoomend", updatePoints);
   observer = new ResizeObserver(() => map?.invalidateSize());
   observer.observe(container.value);
 });

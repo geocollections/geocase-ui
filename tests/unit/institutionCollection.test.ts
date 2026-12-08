@@ -7,7 +7,18 @@ async function handler(id, fetch) {
     apiBase: "https://example.test",
   }));
   vi.stubGlobal("createError", (error) => Object.assign(new Error(), error));
-  vi.stubGlobal("$fetch", fetch);
+  vi.stubGlobal("loadInstitutionCatalog", async () => id === "unknown" ? [] : [{ id, institution_id: 1 }]);
+  vi.stubGlobal("loadDatasetCatalog", async () => id === "cetaf" ? [] : [{ institution_id: 1, provider_url: "https://source.test/collection" }]);
+  const upstreamFetch = fetch;
+  vi.stubGlobal("$fetch", (url, options) => {
+    if ([options.query["facet.field"]].flat().includes("country")) {
+      return Promise.resolve({
+        response: { numFound: 20, docs: [] },
+        facet_counts: { facet_fields: { country: ["Estonia", 12, "Finland", 8], datasetowner: ["Department of Geology, TalTech", 20] } },
+      });
+    }
+    return upstreamFetch(url, options);
+  });
   return (await import("../../server/api/institution/[id].get.ts")).default({});
 }
 afterEach(() => vi.unstubAllGlobals());
@@ -28,7 +39,7 @@ describe("institution collections", () => {
       statusCode: 404,
     });
   });
-  it("filters every request by the exact owner, retains zero coordinates and limits images", async () => {
+  it("filters every request by the catalog source, retains zero coordinates and limits images", async () => {
     const docs = Array.from({ length: 8 }, (_, index) => ({
       geocase_id: `id-${index}`,
       images: [`https://images.test/image-${index}.jpg`],
@@ -39,7 +50,7 @@ describe("institution collections", () => {
       .mockResolvedValueOnce({
         response: { numFound: 20 },
         facet_counts: {
-          facet_fields: { country: ["Estonia", 12, "Finland", 8] },
+          facet_fields: { country: ["Estonia", 12, "Finland", 8], datasetowner: ["Department of Geology, TalTech", 20] },
           facet_pivot: {
             "latitude,longitude": [
               { value: 0, pivot: [{ value: 0, count: 2 }] },
@@ -67,12 +78,12 @@ describe("institution collections", () => {
       { country: "Estonia", count: 12 },
       { country: "Finland", count: 8 },
     ]);
-    expect(fetch.mock.calls[0][1].query["facet.field"]).toBe("country");
+    expect(fetch.mock.calls[0][1].query["facet.field"]).toBeUndefined();
     expect(result.images).toHaveLength(8);
     expect(new Set(result.images.map((image) => image.id)).size).toBe(8);
     for (const [, options] of fetch.mock.calls.slice(0, 3)) {
       expect([options.query.fq].flat()).toContain(
-        'datasetowner:"Department of Geology, TalTech"',
+        'datasourceurl:( "https://source.test/collection" )',
       );
     }
     expect(fetch.mock.calls[0][1].query["facet.limit"]).toBe(-1);
@@ -138,7 +149,9 @@ describe("institution collections", () => {
         },
       });
     const result = await handler("museum-fuer-naturkunde-berlin", fetch);
-    expect(result.locationsUnavailable).toBe(true);
+    expect(result.coordinatesUnavailable).toBe(true);
+    expect(result.locationsUnavailable).toBe(false);
+    expect(result.countries).toHaveLength(2);
     expect(result.images[0].previewUrl).toBe("https://images.test/image.jpg");
     expect(result.points).toEqual([]);
   });
@@ -159,5 +172,35 @@ describe("institution collections", () => {
     const result = await handler("museum-fuer-naturkunde-berlin", fetch);
     expect(result.imagesUnavailable).toBe(true);
     expect(result.points).toEqual([{ latitude: 59, longitude: 24, count: 1 }]);
+  });
+});
+
+
+describe("institution collection owner scope", () => {
+  it("uses the same exact owner and source scope for counts, map and images", async () => {
+    const { loadInstitutionCollection } = await import("../../app/services/institutionCollection");
+    const fetcher = vi.fn(async (_url, options) => {
+      if (options.query["facet.field"] === "datasetowner") return {
+        response: { numFound: 30, docs: [] },
+        facet_counts: { facet_fields: { datasetowner: ["Department of Geology, TalTech", 7, "University of Tartu", 23] } },
+      };
+      return { response: { numFound: [options.query.fq].flat().includes("images:*") ? 0 : 7, docs: [] } };
+    });
+    const result = await loadInstitutionCollection(["https://source.test/shared"], "/api", fetcher, ["TalTech Department of Geology"]);
+    expect(result.total).toBe(7);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    for (const [, options] of fetcher.mock.calls.slice(1)) {
+      const filter = [options.query.fq].flat().join(" ");
+      expect(filter).toContain('datasourceurl:( "https://source.test/shared" )');
+      expect(filter).toContain('AND datasetowner:( "Department of Geology, TalTech" )');
+      expect(filter).not.toContain("University of Tartu");
+    }
+  });
+
+  it("does not silently include other institutions when the owner is ambiguous", async () => {
+    const { loadInstitutionCollection } = await import("../../app/services/institutionCollection");
+    const fetcher = vi.fn().mockResolvedValue({ response: { numFound: 30, docs: [] }, facet_counts: { facet_fields: { datasetowner: ["Museum A", 10, "Museum B", 20] } } });
+    await expect(loadInstitutionCollection(["https://source.test/shared"], "/api", fetcher, ["Museum C"])).rejects.toThrow("owner could not be resolved");
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

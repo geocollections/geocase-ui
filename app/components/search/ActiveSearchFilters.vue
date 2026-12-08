@@ -1,13 +1,23 @@
 <script setup>
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "#imports";
+import { $fetch } from "ofetch";
+import { institutionOwnerMatchesLabel } from "@/utils/institutionCatalog";
+import { parseSourceFilter } from "@/utils/sourceFilters";
+import { parseDatasetCatalog } from "@/utils/datasetCatalog";
+import { useAsyncData, useRoute, useRouter } from "#imports";
 import { useSearchStore } from "@/stores/search";
 
 const { t } = useI18n();
 const store = useSearchStore();
 const route = useRoute();
 const router = useRouter();
+const { localePath } = useAppNavigation();
+const { data: sourceCatalog } = useAsyncData("active-filter-dataset-catalog", async () =>
+  store.search.datasourceurl.value ? parseDatasetCatalog({ data: await $fetch("/catalog/datasets") }) : [],
+  { lazy: true, watch: [() => store.search.datasourceurl.value] },
+);
+
 const activeFilters = computed(() =>
   store.searchIds.flatMap((id) => {
     const field = store.search[id];
@@ -15,9 +25,20 @@ const activeFilters = computed(() =>
     if (value == null || (typeof value === "string" && !value.trim()))
       return [];
     const label =
-      id === "q" ? t("search.activeFilters.keyword") : t(`search.table.${id}`);
+      id === "q" ? t("search.activeFilters.keyword") : id === "datasourceurl" ? t("datasetsPage.title") : t(`search.table.${id}`);
     let displayValue;
-    if (id === "map") displayValue = t("search.activeFilters.mapArea");
+    if (id === "datasourceurl" && field.lookUpType === "equals") {
+      displayValue = parseSourceFilter(String(value)).map((url) => {
+        const candidates = (sourceCatalog.value ?? []).filter((item) => item.provider_url === url);
+        const owners = Array.from(String(store.search.datasetowner.value ?? "").matchAll(/"(?:\\.|[^"\\])*"/g), (match) => {
+          try { return JSON.parse(match[0]); } catch { return ""; }
+        });
+        const scoped = candidates.filter((item) => item.organisation_name && owners.some((owner) => institutionOwnerMatchesLabel(owner, item.organisation_name)));
+        const titles = (scoped.length ? scoped : candidates).map((item) => item.title);
+        return titles.length ? titles.join(" / ") : url;
+      }).join(", ");
+    }
+    else if (id === "map") displayValue = t("search.activeFilters.mapArea");
     else if (field.type === "single_checkbox")
       displayValue = t(
         value === "true"
@@ -37,7 +58,15 @@ const activeFilters = computed(() =>
           `search.activeFilters.operators.${field.lookUpType.replaceAll(" ", "_")}`,
         )
       : "";
-    return [{ id, label, value: displayValue, operator }];
+    const sourceLinks = id === "datasourceurl" && field.lookUpType === "equals"
+      ? parseSourceFilter(String(value)).flatMap((url) => {
+          const matches = (sourceCatalog.value ?? []).filter((item) => item.provider_url === url);
+          return matches.length
+            ? matches.map((item) => ({ href: localePath("/dataset/" + item.dataset_guid), label: item.title, source: url }))
+            : [{ href: null, label: url, source: url }];
+        })
+      : [];
+    return [{ id, label, value: displayValue, operator, sourceLinks }];
   }),
 );
 
@@ -62,9 +91,9 @@ async function removeFilter(id) {
   <section
     v-if="activeFilters.length"
     :aria-label="t('search.activeFilters.title')"
-    class="tw:border-default tw:mx-4 tw:mb-5 tw:border-t tw:pt-4 tw:sm:mx-6"
+    class="tw:border-default tw:mx-3 tw:mb-2 tw:border-t tw:pt-2 tw:sm:mx-6 tw:sm:mb-5 tw:sm:pt-4"
   >
-    <div class="tw:mb-2.5 tw:flex tw:items-center tw:gap-2 tw:text-muted">
+    <div class="tw:mb-2.5 tw:hidden tw:items-center tw:sm:flex tw:gap-2 tw:text-muted">
       <UIcon name="i-lucide-list-filter" class="tw:size-4" aria-hidden="true" />
       <span class="tw:text-xs tw:font-semibold tw:tracking-wide">
         {{ t("search.activeFilters.title") }}
@@ -88,6 +117,10 @@ async function removeFilter(id) {
             >:</span
           >
           <span class="tw:ml-1 tw:font-semibold">{{ filter.value }}</span>
+          <span v-for="link in filter.sourceLinks" :key="link.href ?? link.source" class="tw:mt-1 tw:block tw:text-xs">
+            <NuxtLink v-if="link.href" :to="link.href" :title="link.source" class="tw:text-home-link tw:underline tw:underline-offset-2 tw:hover:text-geocase-700">{{ t("datasetDetail.view") }} →</NuxtLink>
+
+          </span>
         </span>
         <UButton
           icon="i-lucide-x"

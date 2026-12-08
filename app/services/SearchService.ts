@@ -1,4 +1,6 @@
+import type { FilterField } from "@/stores/query";
 import axios from "axios";
+import { parseSourceFilter, quoteFilterValue } from "@/utils/sourceFilters";
 import { cloneDeep } from "lodash";
 import earcut from "earcut";
 import Wkt from "wicket/wicket";
@@ -55,10 +57,55 @@ export type MapBounds = {
 
 export type MapLevel = "country" | "locality" | "points";
 
+type TermsClause = { terms: Record<string, string[]> };
+
+export type FilterBucket = { key: string; doc_count: number };
+type Buckets = { buckets: FilterBucket[] };
+
+export async function opensearchSearch(
+  body: {
+    query?: unknown;
+    size?: number;
+    aggs?: unknown;
+    from?: number;
+    track_total_hits?: boolean;
+    sort?: Record<string, "asc" | "desc">[];
+  },
+) {
+  const response = await fetch("https://api.geocase.eu/v1/opensearch/search", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  const result: {
+    hits: { total: { value: number }; hits: { _source: Record<string, unknown> }[] };
+    aggregations?: Partial<Record<FilterField, Buckets | { records: Buckets }>>;
+  } = await response.json();
+  const hits = result.hits.hits;
+
+
+  return {
+    count: result.hits.total.value,
+    hits: hits.map(({ _source }: { _source: Record<string, unknown> }) => {
+      // The importer joins image URLs with "; ". Older or other indexes can return arrays.
+      const raw = _source.images;
+      const urls = typeof raw === "string" ? raw.split("; ") : raw;
+      const images = Array.isArray(urls)
+        ? urls.filter((url): url is string => typeof url === "string" && url.trim().length > 0)
+        : [];
+      return { ..._source, images };
+    }),
+    aggs: result.aggregations,
+  };
+}
+// TODO: Remove unused code
 class SearchService {
   static async search(
     params: SearchRequest,
-    options: { includeFacets?: boolean; fields?: string[] } = {},
+    options: { includeFacets?: boolean; fields?: string[]; signal?: AbortSignal } = {},
   ) {
     try {
       const start = (params.page - 1) * params.paginateBy;
@@ -80,11 +127,41 @@ class SearchService {
       if (searchFields && searchFields.length > 0) url += `&${searchFields}`;
       else url += `&q=*`;
 
-      const res = await axios.get(url);
+      const res = await axios.get(url, { signal: options.signal });
       return res.data;
     } catch (error) {
       console.error(error);
       throw new Error(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  static async *exportRecords(
+    params: SearchRequest,
+    fields: string[],
+    signal?: AbortSignal,
+  ): AsyncGenerator<{ docs: Record<string, unknown>[]; total: number }> {
+    const sortBy = [...params.sortBy];
+    const sortDesc = [...params.sortDesc];
+    if (!sortBy.includes("geocase_id")) {
+      sortBy.push("geocase_id");
+      sortDesc.push(false);
+    }
+    let total = Infinity;
+    let loaded = 0;
+    for (let page = 1; loaded < total; page += 1) {
+      signal?.throwIfAborted();
+      const response = await this.search(
+        { ...params, page, paginateBy: 1000, sortBy, sortDesc },
+        { includeFacets: false, fields, signal },
+      );
+      const docs = response?.response?.docs;
+      total = Number(response?.response?.numFound);
+      if (!Array.isArray(docs) || !Number.isFinite(total)) {
+        throw new Error("Invalid export response");
+      }
+      if (docs.length === 0 && loaded < total) throw new Error("Incomplete export response");
+      loaded += docs.length;
+      yield { docs, total };
     }
   }
 
@@ -188,22 +265,39 @@ class SearchService {
       });
     }
 
-    const response = await this.search(
-      { ...params, page: 1, paginateBy: 1000 },
-      { includeFacets: false },
-    );
-    // Limit first, then exclude records without valid coordinates.
-    return (response?.response?.docs ?? []).filter(
-      (record: Record<string, unknown>) =>
-        record.latitude != null &&
-        record.latitude !== "" &&
-        record.longitude != null &&
-        record.longitude !== "" &&
-        Number.isFinite(Number(record.latitude)) &&
-        Number.isFinite(Number(record.longitude)) &&
-        Math.abs(Number(record.latitude)) <= 90 &&
-        Math.abs(Number(record.longitude)) <= 180,
-    );
+    const searchFields = buildSearchFieldsQuery(mapSearch, params.searchIds, false);
+    const grouping = "concat(latitude,',',longitude)";
+    const sort = buildSort(params.sortBy, params.sortDesc, params.search);
+    const url = `${API_URL}?start=0&rows=1000&group=true&group.func=${encodeURIComponent(grouping)}&group.limit=1&sort=${sort}&fl=geocase_id,unitid,fullscientificname,locality,country,latitude,longitude&fq=latitude:[-90%20TO%2090]&fq=longitude:[-180%20TO%20180]&${searchFields}`;
+    const res = await axios.get(url);
+    const groups: SolrLocalityGroup[] = res.data?.grouped?.[grouping]?.groups ?? [];
+    return groups.flatMap((group) => {
+      const record = group.doclist?.docs?.[0];
+      if (!record || record.latitude == null || record.longitude == null) return [];
+      return [{ ...record, has_map: true, mapCount: group.doclist?.numFound ?? 1 }];
+    });
+  }
+
+  static async searchMapLocation(
+    params: SearchRequest,
+    latitude: number,
+    longitude: number,
+    page = 1,
+  ) {
+    const hasMapField = params.search.has_map;
+    if (!hasMapField) throw new Error("Map search requires the has_map field.");
+
+    const searchFields = buildSearchFieldsQuery({
+      ...params.search,
+      has_map: { ...hasMapField, value: hasMapField.value ?? "true" },
+    }, params.searchIds, false);
+    const requestedSort = buildSort(params.sortBy, params.sortDesc, params.search);
+    const sort = requestedSort.includes("geocase_id ")
+      ? requestedSort
+      : [requestedSort, "geocase_id asc"].filter(Boolean).join(",");
+    const url = `${API_URL}?start=${(page - 1) * 20}&rows=20&sort=${sort}&fl=geocase_id,unitid,fullscientificname,locality&fq=latitude:${encodeURIComponent(latitude)}&fq=longitude:${encodeURIComponent(longitude)}&${searchFields}`;
+    const res = await axios.get(url);
+    return res.data.response;
   }
 
   static async getDetailView(id: string) {
@@ -247,7 +341,7 @@ class SearchService {
     }
   }
 
-  static async getDatasets() {
+  static async getDatasets(owner?: string) {
     const field = "datasourceurl,datasetowner,recordbasis";
     const res = await axios.get(`${API_URL}/`, {
       params: {
@@ -255,6 +349,9 @@ class SearchService {
         rows: 0,
         facet: "on",
         "facet.pivot": field,
+        ...(owner
+          ? { fq: `datasetowner:"${owner.replace(/["\\]/g, "\\$&")}"` }
+          : {}),
         "facet.limit": -1,
         "facet.mincount": 1,
       },
@@ -418,6 +515,13 @@ function buildSearchFieldsQuery(
           );
         }
       } else if (typeof value === "string" && value.trim().length > 0) {
+        if (name === "datasourceurl" && lookUpType === "equals") {
+          const sources = parseSourceFilter(value).map(quoteFilterValue);
+          const filter = sources.length === 1 ? `datasourceurl:${sources[0]}` : `datasourceurl:( ${sources.join(" OR ")} )`;
+          encodedData.push(`fq=${encodeURIComponent(filter)}`);
+          return;
+        }
+
         if (name === "q" && !(value.includes(" ") || value.includes("*")))
           value = `"${value}"`;
 

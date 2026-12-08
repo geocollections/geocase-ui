@@ -1,21 +1,19 @@
 <script setup lang="ts">
+import AppLogo from "@/components/AppLogo.vue";
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "#imports";
 import { useI18n } from "vue-i18n";
-import { useSettingsStore } from "@/stores/settings";
 import {
   navigationVisibility,
   useAppNavigation,
 } from "@/composables/useAppNavigation";
 
 const emit = defineEmits<{
-  "toggle:searchDrawer": [];
   "toggle:navigationDrawer": [];
 }>();
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const settings = useSettingsStore();
 const { language, localePath, changeLanguage } = useAppNavigation();
 const quickSearch = ref("");
 const links = computed(() => [
@@ -67,38 +65,19 @@ function submitSearch() {
 
 <template>
   <header
-    class="tw:fixed tw:inset-x-0 tw:top-0 tw:z-2020 tw:h-16 tw:border-b tw:border-home-accent/20 tw:bg-home-hero tw:text-home-hero-muted tw:shadow-header-home"
+    class="mobile-touch-controls tw:fixed tw:inset-x-0 tw:top-0 tw:z-2020 tw:h-16 tw:border-b tw:border-home-accent/20 tw:bg-home-hero tw:text-home-hero-muted tw:shadow-header-home"
   >
     <nav
-      aria-label="Main navigation"
+      :aria-label="t('a11y.mainNavigation')"
       class="tw:flex tw:h-full tw:items-center tw:gap-1 tw:px-3 tw:sm:gap-2 tw:sm:px-5"
     >
-      <UTooltip
-        v-if="route.name === 'Search'"
-        :text="t('header.showSearch')"
-        :ui="{ content: 'tw:z-[3400]' }"
-      >
-        <UButton
-          icon="i-lucide-sliders-horizontal"
-          color="neutral"
-          variant="ghost"
-          class="header-button"
-          aria-label="Toggle navigation drawer"
-          @click="emit('toggle:searchDrawer')"
-        />
-      </UTooltip>
       <NuxtLink
         :to="localePath('/')"
         :title="t('header.titleTooltip')"
         aria-label="GeoCASe"
-        class="tw:mr-1 tw:flex tw:shrink-0 tw:items-center tw:rounded-lg tw:whitespace-nowrap tw:no-underline tw:transition-opacity tw:hover:opacity-85 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-4 tw:focus-visible:outline-home-accent tw:sm:mr-3"
+        class="tw:mr-1 tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:rounded-lg tw:whitespace-nowrap tw:no-underline tw:transition-opacity tw:hover:opacity-85 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-4 tw:focus-visible:outline-home-accent tw:sm:mr-3"
       >
-        <span
-          class="tw:font-serif tw:text-[1.55rem] tw:font-bold tw:tracking-[-0.055em]"
-        >
-          <span class="tw:text-home-accent">Geo</span>
-          <span class="tw:text-white">CASe</span>
-        </span>
+        <AppLogo />
       </NuxtLink>
       <UButton
         v-for="link in links"
@@ -118,6 +97,7 @@ function submitSearch() {
       >
         <UInput
           v-model="quickSearch"
+          name="quick-search"
           :placeholder="t('frontPage.quickSearch')"
           :aria-label="t('frontPage.quickSearch')"
           icon="i-lucide-search"

@@ -1,66 +1,69 @@
 <script setup lang="ts">
-import { useAsyncData } from "#imports";
-import { $fetch } from "ofetch";
+import DatasetCard from "@/components/DatasetCard.vue";
+import ProviderDataPanel from "@/components/ProviderDataPanel.vue";
+import { useAsyncData, createError } from "#imports";
 import { useI18n } from "vue-i18n";
 import InstitutionCollectionMap from "@/components/InstitutionCollectionMap.vue";
-import { institutionProfiles } from "@/institutionProfiles";
-import { institutions } from "@/institutions";
+import { institutions as legacyInstitutions } from "@/institutions";
+import { findCatalogInstitution, institutionDatasets, institutionSourceUrls, institutionCollectionSearchQuery, type CatalogInstitution } from "@/utils/institutionCatalog";
+import {
+  getInstitutionCountryMarkers,
+} from "@/utils/institutionMap";
+import { $fetch } from "ofetch";
+import { parseDatasetCatalog, datasetProviderParams } from "@/utils/datasetCatalog";
+import { loadInstitutionCollection } from "@/services/institutionCollection";
 
 definePageMeta({
   name: "Institution detail",
   path: "/:locale(en|ee|de)?/institution/:id",
   layout: "default",
-  validate: (route) => institutions.some((item) => item.id === route.params.id),
 });
 
-type CollectionImage = {
-  id: string;
-  url: string;
-  previewUrl: string;
-  fallbackUrl?: string;
-  title: string;
-  locality?: string;
-  author?: string;
-  license?: string;
-};
-type Collection = {
-  points: { latitude: number; longitude: number; count: number }[];
-  countries: { country: string; count: number }[];
-  images: CollectionImage[];
-  total: number;
-  locationsUnavailable?: boolean;
-  imagesUnavailable?: boolean;
-};
 const route = useRoute();
 const { t } = useI18n();
 const { localePath } = useAppNavigation();
-const institution = computed(() =>
-  institutions.find((item) => item.id === route.params.id),
+const { data: institutions, error: institutionError } = await useAsyncData("institution-catalog", () => $fetch<CatalogInstitution[]>("/catalog/institutions"));
+const institution = computed(() => findCatalogInstitution(institutions.value ?? [], String(route.params.id)));
+if (institutionError.value) throw createError({ statusCode: 502, statusMessage: "Institution catalog unavailable" });
+const legacyInstitution = computed(() => !institution.value ? legacyInstitutions.find((item) => item.id === route.params.id) : undefined);
+if (!institution.value && !legacyInstitution.value) throw createError({ statusCode: 404, statusMessage: "Institution not found" });
+const {
+  data: catalog,
+  status: datasetsStatus,
+  error: datasetsError,
+  refresh: refreshDatasets,
+} = useAsyncData("institution-provider-catalog", async () =>
+  parseDatasetCatalog({ data: await $fetch<unknown>("/catalog/datasets") }),
+  { lazy: true },
 );
-const profile = computed(() => institutionProfiles[String(route.params.id)]);
+const linkedCatalog = computed(() => institution.value ? institutionDatasets(catalog.value ?? [], institution.value.institution_id) : []);
+const sourceUrls = computed(() => institutionSourceUrls(linkedCatalog.value));
+const failedHeroImage = ref<string | null>(null);
+const heroImage = computed(() => institution.value?.headerUrl && institution.value.headerUrl !== failedHeroImage.value ? institution.value.headerUrl : undefined);
 const {
   data: collection,
   status,
   error,
   refresh,
 } = useAsyncData(
-  () => `institution-collection-${route.params.id}`,
-  () =>
-    $fetch<Collection>(
-      `/api/institution/${encodeURIComponent(String(route.params.id))}`,
-    ).then((data) => {
-      if (
-        !data ||
-        !Array.isArray(data.points) ||
-        !Array.isArray(data.images) ||
-        typeof data.total !== "number"
-      )
-        throw new Error("Invalid institution collection response");
-      return data;
-    }),
+  () => `institution-collection-${route.params.id}-${sourceUrls.value.join("|")}`,
+  () => loadInstitutionCollection(sourceUrls.value, "/api", $fetch, [institution.value?.name, ...linkedCatalog.value.map((item) => item.organisation_name)].filter((name): name is string => typeof name === "string" && !!name)),
   { lazy: true },
 );
+const providerData = computed(() => linkedCatalog.value.length ? linkedCatalog.value.map((item) => ({
+  ...item,
+  provider_params: datasetProviderParams(item.provider_params),
+})) : null);
+const topCountries = computed(() =>
+  [...(collection.value?.countries ?? [])]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8),
+);
 const collectionPoints = computed(() => collection.value?.points ?? []);
+const hasCountryMarkers = computed(
+  () =>
+    getInstitutionCountryMarkers(collection.value?.countries ?? []).length > 0,
+);
 const failedImages = ref<string[]>([]);
 const galleryImages = computed(() =>
   (collection.value?.images ?? []).filter(
@@ -69,7 +72,7 @@ const galleryImages = computed(() =>
 );
 const searchLink = computed(() => ({
   path: localePath("/search"),
-  query: { datasetowner: `"${profile.value?.datasetOwner}"` },
+  query: institutionCollectionSearchQuery(sourceUrls.value, undefined, collection.value?.owners ?? []),
 }));
 function imageError(event: Event, image: { id: string; fallbackUrl?: string }) {
   const target = event.target as HTMLImageElement;
@@ -82,7 +85,7 @@ watch(collection, () => {
   failedImages.value = [];
 });
 useHead(() => ({
-  title: institution.value?.name ?? t("partnersPage.pageTitle"),
+  title: institution.value?.name ?? legacyInstitution.value?.name ?? t("partnersPage.pageTitle"),
 }));
 </script>
 
@@ -100,8 +103,10 @@ useHead(() => ({
     </NuxtLink>
 
     <header
-      class="tw:mt-8 tw:rounded-3xl tw:bg-home-banner tw:p-6 tw:sm:p-10 tw:lg:p-12"
+      class="tw:mt-8 tw:grid tw:gap-8 tw:rounded-3xl tw:bg-home-banner tw:p-6 tw:sm:p-10 tw:lg:p-12"
+      :class="heroImage ? 'tw:lg:grid-cols-2' : undefined"
     >
+      <div class="tw:min-w-0">
       <p
         class="tw:text-xs tw:font-extrabold tw:tracking-[0.16em] tw:text-home-link tw:uppercase"
       >
@@ -113,18 +118,20 @@ useHead(() => ({
         {{ institution.name }}
       </h1>
       <p class="tw:mt-5 tw:text-lg tw:text-home-muted">
-        {{ t(`partnersPage.countries.${institution.countryKey}`) }}
+        {{ institution.countryKey ? t(`partnersPage.countries.${institution.countryKey}`) : institution.country }}
       </p>
+      <p v-if="institution.address" class="tw:mt-3 tw:text-home-muted">{{ institution.address }}</p>
+      <img v-if="institution.logoUrl" :src="institution.logoUrl" :alt="institution.name" class="tw:mt-5 tw:max-h-24 tw:max-w-64 tw:object-contain" />
       <div class="tw:mt-7 tw:flex tw:flex-wrap tw:gap-3">
         <UButton
-          v-if="profile?.datasetOwner"
+          v-if="sourceUrls.length"
           :to="searchLink"
           icon="i-lucide-search"
           class="tw:bg-home-link tw:text-white"
           >{{ t("partnersPage.exploreCollection") }}</UButton
         >
         <UButton
-          :to="institution.url"
+          v-if="institution.url" :to="institution.url"
           target="_blank"
           rel="noopener noreferrer"
           trailing-icon="i-lucide-arrow-up-right"
@@ -135,7 +142,7 @@ useHead(() => ({
         </UButton>
       </div>
       <div
-        v-if="collection && !error"
+        v-if="collection && !error && sourceUrls.length"
         class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-4 tw:text-sm"
       >
         <span
@@ -146,13 +153,19 @@ useHead(() => ({
           }}</strong>
           {{ t("partnersPage.specimens") }}</span
         >
-        <span class="tw:rounded-xl tw:bg-white/70 tw:px-4 tw:py-3"
+        <span
+          v-if="!collection.coordinatesUnavailable"
+          class="tw:rounded-xl tw:bg-white/70 tw:px-4 tw:py-3"
           ><strong class="tw:text-xl">{{
             collectionPoints.length.toLocaleString()
           }}</strong>
           {{ t("partnersPage.mappedLocations") }}</span
         >
       </div>
+      </div>
+      <figure v-if="heroImage" class="tw:relative tw:aspect-[4/3] tw:min-w-0 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-home-border tw:bg-home-surface tw:lg:aspect-auto tw:lg:min-h-80">
+        <img :src="heroImage" :alt="institution.name" @error="failedHeroImage = heroImage ?? null" fetchpriority="high" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+      </figure>
     </header>
 
     <section
@@ -162,7 +175,7 @@ useHead(() => ({
       <p
         class="tw:mt-4 tw:max-w-3xl tw:text-lg tw:leading-relaxed tw:text-home-muted"
       >
-        {{ profile?.description }}
+        {{ institution.description }}
       </p>
     </section>
 
@@ -185,7 +198,7 @@ useHead(() => ({
         >{{ t("partnersPage.retry") }}</UButton
       >
     </div>
-    <section class="tw:mt-8" aria-labelledby="collection-map-title">
+    <section v-if="institution.coordinates" class="tw:mt-8" aria-labelledby="collection-map-title">
       <h2 id="collection-map-title" class="tw:text-2xl tw:font-bold">
         {{ t("partnersPage.collectionMap") }}
       </h2>
@@ -210,7 +223,8 @@ useHead(() => ({
           ><InstitutionCollectionMap
             :key="institution.id"
             :countries="collection?.countries ?? []"
-            :dataset-owner="profile?.datasetOwner ?? ''"
+            :source-urls="sourceUrls"
+            :owners="collection?.owners ?? []"
             :institution="institution"
             :home-label="t('partnersPage.institutionLocation')"
             :count-label="t('partnersPage.specimens')"
@@ -228,18 +242,100 @@ useHead(() => ({
     </p>
     <p
       v-else-if="
-        !collectionPoints.length && !error && !collection?.locationsUnavailable
+        status === 'success' &&
+        datasetsStatus === 'success' &&
+        !hasCountryMarkers &&
+        !collectionPoints.length &&
+        !error &&
+        !collection?.locationsUnavailable &&
+        !collection?.coordinatesUnavailable
       "
       class="tw:mt-3 tw:text-home-muted"
     >
       {{
         t(
-          profile?.datasetOwner
-            ? "partnersPage.noCollectionCoordinates"
-            : "partnersPage.noCollectionDataset",
+          sourceUrls.length
+            ? (collection?.total ? "partnersPage.noCollectionCoordinates" : "catalogImprovements.noIndexedRecords")
+            : "catalogImprovements.collectionUnavailable",
         )
       }}
     </p>
+    <section class="tw:mt-8" aria-labelledby="institution-datasets-title">
+      <h2 id="institution-datasets-title" class="tw:text-2xl tw:font-bold">
+        {{ t("partnersPage.linkedDatasets")
+        }}<span
+          v-if="datasetsStatus === 'success'"
+          class="tw:ml-2 tw:text-home-muted"
+          >({{ linkedCatalog.length }})</span
+        >
+      </h2>
+      <p class="tw:mt-2 tw:max-w-3xl tw:text-home-muted">
+        {{ t("partnersPage.datasetsDescription") }}
+      </p>
+      <ul v-if="linkedCatalog.length" class="tw:mt-5 tw:grid tw:list-none tw:gap-4 tw:p-0 tw:md:grid-cols-2">
+        <DatasetCard v-for="(item, index) in linkedCatalog" :key="item.dataset_guid" :item="item" :number="index + 1" />
+      </ul>
+      <p v-if="datasetsStatus === 'pending'" role="status" class="tw:mt-5">
+        {{ t("datasetsPage.loading") }}
+      </p>
+      <div
+        v-else-if="datasetsError"
+        role="alert"
+        class="tw:mt-5 tw:rounded-2xl tw:bg-home-surface tw:p-5"
+      >
+        <p>{{ t("datasetsPage.error") }}</p>
+        <UButton
+          class="tw:mt-3"
+          color="neutral"
+          variant="outline"
+          @click="refreshDatasets()"
+          >{{ t("partnersPage.retry") }}</UButton
+        >
+      </div>
+      <p
+        v-else-if="datasetsStatus === 'success' && !linkedCatalog.length"
+        class="tw:mt-5 tw:text-home-muted"
+      >
+        {{ t("partnersPage.noLinkedDatasets") }}
+      </p>
+    </section>
+
+    <section
+      v-if="topCountries.length"
+      class="tw:mt-8 tw:rounded-3xl tw:border tw:border-home-border tw:p-6 tw:sm:p-8"
+      aria-labelledby="institution-coverage-title"
+    >
+      <h2 id="institution-coverage-title" class="tw:text-2xl tw:font-bold">
+        {{ t("partnersPage.geographicCoverage") }}
+      </h2>
+      <p class="tw:mt-2 tw:text-home-muted">
+        {{
+          t("partnersPage.coverageDescription", {
+            count: collection?.countries.length ?? 0,
+          })
+        }}
+      </p>
+      <ul
+        class="tw:mt-5 tw:grid tw:list-none tw:gap-3 tw:p-0 tw:sm:grid-cols-2 tw:lg:grid-cols-4"
+      >
+        <li v-for="country in topCountries" :key="country.country">
+          <NuxtLink
+            :to="{
+              path: localePath('/search'),
+              query: institutionCollectionSearchQuery(
+                sourceUrls,
+                country.country,
+                collection?.owners ?? [],
+              ),
+            }"
+            class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-xl tw:bg-home-surface tw:p-4 tw:text-home-link tw:hover:underline"
+            ><span>{{ country.country }}</span
+            ><strong>{{ country.count.toLocaleString() }}</strong></NuxtLink
+          >
+        </li>
+      </ul>
+    </section>
+
     <section class="tw:mt-8" aria-labelledby="collection-images-title">
       <h2 id="collection-images-title" class="tw:text-2xl tw:font-bold">
         {{ t("partnersPage.collectionImages") }}
@@ -297,5 +393,11 @@ useHead(() => ({
         </NuxtLink>
       </div>
     </section>
+    <ProviderDataPanel :data="providerData" />
+  </article>
+  <article v-else-if="legacyInstitution" class="tw:mx-auto tw:max-w-6xl tw:px-4 tw:py-12 tw:text-home-ink">
+    <h1 class="tw:text-3xl tw:font-bold">{{ legacyInstitution.name }}</h1>
+    <p role="status" class="tw:mt-5 tw:max-w-2xl tw:leading-7 tw:text-home-muted">{{ t("catalogImprovements.legacyInstitution") }}</p>
+    <UButton :to="localePath('/institution')" class="tw:mt-6" icon="i-lucide-arrow-left">{{ t("partnersPage.backToInstitutions") }}</UButton>
   </article>
 </template>

@@ -5,6 +5,7 @@ import { useSettingsStore } from "./settings";
 import i18n from "@/i18n";
 
 type SolrRecord = Record<string, any>;
+export type SearchResult = SolrRecord & { images?: string[] };
 type FacetValue = string | number;
 const FACET_IDS = [
   "recordbasis",
@@ -59,7 +60,7 @@ interface TableHeader {
 }
 
 interface SearchState {
-  responseResults: SolrRecord[];
+  responseResults: SearchResult[];
   responseResultsCount: number;
   mapResults: SolrRecord[];
   mapResultsLevel: MapLevel;
@@ -69,6 +70,8 @@ interface SearchState {
   mapResultsQueryKey: string;
   pendingMapResultsQueryKey: string;
   mapRequestId: number;
+  resultsRequestId: number;
+  resultsError: boolean;
   page: number;
   paginateBy: number;
   sortBy: string[];
@@ -107,6 +110,8 @@ export const useSearchStore = defineStore("search", {
     mapResultsQueryKey: "",
     pendingMapResultsQueryKey: "",
     mapRequestId: 0,
+    resultsRequestId: 0,
+    resultsError: false,
     page: 1,
     paginateBy: 25,
     sortBy: [],
@@ -414,18 +419,12 @@ export const useSearchStore = defineStore("search", {
       } else return null;
     },
 
-    getAllNonFixedTableHeaders: (state) => {
-      const getters = state as unknown as Record<string, any>;
-      return getters.translatedTableHeaders.filter(
-        (item: TableHeader) => !item.fixed,
-      );
+    getAllNonFixedTableHeaders(): TableHeader[] {
+      return this.translatedTableHeaders.filter((item) => !item.fixed);
     },
 
-    getAllShownTableHeaders: (state) => {
-      const getters = state as unknown as Record<string, any>;
-      return getters.translatedTableHeaders.filter(
-        (item: TableHeader) => item.show,
-      );
+    getAllShownTableHeaders(): TableHeader[] {
+      return this.translatedTableHeaders.filter((item) => item.show);
     },
 
     translatedTableHeaders: (state) => {
@@ -449,7 +448,7 @@ export const useSearchStore = defineStore("search", {
     },
   },
   actions: {
-    UPDATE_RESPONSE_RESULTS(payload: SolrRecord[]) {
+    UPDATE_RESPONSE_RESULTS(payload: SearchResult[]) {
       this.responseResults = payload;
     },
 
@@ -619,6 +618,7 @@ export const useSearchStore = defineStore("search", {
     },
 
     async fetchResults() {
+      const requestId = ++this.resultsRequestId;
       this.SET_LOADING(true);
 
       const params = {
@@ -635,21 +635,18 @@ export const useSearchStore = defineStore("search", {
       try {
         const response = await resultsRequest;
 
+        if (requestId !== this.resultsRequestId) return;
         if (response) {
+          this.resultsError = false;
           this.UPDATE_FACETS(response?.facet_counts?.facet_fields);
           this.UPDATE_RESPONSE_RESULTS(response?.response?.docs || []);
           this.UPDATE_RESPONSE_RESULTS_COUNT(response?.response?.numFound || 0);
         }
       } catch (caught) {
-        const err =
-          caught instanceof Error ? caught : new Error(String(caught));
-        useSettingsStore().updateErrorMessage(
-          `<b>Failed to fetch search results!</b><br /><b>Name:</b> ${err.name}<br /><b>Message:</b> ${err.message}`,
-        );
-        if (!useSettingsStore().error)
-          useSettingsStore().updateErrorState(true);
+        if (requestId !== this.resultsRequestId) return;
+        this.resultsError = true;
       } finally {
-        this.SET_LOADING(false);
+        if (requestId === this.resultsRequestId) this.SET_LOADING(false);
       }
 
       await mapResultsRequest;

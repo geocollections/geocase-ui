@@ -1,4 +1,48 @@
 {
+  "errorPage": {
+    "error": "Viga",
+    "notFoundTitle": "Lehte ei leitud",
+    "notFoundDescription": "Aadress võib olla muutunud või leht eemaldatud. Geoteaduslike kogude avastamist saad jätkata otsingus.",
+    "errorTitle": "Midagi läks valesti",
+    "errorDescription": "Seda lehte ei õnnestunud avada. Proovi mõne aja pärast uuesti või jätka kogude sirvimist.",
+    "retry": "Proovi uuesti",
+    "home": "Avaleht",
+    "search": "Ava otsing",
+    "backHome": "Tagasi avalehele",
+    "continueExploring": "Jätka avastamist",
+    "searchTitle": "Otsi eksemplare",
+    "searchDescription": "Leia fossiile, mineraale ja kivimeid.",
+    "institutionsTitle": "Sirvi asutusi",
+    "institutionsDescription": "Tutvu andmeid jagavate asutuste kogudega.",
+    "helpTitle": "Abi ja juhendid",
+    "helpDescription": "Leia abi otsingu ja andmete kasutamise kohta.",
+    "footer": "Euroopa geoteaduslike kogude portaal",
+    "navigation": "Põhinavigatsioon",
+    "skipToContent": "Liigu põhisisu juurde"
+  },
+  "a11y": {
+    "closeCookie": "Sulge küpsiste teade",
+    "partnerMap": "Partnerasutuste kaart",
+    "skipToContent": "Liigu põhisisu juurde",
+    "mainNavigation": "Põhinavigatsioon",
+    "toggleNavigation": "Ava või sulge navigeerimismenüü",
+    "siteNavigation": "Veebilehe navigatsioon",
+    "pagination": "Tabeli leheküljed",
+    "firstPage": "Esimene lehekülg",
+    "previousPage": "Eelmine lehekülg",
+    "nextPage": "Järgmine lehekülg",
+    "lastPage": "Viimane lehekülg",
+    "filterOperator": "Välja {field} vastendusviis",
+    "mapLocations": "Kaardi asukohad",
+    "openLocation": "Ava asukoht: {name}",
+    "previousLocations": "Eelmised asukohad",
+    "nextLocations": "Järgmised asukohad",
+    "closePopup": "Sulge hüpikaken",
+    "zoomIn": "Suurenda kaarti",
+    "zoomOut": "Vähenda kaarti",
+    "mapLayers": "Kaardikihid",
+    "locationRange": "Kaardi asukohad {start}–{end}, kokku {total}"
+  },
   "aboutPage": {
     "pageTitle": "GeoCASe'ist",
     "eyebrow": "GeoCASe'ist",
@@ -35,7 +79,32 @@
     "cetafDescription": "CETAF ühendab Euroopa loodusteaduslikke uurimisasutusi ning taksonoomia, koolituse ja andmestandardite asjatundjaid. GeoCASe seotakse ka",
     "disscoName": "DiSSCo teadustaristuga",
     "governanceTitle": "Kogukonna juhitud",
-    "governanceDescription": "Portaali juhib GeoCASe nõuandekogu, kes vastutab arenduse, hoolduse, tutvustamise ja kvaliteedikontrolli eest."
+    "governanceDescription": "Portaali juhib GeoCASe nõuandekogu, kes vastutab arenduse, hoolduse, tutvustamise ja kvaliteedikontrolli eest.",
+    "team": {
+      "eyebrow": "GEOCASE’I INIMESED",
+      "title": "GeoCASe’i tänane tiim",
+      "intro": "TalTechi tiim arendab ja haldab portaali koostöös CETAF-i maateaduste töörühmaga (ESG).",
+      "olle": "Üldküsimused, teaduslik taust ja koostöö GeoCASe’i kogukonnaga.",
+      "kristjan": "Andmepakkujate toetamine, kogude andmete avaldamine ja andmete liidestamine.",
+      "alissa": "Tarkvaraarendus, portaali disain, kasutusmugavus ja uued funktsioonid.",
+      "enar": "Tarkvaraarendus ja portaali haldus.",
+      "esgTitle": "CETAF-i maateaduste töörühm",
+      "esg": "ESG ühendab maateaduslike kogude kogukonda ning toetab koostööd ja GeoCASe’i arengut.",
+      "esgLink": "Töörühma tutvustus",
+      "contact": "Võta tiimiga ühendust",
+      "previousTitle": "Varasemad panustajad Berliinist",
+      "previous": "GeoCASe tugineb Museum für Naturkunde Berlini varasemale tööle, kus valmis 2007. aastal portaali esimene versioon. Täname Berliini panustajaid, sealhulgas Falko Glöcklerit, portaali ja selle taristu arendamise eest.",
+      "falkoLink": "Falko Glöckler — GeoCASe’i tutvustus CETAF-i kohtumisel (2019)",
+      "codeLink": "GeoCASe’i varasem taristu — lähtekood"
+    },
+    "projects": {
+      "title": "Projektid",
+      "subtitle": "Maateaduslike kogude kasutusjuht Data Terra ja EOSCi föderatsiooni jaoks",
+      "description": "Projekt loob teaduslikud kasutusjuhud, mis näitavad, kuidas maateaduslike kogude andmeid saab GeoCASe teenuse ja EOSCi Data Terra sõlme kaudu EOSCi föderatsiooniga ühendada.",
+      "context": "Loodusteaduslikes kogudes säilitatakse ulatuslikult geoloogilisi ja paleontoloogilisi eksemplare, mis dokumenteerivad mineviku kliimat, keskkonnamuutusi, loodusohte ja elurikkuse muutumist läbi geoloogilise aja. Vaatamata nende tähtsusele tänapäevases keskkonnauuringus on need andmestikud EOSCis alaesindatud ning Maa seire taristutega ebapiisavalt seotud.",
+      "partners": "Osalevad organisatsioonid",
+      "link": "Tutvu Geodera projektiga"
+    }
   },
   "efgPage": {
     "pageTitle": "ABCD-EFG geoteaduslikele kogudele",
@@ -99,7 +168,7 @@
     "notesTitle": "Mida tasub teada",
     "notes": {
       "locations": "Kõigil kirjetel pole koordinaate, seega ei kuvata kõiki eksemplare kaardil.",
-      "mapDetails": "Asukoha vaatamiseks vii kursor kaardimärgile. Märgile klõpsates avaneb eksemplari kirje. Kui mitu kirjet viitavad samale või lähedasele leiukohale, kasuta nende eristamiseks tulemuste tabelit.",
+      "mapDetails": "Asukoha vaatamiseks vii kursor kaardimärgile. Numbriga märgil klõpsates saad valida selle asukoha kirjete vahel; üksikmärgil klõpsates avaneb kirje.",
       "imageDetails": "Pildi pisipildi kohal kuvatakse kirje lühiinfo. Klõps avab suure pildigalerii, kus saad sirvida praeguse tulemuste lehe pilte ning avada originaalpildi või eksemplari kirje.",
       "images": "Kirjel ei pruugi olla ühtegi pilti või võib neid olla mitu. Seetõttu võib piltide arv kirjete arvust erineda.",
       "sources": "Koguandmeid jagavad muuseumid ja teadusasutused. Vaata kirjest andmeallika, õiguste ja kontaktisiku teavet."
@@ -286,20 +355,22 @@
   },
   "datasetsPage": {
     "title": "Andmekogud",
-    "description": "GeoCASe koondab muuseumide ja teadusasutuste geoteaduslike kogude kirjeid. Siit leiad portaalis esindatud andmekogud, nendega seotud institutsioonid ja lingid kirjete sirvimiseks.",
+    "description": "Avasta muuseumide ja teadusasutuste geoteaduslikke andmestikke. Igal andmestikul on oma leht kogude teabe ja ligipääsulinkidega.",
     "viewRecords": "Vaata kirjeid",
     "empty": "Andmekogusid ei ole saadaval.",
     "loading": "Andmekogude laadimine…",
     "explanationTitle": "Mida andmekogude loend näitab?",
-    "explanation": "Selles loendis on andmekogu ühest andmeallikast pärinevate kirjete kogum. Andmeallika aadress eristab andmekogusid ning kirjete arv näitab, kui palju kirjeid on sellest allikast praegu GeoCASe’is otsitavad.",
-    "institutionExplanation": "Institutsiooni seos põhineb kirjete andmeomaniku väljal. Ühel institutsioonil võib olla mitu andmekogu ning ühe andmeallikaga võib olla seotud mitu institutsiooni. Institutsiooni nimel klõpsates avaneb selle tutvustus, kui see on portaalis olemas.",
-    "usageExplanation": "Ava „Vaata kirjeid”, et sirvida valitud andmekogu sisu. Proovitüübid pärinevad kirjetest. Andmete kasutamisel kontrolli konkreetsete kirjete kasutustingimusi ning viita andmeid pakkuvale institutsioonile.",
+    "explanation": "Andmestik on muuseumi või teadusasutuse avaldatud seotud geoteaduslike kirjete kogum. Üks asutus võib avaldada mitu andmestikku, mis käsitlevad eri kogusid, teemasid või piirkondi.",
+    "institutionExplanation": "Igal andmestikul on oma leht ja püsiv tunnus (GUID). Kui asutus on vastava teabe lisanud, kuvatakse lehel kirjeldus, ulatus, viide, litsents ja ligipääsulingid.",
+    "usageExplanation": "Ava andmestik, et tutvuda selle sisuga ja liikuda olemasolevate linkide kaudu allika juurde. Enne andmete taaskasutamist kontrolli litsentsi ja õiguste teavet ning viita andmed avaldanud asutusele.",
     "institutions": "Seotud institutsioonid / andmeomanikud",
     "unknownInstitution": "Institutsioon ei ole kirjetes märgitud.",
     "source": "Andmekogu andmeallikas",
     "specimenTypes": "Andmekogus esindatud proovitüübid",
     "error": "Andmekogude laadimine ebaõnnestus.",
-    "retry": "Proovi uuesti"
+    "retry": "Proovi uuesti",
+    "browseTitle": "Avasta andmestikke",
+    "browseDescription": "Tutvu avaldatud andmestike kirjelduste, ulatuse, litsentside ja ligipääsulinkidega."
   },
   "frontPage": {
     "heroEyebrow": "Geoteaduslikud kogud",
@@ -354,6 +425,7 @@
       }
     },
     "map": {
+      "activate": "Kaardi kasutamiseks klõpsa siin",
       "search": "Otsi",
       "numFound": "Eksemplare",
       "itemsPerPageText": "Ridu lehel"
@@ -475,16 +547,35 @@
     }
   },
   "search": {
+    "openFilters": "Otsing ja filtrid",
+    "activeFilterCount": "{count} aktiivset filtrit",
+    "filtersHint": "Täpsusta otsingut nime, asukoha või kogu järgi.",
+    "showResults": "Näita tulemusi ({count})",
+    "backToResults": "Tagasi tulemuste juurde",
+    "noResultsFilteredHint": "Eemalda mõni ülal kuvatud filter või kasuta laiemat otsingusõna. Kontrolli ka õigekirja.",
+    "noResultsBroadHint": "Proovi laiemat otsingusõna või kontrolli õigekirja.",
+    "editSearch": "Muuda otsingut",
+    "copySearchLink": "Kopeeri otsingu link",
+    "linkCopied": "Otsingu link on kopeeritud.",
+    "linkCopyFailed": "Lingi kopeerimine ebaõnnestus. Kopeeri aadress brauseri aadressiribalt.",
     "layout": {
       "results": "Tulemused",
-      "mapNote": "Vali riik, et näha tabeli esimese 1000 tulemuse koordinaatidega kirjeid. Filtreerimiseks joonista ala.",
+      "mapLocationSummary": "Kaardil {count} asukohta · tabelis {records} kirjet",
+      "mapCountrySummary": "Kaardil {count} riiki · tabelis {records} kirjet",
+      "mapLimitNotice": "Kaardi 1000 asukoha piir on täitunud. Kitsenda otsingut, et uurida väiksemat asukohtade hulka. Tabel sisaldab endiselt kõiki otsingule vastavaid kirjeid.",
+      "mapNote": "Vali riik, et näha kuni 1000 erinevat asukohta. Numbriga märk näitab samade koordinaatidega kirjete arvu; klõpsa kirje valimiseks. Filtreerimiseks joonista ala.",
+      "mapRetry": "Proovi uuesti",
       "hideMap": "Peida kaart",
       "showMap": "Näita kaarti",
       "expandMap": "Suurenda kaarti",
       "reduceMap": "Vähenda kaarti",
       "clearArea": "Eemalda ala"
     },
-    "imagesOnlyNotice": "Selles vaates kuvatakse ainult piltidega tulemusi.",
+    "loadError": "Tulemusi ei õnnestunud laadida",
+    "staleResults": "Kuvatakse varasema otsingu tulemusi. Neid ei ole viimase otsingu jaoks uuendatud.",
+    "retry": "Proovi uuesti",
+    "imagesOnlyNotice": "See vaade rakendab filtri „On pilt?”. Tulemuste arv hõlmab ainult otsingule vastavaid piltidega kirjeid ja võib olla väiksem kui tabelivaates.",
+    "imageRecords": "Piltidega kirjed",
     "activeFilters": {
       "keyword": "Otsing",
       "title": "Valitud filtrid",
@@ -598,10 +689,14 @@
     },
     "pagination": "Kuva {value} kaupa",
     "export": {
+      "currentPage": "Ekspordi see lehekülg",
+      "allResults": "Ekspordi kõik otsingutulemused (CSV)",
+      "progress": "Ekspordi ettevalmistamine: {loaded} / {total} kirjet",
+      "cancel": "Katkesta",
       "export": "Ekspordi",
       "exportToCsv": "Ekspordi CSV",
       "copyToClipboard": "Kopeeri",
-      "downloadFailed": "Allalaadimine ebaõnnestus: Andmed puuduvad!",
+      "downloadFailed": "Eksport ebaõnnestus. Proovi uuesti.",
       "exportSuccessful": "Eksporditi <b>{type}</b>!",
       "copySuccessful": "Kopeeritud!",
       "copyFailed": "Kopeerimine ebaõnnestus: Pole midagi koperida!"
@@ -631,6 +726,13 @@
     "mapNoResultsFilterInfo": "Lisa filter, et näha asukohta sisaldavaid kirjeid."
   },
   "imageGallery": {
+    "moreInformation": "Rohkem infot",
+    "imageDetails": "Pildi andmed",
+    "specimenDetails": "Eksemplar ja kogu",
+    "collectionContext": "Leiukoht ja taust",
+    "imageActions": "Pildi lingid",
+    "sourceRecord": "Allika kirje",
+    "imageInformation": "Pildi info",
     "date": "Kuupäev",
     "licence": "Litsents",
     "linkToImage": "Link pildile",
@@ -690,6 +792,16 @@
       "finland": "Soome",
       "netherlands": "Madalmaad"
     },
+    "country": "Riik",
+    "collectionProvider": "Kogu andmeandja",
+    "website": "Ametlik veebileht",
+    "approximateLocation": "Ligikaudne asukoht (laiuskraad, pikkuskraad)",
+    "linkedDatasets": "Seotud andmestikud",
+    "datasetsDescription": "Selle asutusega seotud GeoCASe’i andmestikud. Ava andmestik, et vaadata selle kirjeldust ja juurdepääsuvõimalusi.",
+    "noLinkedDatasets": "Selle institutsiooniga seotud andmestikke ei ole praegu GeoCASe’is saadaval.",
+    "recordsInInstitution": "Selle institutsiooni kirjed",
+    "geographicCoverage": "Geograafiline ulatus",
+    "coverageDescription": "Kirjed hõlmavad {count} riiki. Allpool on enim esindatud riigid. Riigi kirjete vaatamiseks vali riik.",
     "overview": "Tutvustus",
     "overviewSource": "Allikas: institutsiooni ametlik veebileht",
     "collectionMap": "Kogu leiukohad",
@@ -737,8 +849,22 @@
     "searchDescription": "Ava otsing, et uurida geoteaduslikke kogusid.",
     "contactEyebrow": "VÕTA ÜHENDUST",
     "contactTitle": "Küsi abi",
-    "contactDescription": "Kirjelda küsimust või anna probleemist teada. GeoCASe tugitiim aitab esimesel võimalusel.",
-    "formTitle": "GeoCASe kasutajatoe kontaktivorm"
+    "contactDescription": "Vali oma küsimusele sobiv kontaktisik ja kirjuta talle otse.",
+    "room": "Ruum",
+    "contacts": {
+      "general": {
+        "title": "Üldküsimused",
+        "description": "Kirjuta Ollele GeoCASe’i, kogude ja partnervõrgustikuga seotud üldküsimustes. Tema poole võid pöörduda koostöösoovidega ning abi saamiseks sobiva kontaktisiku leidmisel."
+      },
+      "providers": {
+        "title": "Andmepakkujaks saamine",
+        "description": "Kirjuta Kristjanile, kui sinu asutus soovib oma kogude andmeid GeoCASe’i kaudu jagada. Ta aitab liitumise, andmete ettevalmistamise ja andmeteenuse ühendamise küsimustes ning andmete liidestamisel tekkinud probleemidega."
+      },
+      "portal": {
+        "title": "Tarkvaraarendus, disain ja funktsioonid",
+        "description": "Kirjuta Alissale tarkvaraarenduse, portaali disaini ja funktsionaalsusega seotud küsimustes. Oodatud on arendusettepanekud, kasutusmugavuse tagasiside ja tehniliste probleemide kirjeldused. Lisa võimalusel lehe link ning selgita, mida soovisid teha."
+      }
+    }
   },
   "accessPage": {
     "pageTitle": "Andmete kasutamine",
@@ -831,7 +957,7 @@
       },
       "tools": {
         "title": "GeoCASe tööriistad",
-        "description": "Kasuta API-t, tutvu lähtekoodiga või külasta portaali varasemat versiooni."
+        "description": "Tutvu lähtekoodiga ning kasuta APIt ja masinloetavat andmekataloogi."
       }
     },
     "descriptions": {
@@ -849,7 +975,97 @@
       "paleo": "Kogukonna koostöö paleobioloogia ja fossiilikogude andmestandardite arendamisel.",
       "api": "GeoCASe API kogude andmete kasutamiseks ja liidestuste loomiseks.",
       "github": "Tutvu portaali lähtekoodiga, jälgi arendust ja teata probleemidest.",
-      "legacy": "Külasta GeoCASe portaali algset versiooni."
+      "data-terra": "Data Terra ja NFDI4Earthi koostöös toimiv EOSCi sõlm esindab EOSCi föderatsioonis Maa süsteemi ja keskkonnateadusi. See pakub ühtset juurdepääsu usaldusväärsetele valdkondlikele andmetele ja teenustele kogu Euroopas, koondades keskkonna- ja maateaduste ressursse, sealhulgas Maa seire andmeid ja teenuseid.",
+      "dcat": "Valitud GeoCASe andmestike masinloetav RDF-andmekataloog"
     }
-  }
+  },
+  "datasetDetail": {
+    "title": "Andmestik",
+    "back": "Kõik andmestikud",
+    "description": "Kirjeldus",
+    "institution": "Asutuse veebileht",
+    "coverage": "Ulatus",
+    "spatial": "Geograafiline ulatus",
+    "taxonomic": "Taksonoomiline ulatus",
+    "geoecological": "Geoökoloogiline ulatus",
+    "citation": "Viide",
+    "licence": "Litsents ja õigused",
+    "access": "Ligipääsulingid",
+    "source": "Ava allika veebileht",
+    "accessRights": "Ligipääsutingimused",
+    "notFound": "Andmestikku ei leitud",
+    "catalog": "Andmestike tutvustuslehed",
+    "catalogError": "Andmestike kirjelduste laadimine ebaõnnestus.",
+    "view": "Vaata andmestikku",
+    "portal": "Andmed GeoCASe portaalis",
+    "api": "Teenuse API",
+    "download": "Laadi arhiiv alla",
+    "keywords": "Märksõnad",
+    "rightsPUBLIC": "Avalik kasutus",
+    "rightsRESTRICTED": "Piiratud kasutus",
+    "rightsNON_PUBLIC": "Mitteavalik",
+    "mapHelp": "Kaardi info",
+    "map": "Andmestiku kaart",
+    "mapError": "Asukohtade laadimine ebaõnnestus.",
+    "providerDetails": "Andmeandja ja andmete kogumise teave",
+    "resourceName": "Andmeandja ressursi nimi",
+    "sourceId": "Allika tunnus",
+    "language": "Keel",
+    "providerCountry": "Andmeandja riik",
+    "providerAddress": "Andmeandja aadress",
+    "sourceRecords": "Andmeandja teatatud kirjete arv",
+    "harvestedRecords": "GeoCASe’i kogutud kirjete arv",
+    "lastHarvested": "Viimane andmete kogumine",
+    "acknowledgement": "Tänuavaldus",
+    "provenance": "Päritolu",
+    "remarks": "Märkused",
+    "standard": "Andmestandard",
+    "datasetType": "Andmestiku tüüp",
+    "sourceRecordsNote": "Andmeandja teatatud arv kirjeldab lähtekollektsiooni. Kogutud kirjete arv näitab GeoCASe’i imporditud kirjeid ning võib lähteallika arvust erineda.",
+    "totalRecords": "Kirjeid selles andmestikus kokku",
+    "totalRecordsNote": "Kõik selle andmestiku GeoCASe’is leitavad kirjed, sealhulgas koordinaatideta kirjed. Allolev kaart näitab kuni 1000 erinevat kehtivate koordinaatidega asukohta.",
+    "browseRecords": "Vaata kõiki kirjeid",
+    "mapAllLocations": "Kuvatud on kõik {total} erinevat kehtivate koordinaatidega asukohta. Rohkem erinevaid asukohti selles andmestikus pole; 1000 on kuvamise ülempiir, mitte nõutav punktide arv.",
+    "mapSampleLocations": "Kaardil on juhuslik valik 1000 asukohast kokku {total} erineva kehtivate koordinaatidega asukoha hulgast. Lehe uuesti avamisel tehakse uus valik.",
+    "mapNoLocations": "Selles andmestikus pole kaardil kuvamiseks kehtivate koordinaatidega asukohti. Kirjeid saab endiselt vaadata otsingus.",
+    "mapCoordinateRecords": "{records} kehtivate koordinaatidega kirjet paiknevad {locations} erinevas asukohas. Samade koordinaatidega kirjed koondatakse üheks kaardipunktiks, mistõttu võib punkte olla vähem kui kirjeid.",
+    "mapInteraction": "Numbriga punktil klõpsates saad valida selle asukoha kirjete hulgast. Üksikul punktil klõpsates avaneb selle kirje. Kehtivate koordinaatideta kirjeid kaardil ei kuvata, kuid need on otsingus olemas.",
+    "mapPointsCount": "Kuvatud punktid (kirjed): {shown} / {total} koordinaatidega kirjest",
+    "mapLoadedLocations": "Kuvatud asukohti: {count}",
+    "mapRecordLimit": "Kaart näitab kuni 1000 erinevat asukohta, millel on kehtiv laius- ja pikkuskraad. Samade koordinaatidega kirjed kuvatakse ühe punktina. Kui andmestikus on alla 1000 erineva asukoha, näidatakse neid kõiki. Seetõttu võib ka suure kirjete arvuga andmestikul olla kaardil suhteliselt vähe punkte.",
+    "mapLoadedSummary": "{records} laaditud kirjet paiknevad {locations} erinevas asukohas. Numbriga punktil saad valida selle asukoha laaditud kirjete hulgast.",
+    "mapCount": "Kaardil {shown} / kokku {total} asukohta",
+    "mapNote": "Klõpsa punktil, et avada ühe selles asukohas oleva kirje detailvaade. Teised samade koordinaatidega kirjed ja kehtivate koordinaatideta kirjed leiad lingi „Vaata kõiki kirjeid” kaudu."
+  },
+  "institutionsCatalog": {
+  "loading": "Laadin asutusi…",
+  "error": "Asutuste laadimine ebaõnnestus. Proovi uuesti.",
+  "empty": "Asutusi ei leitud."
+},
+  "datasetFilter": {
+  "label": "Otsi andmestikke",
+  "placeholder": "Otsi nime, asutuse või kirjelduse järgi…",
+  "clear": "Tühjenda otsing",
+  "count": "Kuvatud {shown} andmestikku {total}-st",
+  "noMatches": "Otsingule vastavaid andmestikke ei leitud. Proovi teist otsingusõna."
+},
+  "catalogImprovements": {
+  "noIndexedRecords": "Selle asutuse kataloogiandmestikest ei leitud otsinguindeksis eksemplare.",
+  "collectionUnavailable": "Selle asutuse kataloogiandmestike kogumiandmed pole saadaval.",
+  "legacyInstitution": "Seda asutust ei ole praegu asutuste kataloogis. Saadaolevad kogud leiad kehtivast asutuste nimekirjast."
+},
+  "mobileSearch": {
+  "sortBy": "Sorteeri",
+  "defaultOrder": "Vaikimisi järjestus",
+  "ascending": "Kasvav järjestus",
+  "descending": "Kahanev järjestus",
+  "mapHelp": "Kaardi kasutamine"
+},
+  "institutionFilter": {
+  "label": "Otsi asutusi",
+  "placeholder": "Otsi nime, riigi või kirjelduse järgi…",
+  "clear": "Tühjenda asutuste otsing",
+  "count": "Kuvatud {shown} asutust {total}-st",
+  "noMatches": "Otsingule vastavaid asutusi ei leitud. Proovi teist otsingusõna."
+}
 }

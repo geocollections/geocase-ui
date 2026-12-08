@@ -1,4 +1,48 @@
 {
+  "errorPage": {
+    "error": "Error",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The address may have changed or the page may have been removed. You can continue exploring the geoscience collections through search.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "We couldn’t open this page. Please try again in a moment, or continue browsing the collections.",
+    "retry": "Try again",
+    "home": "Home",
+    "search": "Search collections",
+    "backHome": "Back to home",
+    "continueExploring": "Continue exploring",
+    "searchTitle": "Find specimens",
+    "searchDescription": "Discover fossils, minerals and rocks.",
+    "institutionsTitle": "Browse institutions",
+    "institutionsDescription": "Explore collections from our data providers.",
+    "helpTitle": "Help and guides",
+    "helpDescription": "Get help with searching and using the data.",
+    "footer": "European Geosciences Collection Portal",
+    "navigation": "Main navigation",
+    "skipToContent": "Skip to main content"
+  },
+  "a11y": {
+    "closeCookie": "Close cookie notification",
+    "partnerMap": "Partner institution map",
+    "skipToContent": "Skip to main content",
+    "mainNavigation": "Main navigation",
+    "toggleNavigation": "Toggle navigation drawer",
+    "siteNavigation": "Site navigation",
+    "pagination": "Table pagination",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "filterOperator": "Matching mode for {field}",
+    "mapLocations": "Map locations",
+    "openLocation": "Open location: {name}",
+    "previousLocations": "Previous locations",
+    "nextLocations": "Next locations",
+    "closePopup": "Close popup",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "mapLayers": "Map layers",
+    "locationRange": "Map locations {start}–{end} of {total}"
+  },
   "aboutPage": {
     "pageTitle": "About GeoCASe",
     "eyebrow": "About GeoCASe",
@@ -35,7 +79,32 @@
     "cetafDescription": "CETAF brings together European natural science research institutes and expertise in taxonomy, training and data standards. GeoCASe will also align with the",
     "disscoName": "DiSSCo Research Infrastructure",
     "governanceTitle": "Guided by the community",
-    "governanceDescription": "The GeoCASe advisory board manages the portal and is responsible for its development, maintenance, promotion and quality control."
+    "governanceDescription": "The GeoCASe advisory board manages the portal and is responsible for its development, maintenance, promotion and quality control.",
+    "team": {
+      "eyebrow": "PEOPLE BEHIND GEOCASE",
+      "title": "The GeoCASe team today",
+      "intro": "The TalTech team develops and maintains the portal in collaboration with the CETAF Earth Science Group (ESG).",
+      "olle": "General questions, scientific context and collaboration with the GeoCASe community.",
+      "kristjan": "Support for data providers, collection data publishing and data integration.",
+      "alissa": "Software development, portal design, usability and new features.",
+      "enar": "Software development and portal maintenance.",
+      "esgTitle": "CETAF Earth Science Group",
+      "esg": "The ESG brings together the Earth Science collections community and supports collaboration and the development of GeoCASe.",
+      "esgLink": "About the working group",
+      "contact": "Contact the team",
+      "previousTitle": "Earlier contributions from Berlin",
+      "previous": "GeoCASe builds on earlier work at Museum für Naturkunde Berlin, where the first version was developed in 2007. We acknowledge the Berlin contributors, including Falko Glöckler, and their work on the portal and its infrastructure.",
+      "falkoLink": "Falko Glöckler — GeoCASe presentation, CETAF meeting (2019)",
+      "codeLink": "Earlier GeoCASe infrastructure — source code"
+    },
+    "projects": {
+      "title": "Projects",
+      "subtitle": "Earth Science Collection Use Case for Data Terra and the EOSC Federation",
+      "description": "This project will deliver scientific use cases demonstrating how Earth Science collection data can be integrated into the EOSC Federation through the GeoCASe service and the EOSC Data Terra Node.",
+      "context": "Natural history collections curate extensive geological and paleontological specimens that document past climates, environmental change, natural hazards, and biodiversity dynamics across deep time. Despite their relevance for contemporary environmental research, these datasets remain underrepresented in EOSC and insufficiently connected to Earth observation infrastructures.",
+      "partners": "Participating organisations",
+      "link": "Explore Geodera"
+    }
   },
   "efgPage": {
     "pageTitle": "ABCD-EFG for geoscience collections",
@@ -99,7 +168,7 @@
     "notesTitle": "A few useful things to know",
     "notes": {
       "locations": "Not every record has coordinates, so some specimens will not appear on the map.",
-      "mapDetails": "Hover over a map marker to see its locality. Select a marker to open that specimen record. If several records have the same or nearby locality, use the results table to choose between them.",
+      "mapDetails": "Hover over a marker to see its locality. Select a numbered marker to choose between records at that location, or a single marker to open its record.",
       "imageDetails": "Hover over an image thumbnail for record details. Select it to open the larger gallery, browse images from the current results page, and follow links to the original image or specimen record.",
       "images": "A record may have no image or several images. The number of images can therefore differ from the number of records.",
       "sources": "Collection records are provided by museums and research institutions. Check the record for source, rights and contact information."
@@ -286,20 +355,22 @@
   },
   "datasetsPage": {
     "title": "Datasets",
-    "description": "GeoCASe brings together geoscience collection records from museums and research institutions. Explore the datasets represented in the portal, their institutions and links to browse their records.",
+    "description": "Explore geoscience datasets from contributing museums and research institutions. Each dataset has its own page with collection information and access links.",
     "viewRecords": "View records",
     "empty": "No datasets available.",
     "loading": "Loading datasets…",
     "explanationTitle": "What does the dataset list show?",
-    "explanation": "In this list, a dataset is a group of records from one data source. The source address distinguishes datasets, and the record count shows how many records from that source are currently searchable in GeoCASe.",
-    "institutionExplanation": "Institution associations come from the dataset owner field in the records. An institution can contribute several datasets, and a source can be associated with several institutions. Click an institution name to open its profile when one is available in the portal.",
-    "usageExplanation": "Choose “View records” to browse a dataset. Specimen types come from its records. When using the data, check the terms of use of the individual records and acknowledge the contributing institution.",
+    "explanation": "A dataset is a collection of related geoscience records contributed by a museum or research institution. One institution can publish several datasets, each covering a different collection, subject or geographic area.",
+    "institutionExplanation": "Each dataset has its own page with a stable identifier (GUID). Where supplied by the institution, the page shows its description, coverage, citation, licence and access links.",
+    "usageExplanation": "Open a dataset to learn about its contents and follow the available links to the source. Before reusing the data, check its licence and rights statement, and cite the contributing institution.",
     "institutions": "Associated institutions / data owners",
     "unknownInstitution": "No institution is specified in the records.",
     "source": "Dataset source",
     "specimenTypes": "Specimen types in this dataset",
     "error": "Could not load datasets.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "browseTitle": "Explore the datasets",
+    "browseDescription": "Discover the descriptions, coverage, licences and access links of published datasets."
   },
   "frontPage": {
     "heroEyebrow": "Geoscience collections",
@@ -354,6 +425,7 @@
       }
     },
     "map": {
+      "activate": "Click to activate the map",
       "search": "Search",
       "numFound": "Specimens",
       "itemsPerPageText": "Rows per page"
@@ -413,7 +485,7 @@
     "sourceAndRights": "Source and usage rights",
     "showMore": "Show more",
     "showLess": "Show less",
-    "otherIdentification": "Other identificaitons",
+    "otherIdentification": "Other identifications",
     "specimenType": {
       "fossil": "Fossil",
       "mineral": "Mineral",
@@ -475,16 +547,35 @@
     }
   },
   "search": {
+    "openFilters": "Search & filters",
+    "activeFilterCount": "{count} active filters",
+    "filtersHint": "Refine your search by name, location or collection.",
+    "showResults": "Show results ({count})",
+    "backToResults": "Back to results",
+    "noResultsFilteredHint": "Remove one of the active filters above or use a broader search term. Check the spelling too.",
+    "noResultsBroadHint": "Try a broader search term or check the spelling.",
+    "editSearch": "Edit search",
+    "copySearchLink": "Copy search link",
+    "linkCopied": "Search link copied.",
+    "linkCopyFailed": "Could not copy the link. Copy the address from your browser’s address bar.",
     "layout": {
       "results": "Results",
-      "mapNote": "Select a country to show records with coordinates from the first 1,000 table results. Draw an area to filter.",
+      "mapLocationSummary": "Map: {count} locations · Table: {records} records",
+      "mapCountrySummary": "Map: {count} countries · Table: {records} records",
+      "mapLimitNotice": "The map has reached its 1,000-location limit. Narrow your search to explore a smaller set of locations. The table still includes all matching records.",
+      "mapNote": "Select a country to show up to 1,000 distinct locations. Numbered markers show how many matching records share the same coordinates; select one to choose a record. Draw an area to filter.",
+      "mapRetry": "Retry",
       "hideMap": "Hide map",
       "showMap": "Show map",
       "expandMap": "Expand map",
       "reduceMap": "Reduce map",
       "clearArea": "Clear area"
     },
-    "imagesOnlyNotice": "Only results with images are shown in this view.",
+    "loadError": "Could not load results",
+    "staleResults": "The previous results are still displayed. They have not been updated for your latest search.",
+    "retry": "Try again",
+    "imagesOnlyNotice": "This view applies the “Has image?” filter. The result count includes only matching records with images and may be smaller than in the table view.",
+    "imageRecords": "Records with images",
     "activeFilters": {
       "keyword": "Search",
       "title": "Active filters",
@@ -600,10 +691,14 @@
     },
     "pagination": "Paginate by {value}",
     "export": {
+      "currentPage": "Export this page",
+      "allResults": "Export all search results (CSV)",
+      "progress": "Preparing export: {loaded} / {total} records",
+      "cancel": "Cancel",
       "export": "Export",
       "exportToCsv": "Export to CSV",
       "copyToClipboard": "Copy to clipboard",
-      "downloadFailed": "Download failed: Not enough data!",
+      "downloadFailed": "Export failed. Please try again.",
       "exportSuccessful": "Exported to <b>{type}</b>!",
       "copySuccessful": "Copied to <b>clipboard</b>!",
       "copyFailed": "Copying failed: Nothing to copy!"
@@ -633,6 +728,13 @@
     "mapNoResultsFilterInfo": "Add filter so it would show results which have a locality."
   },
   "imageGallery": {
+    "moreInformation": "More information",
+    "imageDetails": "Image details",
+    "specimenDetails": "Specimen & collection",
+    "collectionContext": "Locality & context",
+    "imageActions": "Image links",
+    "sourceRecord": "Source record",
+    "imageInformation": "Image information",
     "date": "Date",
     "licence": "Licence",
     "linkToImage": "Link to image",
@@ -692,6 +794,16 @@
       "finland": "Finland",
       "netherlands": "The Netherlands"
     },
+    "country": "Country",
+    "collectionProvider": "Collection provider",
+    "website": "Official website",
+    "approximateLocation": "Approximate location (latitude, longitude)",
+    "linkedDatasets": "Related datasets",
+    "datasetsDescription": "Datasets linked to this institution in GeoCASe. Open a dataset to view its description and access options.",
+    "noLinkedDatasets": "No linked datasets are currently available for this institution in GeoCASe.",
+    "recordsInInstitution": "Records from this institution",
+    "geographicCoverage": "Geographic coverage",
+    "coverageDescription": "Records cover {count} countries. The most represented countries are shown below. Select a country to explore its records.",
     "overview": "Overview",
     "overviewSource": "Source: official institution website",
     "collectionMap": "Collection localities",
@@ -739,8 +851,22 @@
     "searchDescription": "Open search to explore geoscience collections.",
     "contactEyebrow": "GET IN TOUCH",
     "contactTitle": "Contact support",
-    "contactDescription": "Send us your question or tell us about an issue. The GeoCASe support team will get back to you as soon as possible.",
-    "formTitle": "GeoCASe support contact form"
+    "contactDescription": "Choose the right person for your question and contact them directly by email.",
+    "room": "Room",
+    "contacts": {
+      "general": {
+        "title": "General questions",
+        "description": "Contact Olle for general questions about GeoCASe, its collections and the partner network. He can help with collaboration enquiries and guide you to the right person for questions about the initiative."
+      },
+      "providers": {
+        "title": "Becoming a data provider",
+        "description": "Contact Kristjan if your institution would like to share collection data through GeoCASe. He can help with getting started, preparing data, connecting a provider service and resolving data integration issues."
+      },
+      "portal": {
+        "title": "Software development, design & features",
+        "description": "Contact Alissa about software development, portal design and functionality. Share feature requests, usability feedback or technical issues, including what you were trying to do and a link to the relevant page."
+      }
+    }
   },
   "accessPage": {
     "pageTitle": "Data access & use",
@@ -833,7 +959,7 @@
       },
       "tools": {
         "title": "GeoCASe tools",
-        "description": "Work with the API, explore the source code or revisit the original portal."
+        "description": "Explore the source code, access the API and discover the machine-readable data catalogue."
       }
     },
     "descriptions": {
@@ -851,7 +977,97 @@
       "paleo": "Community work on data standards for palaeobiology and fossil collections.",
       "api": "Access the GeoCASe API for collection data and integrations.",
       "github": "Explore the portal source code, follow development and report issues.",
-      "legacy": "Visit the original GeoCASe portal."
+      "data-terra": "The EOSC Node, powered by Data Terra and NFDI4Earth, is one of the thematic nodes representing the Earth system and environmental sciences within the EOSC Federation. It provides a single, integrated entry point to trusted thematic data and services across Europe, bringing together environmental and Earth system science resources, including Earth Observation data and services.",
+      "dcat": "Machine-readable RDF data catalogue of selected GeoCASe datasets"
     }
-  }
+  },
+  "datasetDetail": {
+    "title": "Dataset",
+    "back": "All datasets",
+    "description": "Description",
+    "institution": "Institution website",
+    "coverage": "Coverage",
+    "spatial": "Geographic coverage",
+    "taxonomic": "Taxonomic coverage",
+    "geoecological": "Geoecological coverage",
+    "citation": "Citation",
+    "licence": "Licence and rights",
+    "access": "Access links",
+    "source": "Open source landing page",
+    "accessRights": "Access conditions",
+    "notFound": "Dataset not found",
+    "catalog": "Dataset landing pages",
+    "catalogError": "Dataset descriptions could not be loaded.",
+    "view": "View dataset",
+    "portal": "Records in GeoCASe",
+    "api": "Provider API",
+    "download": "Download archive",
+    "keywords": "Keywords",
+    "rightsPUBLIC": "Public access",
+    "rightsRESTRICTED": "Restricted access",
+    "rightsNON_PUBLIC": "Non-public access",
+    "mapHelp": "About this map",
+    "map": "Dataset map",
+    "mapError": "Locations could not be loaded.",
+    "providerDetails": "Provider and harvesting details",
+    "resourceName": "Provider resource name",
+    "sourceId": "Source identifier",
+    "language": "Language",
+    "providerCountry": "Provider country",
+    "providerAddress": "Provider address",
+    "sourceRecords": "Records reported by provider",
+    "harvestedRecords": "Records harvested into GeoCASe",
+    "lastHarvested": "Last harvested",
+    "acknowledgement": "Acknowledgement",
+    "provenance": "Provenance",
+    "remarks": "Remarks",
+    "standard": "Data standard",
+    "datasetType": "Dataset type",
+    "sourceRecordsNote": "The provider-reported count describes the source collection. The harvested count describes records imported into GeoCASe; it may differ from the source count.",
+    "totalRecords": "Total records in this dataset",
+    "totalRecordsNote": "All records from this dataset available in GeoCASe, including those without coordinates. The map below shows up to 1,000 distinct locations with valid coordinates.",
+    "browseRecords": "Explore all records",
+    "mapAllLocations": "All {total} distinct locations with valid coordinates are shown. This dataset has no additional distinct locations to display; 1,000 is the display limit, not a required number of points.",
+    "mapSampleLocations": "The map shows a random sample of 1,000 out of {total} distinct locations with valid coordinates. Reopening this page selects a new sample.",
+    "mapNoLocations": "This dataset has no locations with valid coordinates to display. Its records can still be explored in search.",
+    "mapCoordinateRecords": "{records} records with valid coordinates share {locations} distinct locations. Records at identical coordinates are grouped into one map point, so the number of points can be smaller than the record count.",
+    "mapInteraction": "Select a numbered point to choose from the records at that location. Select an individual point to open its record. Records without valid coordinates are excluded from the map but remain available in search.",
+    "mapPointsCount": "Points shown (records): {shown} / {total} with coordinates",
+    "mapLoadedLocations": "Locations shown: {count}",
+    "mapRecordLimit": "The map shows up to 1,000 distinct locations with valid latitude and longitude. Records sharing the same coordinates appear as a single point. If the dataset has fewer than 1,000 distinct locations, all are shown, so a large dataset may still have relatively few map points.",
+    "mapLoadedSummary": "{records} loaded records are shown at {locations} distinct locations. Numbered points let you choose among the loaded records at that location.",
+    "mapCount": "Locations shown: {shown} / {total} total",
+    "mapNote": "Select a point to open the details of one record at that location. Other records at the same coordinates and records without valid coordinates remain available through “Explore all records”."
+  },
+  "institutionsCatalog": {
+  "loading": "Loading institutions…",
+  "error": "Institutions could not be loaded. Please try again.",
+  "empty": "No institutions available."
+},
+  "datasetFilter": {
+  "label": "Search datasets",
+  "placeholder": "Search by name, institution or description…",
+  "clear": "Clear search",
+  "count": "Showing {shown} of {total} datasets",
+  "noMatches": "No datasets match your search. Try another search term."
+},
+  "catalogImprovements": {
+  "noIndexedRecords": "No indexed specimens were found for this institution’s catalog datasets.",
+  "collectionUnavailable": "Collection data is not available for this institution’s catalog datasets.",
+  "legacyInstitution": "This institution is not currently listed in the institution catalog. Browse the current institution directory to find available collections."
+},
+  "mobileSearch": {
+  "sortBy": "Sort by",
+  "defaultOrder": "Default order",
+  "ascending": "Ascending order",
+  "descending": "Descending order",
+  "mapHelp": "How to use the map"
+},
+  "institutionFilter": {
+  "label": "Search institutions",
+  "placeholder": "Search by name, country or description…",
+  "clear": "Clear institution search",
+  "count": "Showing {shown} of {total} institutions",
+  "noMatches": "No institutions match your search. Try another search term."
+}
 }

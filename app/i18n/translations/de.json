@@ -1,4 +1,48 @@
 {
+  "errorPage": {
+    "error": "Fehler",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundDescription": "Die Adresse wurde möglicherweise geändert oder die Seite entfernt. Entdecken Sie die geowissenschaftlichen Sammlungen über die Suche.",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "errorDescription": "Diese Seite konnte nicht geöffnet werden. Versuchen Sie es später erneut oder stöbern Sie weiter in den Sammlungen.",
+    "retry": "Erneut versuchen",
+    "home": "Startseite",
+    "search": "Sammlungen durchsuchen",
+    "backHome": "Zur Startseite",
+    "continueExploring": "Weiter entdecken",
+    "searchTitle": "Sammlungsobjekte finden",
+    "searchDescription": "Entdecken Sie Fossilien, Minerale und Gesteine.",
+    "institutionsTitle": "Institutionen entdecken",
+    "institutionsDescription": "Entdecken Sie die Sammlungen unserer Datenanbieter.",
+    "helpTitle": "Hilfe und Anleitungen",
+    "helpDescription": "Hilfe zur Suche und zur Nutzung der Daten.",
+    "footer": "Europäisches Portal geowissenschaftlicher Sammlungen",
+    "navigation": "Hauptnavigation",
+    "skipToContent": "Zum Hauptinhalt springen"
+  },
+  "a11y": {
+    "closeCookie": "Cookie-Hinweis schließen",
+    "partnerMap": "Karte der Partnereinrichtungen",
+    "skipToContent": "Zum Hauptinhalt springen",
+    "mainNavigation": "Hauptnavigation",
+    "toggleNavigation": "Navigationsmenü öffnen oder schließen",
+    "siteNavigation": "Seitennavigation",
+    "pagination": "Tabellenseiten",
+    "firstPage": "Erste Seite",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "lastPage": "Letzte Seite",
+    "filterOperator": "Suchmodus für {field}",
+    "mapLocations": "Kartenstandorte",
+    "openLocation": "Standort öffnen: {name}",
+    "previousLocations": "Vorherige Standorte",
+    "nextLocations": "Weitere Standorte",
+    "closePopup": "Popup schließen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "mapLayers": "Kartenebenen",
+    "locationRange": "Kartenstandorte {start}–{end} von {total}"
+  },
   "aboutPage": {
     "pageTitle": "Über GeoCASe",
     "eyebrow": "Über GeoCASe",
@@ -35,7 +79,32 @@
     "cetafDescription": "CETAF vereint europäische naturwissenschaftliche Forschungseinrichtungen und Fachwissen zu Taxonomie, Ausbildung und Datenstandards. GeoCASe wird sich außerdem mit der",
     "disscoName": "DiSSCo-Forschungsinfrastruktur",
     "governanceTitle": "Von der Gemeinschaft getragen",
-    "governanceDescription": "Der GeoCASe-Beirat betreut das Portal und ist für Entwicklung, Wartung, Bekanntmachung und Qualitätskontrolle verantwortlich."
+    "governanceDescription": "Der GeoCASe-Beirat betreut das Portal und ist für Entwicklung, Wartung, Bekanntmachung und Qualitätskontrolle verantwortlich.",
+    "team": {
+      "eyebrow": "DIE MENSCHEN HINTER GEOCASE",
+      "title": "Das heutige GeoCASe-Team",
+      "intro": "Das TalTech-Team entwickelt und betreibt das Portal in Zusammenarbeit mit der CETAF Earth Science Group (ESG).",
+      "olle": "Allgemeine Fragen, wissenschaftlicher Kontext und Zusammenarbeit mit der GeoCASe-Gemeinschaft.",
+      "kristjan": "Unterstützung für Datenanbieter, Veröffentlichung von Sammlungsdaten und Datenintegration.",
+      "alissa": "Softwareentwicklung, Portaldesign, Benutzerfreundlichkeit und neue Funktionen.",
+      "enar": "Softwareentwicklung und Wartung des Portals.",
+      "esgTitle": "CETAF Earth Science Group",
+      "esg": "Die ESG verbindet die Gemeinschaft der geowissenschaftlichen Sammlungen und unterstützt die Zusammenarbeit und die Weiterentwicklung von GeoCASe.",
+      "esgLink": "Über die Arbeitsgruppe",
+      "contact": "Kontakt zum Team",
+      "previousTitle": "Frühere Beiträge aus Berlin",
+      "previous": "GeoCASe baut auf früheren Arbeiten am Museum für Naturkunde Berlin auf, wo 2007 die erste Version entstand. Wir danken den Berliner Mitwirkenden, darunter Falko Glöckler, für ihre Beiträge zum Portal und seiner Infrastruktur.",
+      "falkoLink": "Falko Glöckler — GeoCASe beim CETAF-Treffen (2019)",
+      "codeLink": "Frühere GeoCASe-Infrastruktur — Quellcode"
+    },
+    "projects": {
+      "title": "Projekte",
+      "subtitle": "Anwendungsfall für geowissenschaftliche Sammlungen für Data Terra und die EOSC-Föderation",
+      "description": "Dieses Projekt entwickelt wissenschaftliche Anwendungsfälle, die zeigen, wie Daten geowissenschaftlicher Sammlungen über den GeoCASe-Dienst und den EOSC Data Terra Node in die EOSC-Föderation integriert werden können.",
+      "context": "Naturkundliche Sammlungen bewahren umfangreiche geologische und paläontologische Belege, die vergangene Klimabedingungen, Umweltveränderungen, Naturgefahren und die Entwicklung der Biodiversität über geologische Zeiträume dokumentieren. Trotz ihrer Bedeutung für die heutige Umweltforschung sind diese Datensätze in EOSC unterrepräsentiert und unzureichend mit Erdbeobachtungsinfrastrukturen verknüpft.",
+      "partners": "Beteiligte Organisationen",
+      "link": "Geodera entdecken"
+    }
   },
   "efgPage": {
     "pageTitle": "ABCD-EFG für geowissenschaftliche Sammlungen",
@@ -99,7 +168,7 @@
     "notesTitle": "Ein paar nützliche Hinweise",
     "notes": {
       "locations": "Nicht alle Datensätze enthalten Koordinaten und erscheinen daher auf der Karte.",
-      "mapDetails": "Fahren Sie mit der Maus über eine Markierung, um den Fundort zu sehen. Klicken Sie auf eine Markierung, um den Exemplardatensatz zu öffnen. Bei mehreren Datensätzen desselben oder eines nahegelegenen Fundorts können Sie die Einträge in der Ergebnistabelle auswählen.",
+      "mapDetails": "Fahren Sie über eine Markierung, um den Fundort zu sehen. Nummerierte Markierungen öffnen eine Datensatzauswahl; einzelne Markierungen öffnen den Datensatz.",
       "imageDetails": "Beim Überfahren eines Bildvorschaubilds werden kurze Datensatzinformationen angezeigt. Ein Klick öffnet die größere Galerie. Dort können Sie Bilder der aktuellen Ergebnisseite durchsehen und das Originalbild oder den Exemplardatensatz öffnen.",
       "images": "Ein Datensatz kann kein oder mehrere Bilder enthalten. Daher kann die Bildanzahl von der Anzahl der Datensätze abweichen.",
       "sources": "Die Sammlungsdaten werden von Museen und Forschungseinrichtungen bereitgestellt. Angaben zu Quelle, Rechten und Kontakt finden Sie im jeweiligen Datensatz."
@@ -286,20 +355,22 @@
   },
   "datasetsPage": {
     "title": "Datensätze",
-    "description": "GeoCASe bündelt geowissenschaftliche Sammlungsdaten von Museen und Forschungseinrichtungen. Entdecken Sie die Datenquellen im Portal, die zugehörigen Institutionen und ihre Einträge.",
+    "description": "Entdecken Sie geowissenschaftliche Datensätze von Museen und Forschungseinrichtungen. Jeder Datensatz hat eine eigene Seite mit Sammlungsinformationen und Zugangslinks.",
     "viewRecords": "Einträge ansehen",
     "empty": "Keine Datensätze verfügbar.",
     "loading": "Datensätze werden geladen…",
     "explanationTitle": "Was zeigt die Liste der Datensätze?",
-    "explanation": "In dieser Liste bezeichnet ein Datensatz eine Gruppe von Einträgen aus einer Datenquelle. Die Quelladresse unterscheidet die Datensätze. Die Anzahl zeigt, wie viele Einträge aus dieser Quelle aktuell in GeoCASe durchsuchbar sind.",
-    "institutionExplanation": "Die Zuordnung zu Institutionen basiert auf dem Feld zum Dateneigentümer in den Einträgen. Eine Institution kann mehrere Datensätze bereitstellen; eine Quelle kann mehreren Institutionen zugeordnet sein. Ein verlinkter Institutionsname führt zum Profil im Portal.",
-    "usageExplanation": "Wählen Sie „Einträge ansehen“, um einen Datensatz zu durchsuchen. Die Objekttypen stammen aus den Einträgen. Prüfen Sie bei der Datennutzung die jeweiligen Nutzungsbedingungen und nennen Sie die bereitstellende Institution.",
+    "explanation": "Ein Datensatz ist eine Sammlung zusammengehöriger geowissenschaftlicher Objektdatensätze eines Museums oder einer Forschungseinrichtung. Eine Institution kann mehrere Datensätze zu unterschiedlichen Sammlungen, Themen oder Regionen veröffentlichen.",
+    "institutionExplanation": "Jeder Datensatz hat eine eigene Seite und eine dauerhafte Kennung (GUID). Soweit von der Institution bereitgestellt, zeigt die Seite Beschreibung, Abdeckung, Zitierung, Lizenz und Zugangslinks.",
+    "usageExplanation": "Öffnen Sie einen Datensatz, um seinen Inhalt kennenzulernen und über die verfügbaren Links zur Quelle zu gelangen. Prüfen Sie vor der Weiterverwendung die Lizenz und Rechteinformationen und zitieren Sie die beitragende Institution.",
     "institutions": "Zugehörige Institutionen / Dateneigentümer",
     "unknownInstitution": "In den Einträgen ist keine Institution angegeben.",
     "source": "Datenquelle",
     "specimenTypes": "Objekttypen in diesem Datensatz",
     "error": "Datensätze konnten nicht geladen werden.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "browseTitle": "Datensätze entdecken",
+    "browseDescription": "Entdecken Sie Beschreibungen, Abdeckung, Lizenzen und Zugangslinks veröffentlichter Datensätze."
   },
   "frontPage": {
     "heroEyebrow": "Geowissenschaftliche Sammlungen",
@@ -354,6 +425,7 @@
       }
     },
     "map": {
+      "activate": "Klicken, um die Karte zu aktivieren",
       "search": "Search",
       "numFound": "Specimens",
       "itemsPerPageText": "Rows per page"
@@ -474,16 +546,35 @@
     }
   },
   "search": {
+    "openFilters": "Suche & Filter",
+    "activeFilterCount": "{count} aktive Filter",
+    "filtersHint": "Suche nach Name, Fundort oder Sammlung eingrenzen.",
+    "showResults": "Ergebnisse anzeigen ({count})",
+    "backToResults": "Zurück zu den Ergebnissen",
+    "noResultsFilteredHint": "Entfernen Sie einen der aktiven Filter oben oder verwenden Sie einen allgemeineren Suchbegriff. Prüfen Sie auch die Schreibweise.",
+    "noResultsBroadHint": "Versuchen Sie einen allgemeineren Suchbegriff oder prüfen Sie die Schreibweise.",
+    "editSearch": "Suche anpassen",
+    "copySearchLink": "Suchlink kopieren",
+    "linkCopied": "Suchlink kopiert.",
+    "linkCopyFailed": "Der Link konnte nicht kopiert werden. Kopieren Sie die Adresse aus der Adressleiste.",
     "layout": {
       "results": "Ergebnisse",
-      "mapNote": "Wählen Sie ein Land, um Datensätze mit Koordinaten aus den ersten 1.000 Tabellenergebnissen anzuzeigen. Zeichnen Sie einen Bereich zum Filtern.",
+      "mapLocationSummary": "Karte: {count} Standorte · Tabelle: {records} Datensätze",
+      "mapCountrySummary": "Karte: {count} Länder · Tabelle: {records} Datensätze",
+      "mapLimitNotice": "Die Karte hat ihr Limit von 3.000 Standorten erreicht. Grenzen Sie Ihre Suche ein, um weniger Standorte zu untersuchen. Die Tabelle enthält weiterhin alle passenden Datensätze.",
+      "mapNote": "Wählen Sie ein Land, um bis zu 3.000 unterschiedliche Standorte anzuzeigen. Nummerierte Markierungen zeigen die Anzahl der Datensätze mit denselben Koordinaten; klicken Sie darauf, um einen Datensatz auszuwählen. Zeichnen Sie einen Bereich zum Filtern.",
+      "mapRetry": "Erneut versuchen",
       "hideMap": "Karte ausblenden",
       "showMap": "Karte anzeigen",
       "expandMap": "Karte vergrößern",
       "reduceMap": "Karte verkleinern",
       "clearArea": "Bereich entfernen"
     },
-    "imagesOnlyNotice": "In dieser Ansicht werden nur Ergebnisse mit Bildern angezeigt.",
+    "loadError": "Ergebnisse konnten nicht geladen werden",
+    "staleResults": "Die vorherigen Ergebnisse werden weiterhin angezeigt. Sie wurden nicht für Ihre letzte Suche aktualisiert.",
+    "retry": "Erneut versuchen",
+    "imagesOnlyNotice": "Diese Ansicht aktiviert den Filter „Hat Bild?“. Die Ergebnisanzahl umfasst nur passende Datensätze mit Bildern und kann kleiner als in der Tabellenansicht sein.",
+    "imageRecords": "Datensätze mit Bildern",
     "activeFilters": {
       "keyword": "Suche",
       "title": "Aktive Filter",
@@ -599,10 +690,14 @@
     },
     "pagination": "Nummeriere mit {value}",
     "export": {
+      "currentPage": "Diese Seite exportieren",
+      "allResults": "Alle Suchergebnisse exportieren (CSV)",
+      "progress": "Export wird vorbereitet: {loaded} / {total} Datensätze",
+      "cancel": "Abbrechen",
       "export": "Export",
       "exportToCsv": "Export CSV",
       "copyToClipboard": "Kopiere in Zwischenablage",
-      "downloadFailed": "Download fehlgeschlagen: Nicht genug Daten vorhanden!",
+      "downloadFailed": "Export fehlgeschlagen. Bitte versuchen Sie es erneut.",
       "exportSuccessful": "Exportiert nach <b>{type}</b>!",
       "copySuccessful": "In die <b>Zwischenablage</b> kopiert!",
       "copyFailed": "Kopieren fehlgeschlagen: Nicht zum Kopieren vorhanden!"
@@ -632,6 +727,13 @@
     "mapNoResultsFilterInfo": "Add filter so it would show results which have a locality."
   },
   "imageGallery": {
+    "moreInformation": "Weitere Informationen",
+    "imageDetails": "Bilddetails",
+    "specimenDetails": "Sammlungsobjekt und Sammlung",
+    "collectionContext": "Fundort und Kontext",
+    "imageActions": "Bildlinks",
+    "sourceRecord": "Quelldatensatz",
+    "imageInformation": "Bildinformationen",
     "date": "Datum",
     "licence": "Lizenz",
     "linkToImage": "Link zum Bild",
@@ -691,6 +793,16 @@
       "finland": "Finnland",
       "netherlands": "Niederlande"
     },
+    "country": "Land",
+    "collectionProvider": "Sammlungsanbieter",
+    "website": "Offizielle Website",
+    "approximateLocation": "Ungefährer Standort (Breitengrad, Längengrad)",
+    "linkedDatasets": "Zugehörige Datensätze",
+    "datasetsDescription": "Mit dieser Institution verknüpfte GeoCASe-Datensätze. Öffnen Sie einen Datensatz, um seine Beschreibung und Zugangsmöglichkeiten anzuzeigen.",
+    "noLinkedDatasets": "Für diese Institution sind derzeit keine verknüpften Datensätze in GeoCASe verfügbar.",
+    "recordsInInstitution": "Einträge dieser Institution",
+    "geographicCoverage": "Geografische Abdeckung",
+    "coverageDescription": "Die Einträge umfassen {count} Länder. Die am häufigsten vertretenen Länder sind unten aufgeführt. Wählen Sie ein Land, um seine Einträge zu erkunden.",
     "overview": "Überblick",
     "overviewSource": "Quelle: offizielle Website der Institution",
     "collectionMap": "Fundorte der Sammlung",
@@ -738,8 +850,22 @@
     "searchDescription": "Öffnen Sie die Suche und entdecken Sie geowissenschaftliche Sammlungen.",
     "contactEyebrow": "KONTAKT",
     "contactTitle": "Support kontaktieren",
-    "contactDescription": "Senden Sie uns Ihre Frage oder melden Sie ein Problem. Das GeoCASe-Support-Team hilft Ihnen so bald wie möglich.",
-    "formTitle": "GeoCASe-Support-Kontaktformular"
+    "contactDescription": "Wählen Sie die passende Kontaktperson und schreiben Sie ihr direkt eine E-Mail.",
+    "room": "Raum",
+    "contacts": {
+      "general": {
+        "title": "Allgemeine Fragen",
+        "description": "Wenden Sie sich an Olle bei allgemeinen Fragen zu GeoCASe, den Sammlungen und dem Partnernetzwerk. Er hilft bei Kooperationsanfragen und bei der Suche nach der passenden Kontaktperson."
+      },
+      "providers": {
+        "title": "Datenanbieter werden",
+        "description": "Wenden Sie sich an Kristjan, wenn Ihre Institution Sammlungsdaten über GeoCASe bereitstellen möchte. Er hilft beim Einstieg, bei der Datenvorbereitung, beim Anschluss eines Datendienstes und bei Problemen mit der Datenintegration."
+      },
+      "portal": {
+        "title": "Softwareentwicklung, Design & Funktionen",
+        "description": "Wenden Sie sich an Alissa bei Fragen zur Softwareentwicklung, zum Portaldesign und zu Funktionen. Teilen Sie Funktionswünsche, Rückmeldungen zur Bedienbarkeit oder technische Probleme mit. Fügen Sie möglichst einen Link zur betroffenen Seite hinzu und beschreiben Sie Ihr Vorhaben."
+      }
+    }
   },
   "accessPage": {
     "pageTitle": "Datenzugang und Nutzung",
@@ -832,7 +958,7 @@
       },
       "tools": {
         "title": "GeoCASe-Werkzeuge",
-        "description": "Nutzen Sie die API, erkunden Sie den Quellcode oder besuchen Sie das ursprüngliche Portal."
+        "description": "Entdecken Sie den Quellcode, die API und den maschinenlesbaren Datenkatalog."
       }
     },
     "descriptions": {
@@ -850,7 +976,97 @@
       "paleo": "Gemeinschaftliche Arbeit an Datenstandards für Paläobiologie und Fossilsammlungen.",
       "api": "Die GeoCASe-API für Sammlungsdaten und Integrationen.",
       "github": "Erkunden Sie den Quellcode, verfolgen Sie die Entwicklung und melden Sie Probleme.",
-      "legacy": "Besuchen Sie das ursprüngliche GeoCASe-Portal."
+      "data-terra": "Der von Data Terra und NFDI4Earth getragene EOSC Node ist einer der thematischen Knoten für Erdsystem- und Umweltwissenschaften innerhalb der EOSC-Föderation. Er bietet einen gemeinsamen Zugang zu vertrauenswürdigen Fachinformationen und Diensten in ganz Europa und bündelt Ressourcen der Umwelt- und Erdsystemwissenschaften, einschließlich Erdbeobachtungsdaten und -diensten.",
+      "dcat": "Maschinenlesbarer RDF-Datenkatalog ausgewählter GeoCASe-Datensätze"
     }
-  }
+  },
+  "datasetDetail": {
+    "title": "Datensatz",
+    "back": "Alle Datensätze",
+    "description": "Beschreibung",
+    "institution": "Website der Institution",
+    "coverage": "Abdeckung",
+    "spatial": "Geografische Abdeckung",
+    "taxonomic": "Taxonomische Abdeckung",
+    "geoecological": "Geoökologische Abdeckung",
+    "citation": "Zitierung",
+    "licence": "Lizenz und Rechte",
+    "access": "Zugangslinks",
+    "source": "Quellseite öffnen",
+    "accessRights": "Zugangsbedingungen",
+    "notFound": "Datensatz nicht gefunden",
+    "catalog": "Datensatzseiten",
+    "catalogError": "Die Datensatzbeschreibungen konnten nicht geladen werden.",
+    "view": "Datensatz ansehen",
+    "portal": "Datensätze in GeoCASe",
+    "api": "Anbieter-API",
+    "download": "Archiv herunterladen",
+    "keywords": "Schlagwörter",
+    "rightsPUBLIC": "Öffentlicher Zugang",
+    "rightsRESTRICTED": "Eingeschränkter Zugang",
+    "rightsNON_PUBLIC": "Nicht öffentlich",
+    "mapHelp": "Informationen zur Karte",
+    "map": "Datensatzkarte",
+    "mapError": "Standorte konnten nicht geladen werden.",
+    "providerDetails": "Anbieter- und Importdetails",
+    "resourceName": "Ressourcenname beim Anbieter",
+    "sourceId": "Quellkennung",
+    "language": "Sprache",
+    "providerCountry": "Land des Anbieters",
+    "providerAddress": "Adresse des Anbieters",
+    "sourceRecords": "Vom Anbieter gemeldete Einträge",
+    "harvestedRecords": "In GeoCASe importierte Einträge",
+    "lastHarvested": "Letzter Import",
+    "acknowledgement": "Danksagung",
+    "provenance": "Herkunft",
+    "remarks": "Anmerkungen",
+    "standard": "Datenstandard",
+    "datasetType": "Datensatztyp",
+    "sourceRecordsNote": "Die vom Anbieter gemeldete Anzahl beschreibt die Quellsammlung. Die Importanzahl beschreibt die in GeoCASe übernommenen Einträge und kann davon abweichen.",
+    "totalRecords": "Einträge in diesem Datensatz insgesamt",
+    "totalRecordsNote": "Alle in GeoCASe verfügbaren Einträge dieses Datensatzes, einschließlich Einträgen ohne Koordinaten. Die Karte unten zeigt bis zu 1.000 unterschiedliche Standorte mit gültigen Koordinaten.",
+    "browseRecords": "Alle Einträge ansehen",
+    "mapAllLocations": "Alle {total} unterschiedlichen Standorte mit gültigen Koordinaten werden angezeigt. Dieser Datensatz enthält keine weiteren unterschiedlichen Standorte. 1.000 ist die Anzeigegrenze, keine erforderliche Punktzahl.",
+    "mapSampleLocations": "Die Karte zeigt eine zufällige Auswahl von 1.000 der {total} unterschiedlichen Standorte mit gültigen Koordinaten. Beim erneuten Öffnen der Seite wird eine neue Auswahl getroffen.",
+    "mapNoLocations": "Dieser Datensatz enthält keine Standorte mit gültigen Koordinaten. Die Einträge können weiterhin über die Suche aufgerufen werden.",
+    "mapCoordinateRecords": "{records} Einträge mit gültigen Koordinaten verteilen sich auf {locations} unterschiedliche Standorte. Einträge mit identischen Koordinaten werden zu einem Kartenpunkt zusammengefasst; daher kann die Punktzahl kleiner als die Eintragszahl sein.",
+    "mapInteraction": "Wählen Sie einen nummerierten Punkt, um einen Eintrag an diesem Standort auszuwählen. Ein einzelner Punkt öffnet seinen Eintrag. Einträge ohne gültige Koordinaten erscheinen nicht auf der Karte, bleiben aber in der Suche verfügbar.",
+    "mapPointsCount": "Angezeigte Punkte (Einträge): {shown} / {total} mit Koordinaten",
+    "mapLoadedLocations": "Angezeigte Standorte: {count}",
+    "mapRecordLimit": "Die Karte zeigt bis zu 1.000 unterschiedliche Standorte mit gültigen Breiten- und Längengraden. Einträge mit denselben Koordinaten erscheinen als ein Punkt. Hat der Datensatz weniger als 1.000 unterschiedliche Standorte, werden alle angezeigt. Daher kann auch ein großer Datensatz relativ wenige Kartenpunkte haben.",
+    "mapLoadedSummary": "{records} geladene Einträge werden an {locations} unterschiedlichen Standorten angezeigt. Nummerierte Punkte ermöglichen die Auswahl der dort geladenen Einträge.",
+    "mapCount": "Angezeigte Standorte: {shown} / {total} insgesamt",
+    "mapNote": "Wählen Sie einen Punkt, um die Details eines Eintrags an diesem Standort zu öffnen. Weitere Einträge mit denselben Koordinaten sowie Einträge ohne gültige Koordinaten finden Sie über den Link zum Durchsuchen aller Einträge."
+  },
+  "institutionsCatalog": {
+  "loading": "Institutionen werden geladen…",
+  "error": "Institutionen konnten nicht geladen werden. Bitte erneut versuchen.",
+  "empty": "Keine Institutionen verfügbar."
+},
+  "datasetFilter": {
+  "label": "Datensätze suchen",
+  "placeholder": "Nach Name, Institution oder Beschreibung suchen…",
+  "clear": "Suche löschen",
+  "count": "{shown} von {total} Datensätzen angezeigt",
+  "noMatches": "Keine passenden Datensätze gefunden. Versuchen Sie einen anderen Suchbegriff."
+},
+  "catalogImprovements": {
+  "noIndexedRecords": "Für die Katalogdatensätze dieser Institution wurden keine indexierten Exemplare gefunden.",
+  "collectionUnavailable": "Sammlungsdaten für die Katalogdatensätze dieser Institution sind nicht verfügbar.",
+  "legacyInstitution": "Diese Institution ist derzeit nicht im Institutionskatalog aufgeführt. Verfügbare Sammlungen finden Sie im aktuellen Institutionsverzeichnis."
+},
+  "mobileSearch": {
+  "sortBy": "Sortieren nach",
+  "defaultOrder": "Standardreihenfolge",
+  "ascending": "Aufsteigende Reihenfolge",
+  "descending": "Absteigende Reihenfolge",
+  "mapHelp": "Karte verwenden"
+},
+  "institutionFilter": {
+  "label": "Institutionen suchen",
+  "placeholder": "Nach Name, Land oder Beschreibung suchen…",
+  "clear": "Institutionssuche löschen",
+  "count": "{shown} von {total} Institutionen angezeigt",
+  "noMatches": "Keine passenden Institutionen gefunden. Versuchen Sie einen anderen Suchbegriff."
+}
 }

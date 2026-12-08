@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppLogo from "@/components/AppLogo.vue";
 import { useRoute } from "#imports";
 import { useI18n } from "vue-i18n";
 import { useSettingsStore } from "@/stores/settings";
@@ -45,16 +46,11 @@ function isActive(path: string) {
     }"
   >
     <template #title>
-      <span
-        class="tw:mb-2 tw:block tw:font-serif tw:text-[1.55rem] tw:font-bold tw:tracking-[-0.055em]"
-      >
-        <span class="tw:text-home-accent">Geo</span>
-        <span class="tw:text-white">CASe</span>
-      </span>
+      <span class="tw:mb-2 tw:block"><AppLogo /></span>
       {{ t("header.menu") }}
     </template>
     <template #body>
-      <nav aria-label="Site navigation" class="tw:flex tw:flex-col tw:gap-1.5">
+      <nav :aria-label="t('a11y.siteNavigation')" class="tw:flex tw:flex-col tw:gap-1.5">
         <NuxtLink
           v-for="item in settings.routes"
           :key="item.name"

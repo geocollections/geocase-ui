@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute } from "#imports";
@@ -61,6 +61,23 @@ const {
   unitGuid,
 } = storeToRefs(detail);
 
+const referencesExpanded = ref(false);
+const referencesId = useId();
+const references = computed(() => {
+  if (itemReference.value?.length)
+    return itemReference.value.map((html) => ({ html, text: "" }));
+  const value = item.value?.reference;
+  return (Array.isArray(value) ? value : [value])
+    .filter((text) => typeof text === "string" && text.trim())
+    .map((text) => ({ html: "", text: text.trim() }));
+});
+const visibleReferences = computed(() =>
+  referencesExpanded.value ? references.value : references.value.slice(0, 3),
+);
+watch(references, () => {
+  referencesExpanded.value = false;
+});
+
 const getSpecimenType = computed(() =>
   isItemMineral.value
     ? "mineral"
@@ -72,36 +89,61 @@ const getSpecimenType = computed(() =>
 );
 const filteredNames = computed(() =>
   Array.isArray(item.value?.names)
-    ? item.value.names.filter((name) => name !== item.value.fullscientificname)
+    ? [
+        ...new Set(
+          item.value.names
+            .filter((name) => typeof name === "string")
+            .map((name) => name.trim())
+            .filter(
+              (name) => name && name !== item.value.fullscientificname?.trim(),
+            ),
+        ),
+      ]
     : [],
 );
+const namesExpanded = ref(false);
+const namesId = useId();
+const visibleNames = computed(() =>
+  namesExpanded.value ? filteredNames.value : filteredNames.value.slice(0, 3),
+);
+watch(filteredNames, () => {
+  namesExpanded.value = false;
+});
 const specimenTitle = computed(
   () =>
-    item.value?.fullscientificname ||
-    item.value?.unitid ||
-    item.value?.collectioncode ||
-    item.value?.geocase_id ||
-    "",
+    [
+      item.value?.fullscientificname,
+      item.value?.unitid,
+      item.value?.collectioncode,
+      item.value?.geocase_id,
+      item.value?.id,
+    ]
+      .map((value) => String(value ?? "").trim())
+      .find(Boolean) || "",
 );
 const computedLastHarvestedProcessing = computed(
   () => item.value?.last_harvested_processing?.split("T")[0] || null,
 );
 const detailViewImages = computed(() =>
   Array.isArray(item.value?.images)
-    ? item.value.images.map((image) => ({
-        ...item.value,
-        thumbnailImage: `https://geocase.eu/thumbnails/${encodeURIComponent(image)}`,
-        originalImage: image,
-        altText: [
-          "recordbasis",
-          "fullscientificname",
-          "locality",
-          "datasetowner",
-        ]
-          .filter((field) => item.value[field])
-          .map((field) => `${t(`search.table.${field}`)}: ${item.value[field]}`)
-          .join(", "),
-      }))
+    ? item.value.images
+        .filter((image) => typeof image === "string" && image.trim())
+        .map((image) => ({
+          ...item.value,
+          thumbnailImage: `https://geocase.eu/thumbnails/${encodeURIComponent(image)}`,
+          originalImage: image,
+          altText: [
+            "recordbasis",
+            "fullscientificname",
+            "locality",
+            "datasetowner",
+          ]
+            .filter((field) => item.value[field])
+            .map(
+              (field) => `${t(`search.table.${field}`)}: ${item.value[field]}`,
+            )
+            .join(", "),
+        }))
     : [],
 );
 const hasMedia = computed(
@@ -188,9 +230,9 @@ function getCetafIdentifierUrl(country, identifier) {
 
     <div
       v-if="itemExists"
-      class="tw:grid tw:grid-cols-1 tw:gap-6 tw:sm:grid-cols-2"
+      class="tw:grid tw:grid-cols-1 tw:items-start tw:gap-6 tw:lg:grid-cols-2"
     >
-      <div class="tw:sm:col-span-2">
+      <div class="tw:lg:col-span-2">
         <section
           class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-muted/30 tw:shadow-sm"
         >
@@ -265,32 +307,52 @@ function getCetafIdentifierUrl(country, identifier) {
                 </h1>
 
                 <h2
+                  :id="namesId"
                   class="tw:text-base tw:leading-relaxed tw:text-muted tw:wrap-anywhere"
                   v-if="filteredNames.length > 0"
                 >
                   <span class="tw:font-normal"
-                    >{{ $t("detail.otherIdentification")
-                    }}<span v-if="filteredNames.length > 1">s</span>:
+                    >{{ $t("detail.otherIdentification") }}:
                   </span>
                   <span
                     :class="{ 'tw:italic': isItemFossil }"
-                    v-for="(entity, index) in filteredNames"
+                    v-for="(entity, index) in visibleNames"
                     :key="index"
                   >
                     <span class="tw:font-bold">{{ entity }}</span>
-                    <span
-                      class="tw:mx-1"
-                      v-if="index < filteredNames.length - 1"
+                    <span class="tw:mx-1" v-if="index < visibleNames.length - 1"
                       >|</span
                     >
                   </span>
                 </h2>
+                <UButton
+                  v-if="filteredNames.length > 3"
+                  :label="
+                    t(namesExpanded ? 'detail.showLess' : 'detail.showMore')
+                  "
+                  :trailing-icon="
+                    namesExpanded
+                      ? 'i-lucide-chevron-up'
+                      : 'i-lucide-chevron-down'
+                  "
+                  :aria-expanded="namesExpanded"
+                  :aria-controls="namesId"
+                  color="primary"
+                  variant="link"
+                  size="sm"
+                  class="tw:mt-2 tw:p-0 tw:font-semibold"
+                  @click="namesExpanded = !namesExpanded"
+                />
               </div>
 
               <div v-if="logoURI" class="tw:ml-auto tw:shrink-0">
                 <img
                   :src="logoURI"
-                  :alt="`${item.datasetowner} logo`"
+                  :alt="
+                    representationTitle ||
+                    item.datasetowner ||
+                    t('detail.secondaryTable.institution')
+                  "
                   class="tw:max-h-20 tw:max-w-20 tw:object-contain tw:lg:max-h-25 tw:lg:max-w-25"
                 />
               </div>
@@ -300,10 +362,11 @@ function getCetafIdentifierUrl(country, identifier) {
       </div>
 
       <div
-        :class="['tw:order-1 tw:min-w-0', hasMedia ? '' : 'tw:sm:col-span-2']"
+        class="tw:flex tw:min-w-0 tw:flex-col tw:gap-6"
+        :class="{ 'tw:lg:col-span-2': !hasMedia }"
       >
         <section
-          class="tw:h-full tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
+          class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
         >
           <h2
             class="tw:px-6 tw:pt-5 tw:pb-2 tw:text-lg tw:font-bold tw:text-highlighted"
@@ -405,12 +468,35 @@ function getCetafIdentifierUrl(country, identifier) {
             </template>
 
             <template v-slot:item.reference>
-              <div v-if="itemReference && itemReference.length > 0">
-                <ul class="tw:list-[circle] tw:pl-5">
-                  <li v-for="(item, index) in itemReference" :key="index">
-                    <span v-html="item" />
+              <div v-if="references.length">
+                <ul :id="referencesId" class="tw:list-[circle] tw:pl-5">
+                  <li v-for="(item, index) in visibleReferences" :key="index">
+                    <span v-if="item.html" v-html="item.html" />
+                    <ExpandableDetailText v-else :text="item.text" />
                   </li>
                 </ul>
+                <UButton
+                  v-if="references.length > 3"
+                  :label="
+                    t(
+                      referencesExpanded
+                        ? 'detail.showLess'
+                        : 'detail.showMore',
+                    )
+                  "
+                  :trailing-icon="
+                    referencesExpanded
+                      ? 'i-lucide-chevron-up'
+                      : 'i-lucide-chevron-down'
+                  "
+                  :aria-expanded="referencesExpanded"
+                  :aria-controls="referencesId"
+                  color="primary"
+                  variant="link"
+                  size="sm"
+                  class="tw:mt-2 tw:p-0 tw:font-semibold"
+                  @click="referencesExpanded = !referencesExpanded"
+                />
               </div>
             </template>
 
@@ -549,16 +635,7 @@ function getCetafIdentifierUrl(country, identifier) {
             </template>
           </SpecimenTable>
         </section>
-      </div>
 
-      <div
-        class="tw:order-4 tw:min-w-0"
-        :class="
-          localityExists && detailViewImages.length > 0
-            ? 'tw:sm:col-span-1'
-            : 'tw:sm:col-span-2'
-        "
-      >
         <section
           class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
           v-if="
@@ -700,37 +777,24 @@ function getCetafIdentifierUrl(country, identifier) {
         </section>
       </div>
 
-      <div v-if="hasMedia" class="tw:order-2 tw:flex tw:min-w-0 tw:items-end">
-        <div class="tw:w-full">
-          <div
-            v-if="localityExists"
-            class="detail-map tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
-          >
-            <TabMap :response-results="response" :is-detail-view="true" />
-          </div>
-
-          <div v-if="!localityExists && detailViewImages.length > 0">
-            <image-carousel
-              class="tw:mb-0! tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:shadow-sm"
-              :images="detailViewImages"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div
-        v-if="localityExists && imageExists && detailViewImages.length > 0"
-        class="tw:order-3 tw:min-w-0 tw:self-start"
-      >
+      <div v-if="hasMedia" class="tw:flex tw:min-w-0 tw:flex-col tw:gap-6">
         <image-carousel
+          v-if="detailViewImages.length > 0"
           class="tw:mb-0! tw:w-full tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:shadow-sm"
           :images="detailViewImages"
         />
+
+        <div
+          v-if="localityExists"
+          class="detail-map tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
+        >
+          <TabMap :response-results="response" :is-detail-view="true" />
+        </div>
       </div>
 
       <details
         v-if="responseFromSource"
-        class="tw:group tw:order-5 tw:min-w-0 tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm tw:sm:col-span-2"
+        class="tw:group tw:min-w-0 tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm tw:lg:col-span-2"
       >
         <summary
           class="tw:flex tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-3 tw:px-6 tw:py-5 tw:font-semibold tw:text-highlighted tw:marker:hidden"
@@ -745,7 +809,7 @@ function getCetafIdentifierUrl(country, identifier) {
         <div
           class="tw:max-h-125 tw:overflow-auto tw:border-t tw:border-default tw:p-5"
         >
-          <ProviderDataTree :data="responseFromSource" />
+          <ProviderDataTree :data="responseFromSource['abcd:DataSets']" />
         </div>
       </details>
     </div>
@@ -756,8 +820,10 @@ function getCetafIdentifierUrl(country, identifier) {
     class="tw:mx-auto tw:max-w-7xl tw:px-4 tw:py-6 tw:sm:px-6 tw:lg:px-8"
   >
     <GoBackButton />
-    <div class="tw:grid tw:grid-cols-1 tw:gap-6 tw:sm:grid-cols-2">
-      <USkeleton class="tw:h-36 tw:rounded-[20px] tw:sm:col-span-2" />
+    <div
+      class="tw:grid tw:grid-cols-1 tw:items-start tw:gap-6 tw:lg:grid-cols-2"
+    >
+      <USkeleton class="tw:h-36 tw:rounded-[20px] tw:lg:col-span-2" />
       <USkeleton class="tw:h-80 tw:rounded-[20px]" />
       <USkeleton class="tw:h-80 tw:rounded-[20px]" />
     </div>

@@ -7,6 +7,7 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: { exclude: ["maplibre-gl"] },
   },
+  eslint: { config: { standalone: false } },
   modules: ["@pinia/nuxt", "@nuxt/ui", "@nuxt/image", "@nuxt/eslint"],
   image: {
     domains: ["files.geocollections.info", "geocase.eu"],
@@ -24,9 +25,9 @@ export default defineNuxtConfig({
     "izitoast/dist/css/iziToast.min.css",
     "~/assets/css/tailwind.css",
   ],
-  runtimeConfig: { apiBase: "https://api.geocase.eu" },
+  runtimeConfig: { institutionCatalogUrl: "https://geocase.geocollections.info/dcat/institutions.json", apiBase: "https://api.geocase.eu", datasetCatalogUrl: "https://geocase.eu/dcat/datasets.json" },
   app: {
-    head: { title: "Welcome", link: [{ rel: "icon", href: "/favicon.ico" }] },
+    head: { title: "Welcome", link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=purple" }, { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }] },
   },
   devtools: { enabled: false },
 });
