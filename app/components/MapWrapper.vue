@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="root">
     <div
       :id="mapId"
       :style="{
@@ -52,670 +52,654 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import * as L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
 import "leaflet/dist/leaflet.css";
 import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 import { useSearchStore } from "@/stores/search";
-import { markRaw } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
 import SearchService from "@/services/SearchService";
 
-export default {
-  name: "MapWrapper",
-  props: {
-    mapId: {
-      type: String,
-      default: "map",
-    },
-    height: {
-      type: String,
-      default: "500px",
-    },
-    open: {
-      type: Boolean,
-      default: false,
-      required: false,
-    },
-    responseResults: {
-      type: Array,
-      required: true,
-    },
-    responseResultsCount: {
-      type: Number,
-      required: false,
-      default: 1,
-    },
-    mapLevel: {
-      type: String,
-      default: "points",
-    },
-    selectableLocations: Boolean,
-    loadLocationRecords: Function,
-    activateSearch: Boolean,
-    isDetailView: Boolean,
+const props = defineProps({
+  mapId: {
+    type: String,
+    default: "map",
   },
-  data: () => {
-    return {
-      allGeomanLayers: null,
-      activeGeomanLayer: null,
-      map: null,
-      resizeObserver: null,
-      markers: [],
-      locationPage: 0,
-      popupTrigger: null,
-      markerLayer: null,
-      locationCountMarkers: [],
-      markerIcon: markRaw(
-        new L.divIcon({
-          html: "<i class='v-icon notranslate fas fa-circle theme--light text-primary searchMap-marker-icon' style='font-size: 0.75rem; opacity: 0.5;'/>",
-          className: "map-marker",
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
-        }),
-      ),
-      baseMaps: markRaw([
-        {
-          name: "ArcGIS Light Gray",
-          leafletObject: L.tileLayer(
-            "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-            {
-              attribution:
-                'Tiles &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, (c) <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, and the GIS user community',
-            },
-          ),
-          minZoom: 1,
-          maxZoom: 18,
-        },
-        {
-          name: "OpenStreetMap",
-          leafletObject: L.tileLayer(
-            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            {
-              attribution:
-                '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-            },
-          ),
-          minZoom: 1,
-          maxZoom: 18,
-        },
-        {
-          name: "OpenTopoMap",
-          leafletObject: L.tileLayer(
-            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-            {
-              attribution:
-                'Map data: &copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
-            },
-          ),
-          minZoom: 1,
-          maxZoom: 18,
-        },
-        {
-          name: "Estonian satellite",
-          leafletObject: L.tileLayer(
-            "https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
-            {
-              attribution:
-                "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
-              tms: true,
-              worldCopyJump: true,
-              detectRetina: true,
-              zIndex: 1,
-              updateWhenIdle: true,
-              continuousWorld: true,
-            },
-          ),
-          minZoom: 6,
-          maxZoom: 18,
-        },
-        {
-          name: "Estonian map",
-          leafletObject: L.tileLayer(
-            "https://tiles.maaamet.ee/tm/tms/1.0.0/kaart@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
-            {
-              attribution:
-                "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
-              tms: true,
-              worldCopyJump: true,
-              detectRetina: true,
-              zIndex: 1,
-              updateWhenIdle: true,
-              continuousWorld: true,
-            },
-          ),
-          minZoom: 6,
-          maxZoom: 18,
-        },
-      ]),
-      overlayMaps: markRaw([
-        {
-          name: "Estonian hybrid",
-          leafletObject: L.tileLayer(
-            "https://tiles.maaamet.ee/tm/tms/1.0.0/hybriid@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
-            {
-              attribution:
-                "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
-              tms: true,
-              worldCopyJump: true,
-              detectRetina: true,
-              zIndex: 2,
-              updateWhenIdle: true,
-              continuousWorld: true,
-            },
-          ),
-          minZoom: 6,
-          maxZoom: 18,
-        },
-      ]),
-    };
+  height: {
+    type: String,
+    default: "500px",
   },
+  open: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  responseResults: {
+    type: Array,
+    required: true,
+  },
+  responseResultsCount: {
+    type: Number,
+    required: false,
+    default: 1,
+  },
+  mapLevel: {
+    type: String,
+    default: "points",
+  },
+  selectableLocations: Boolean,
+  loadLocationRecords: Function,
+  activateSearch: Boolean,
+  isDetailView: Boolean,
+});
 
-  computed: {
-    geoJSON: {
-      get() {
-        return useSearchStore().search.map.value;
+const emit = defineEmits([
+  "update",
+  "viewport-changed",
+  "select-country",
+  "select-locality",
+  "select-location",
+]);
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const store = useSearchStore();
+const root = ref(null);
+const markers = shallowRef([]);
+const locationPage = ref(0);
+const activeGeomanLayer = shallowRef(null);
+let allGeomanLayers = null;
+let map = null;
+let resizeObserver = null;
+let popupTrigger = null;
+let markerLayer = null;
+let locationCountMarkers = [];
+const markerIcon = L.divIcon({
+  html: "<i class='v-icon notranslate fas fa-circle theme--light text-primary searchMap-marker-icon' style='font-size: 0.75rem; opacity: 0.5;'/>",
+  className: "map-marker",
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+});
+const baseMaps = [
+  {
+    name: "ArcGIS Light Gray",
+    leafletObject: L.tileLayer(
+      "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution:
+          'Tiles &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, (c) <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, and the GIS user community',
       },
-      set(value) {
-        useSearchStore().updateSearchField({ id: "map", value });
-      },
-    },
-
-    localities() {
-      if (this.responseResultsCount > 0) {
-        return this.responseResults.filter((locality) => !!locality.has_map);
-      } else return [];
-    },
-
-    responseResultsHasEstonia() {
-      return this.localities.some((item) => item.country === "Estonia");
-    },
-
-    filteredBaseMaps() {
-      return this.baseMaps.filter((item) => {
-        if (item.name.includes("Estonia")) {
-          return this.responseResultsHasEstonia;
-        } else return item;
-      });
-    },
-
-    filteredOverlayMaps() {
-      return this.overlayMaps.filter((item) => {
-        if (item.name.includes("Estonia")) {
-          return this.responseResultsHasEstonia;
-        } else return item;
-      });
-    },
+    ),
+    minZoom: 1,
+    maxZoom: 18,
   },
-
-  watch: {
-    localities: {
-      handler(newVal) {
-        this.setMarkers(newVal);
-        if (this.map) {
-          this.$nextTick(() => {
-            this.map.invalidateSize();
-          });
-        }
+  {
+    name: "OpenStreetMap",
+    leafletObject: L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution:
+          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       },
-      deep: true,
-    },
-
-    open: {
-      handler(newVal) {
-        if (newVal) this.updateMapSize();
+    ),
+    minZoom: 1,
+    maxZoom: 18,
+  },
+  {
+    name: "OpenTopoMap",
+    leafletObject: L.tileLayer(
+      "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      {
+        attribution:
+          'Map data: &copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
       },
-      flush: "post",
-    },
-
-    activeGeomanLayer(newVal) {
-      if (newVal) {
-        const json = newVal.toGeoJSON();
-
-        if (newVal instanceof L.Circle) {
-          json.properties.radius = newVal.getRadius();
-        }
-
-        if (json) this.geoJSON = json;
-      } else this.geoJSON = null;
-
-      this.$emit("update");
-    },
-
-    geoJSON(newVal) {
-      if (!newVal) this.removeAllGeomanLayers();
-    },
+    ),
+    minZoom: 1,
+    maxZoom: 18,
   },
-
-  mounted() {
-    this.initMap();
-    if (this.activateSearch) this.initLeafletGeoman();
-    this.setMarkers(this.localities);
-    this.resizeObserver = markRaw(new ResizeObserver(this.updateMapSize));
-    this.resizeObserver.observe(this.$el);
+  {
+    name: "Estonian satellite",
+    leafletObject: L.tileLayer(
+      "https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
+      {
+        attribution:
+          "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
+        tms: true,
+        worldCopyJump: true,
+        detectRetina: true,
+        zIndex: 1,
+        updateWhenIdle: true,
+        continuousWorld: true,
+      },
+    ),
+    minZoom: 6,
+    maxZoom: 18,
   },
+  {
+    name: "Estonian map",
+    leafletObject: L.tileLayer(
+      "https://tiles.maaamet.ee/tm/tms/1.0.0/kaart@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
+      {
+        attribution:
+          "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
+        tms: true,
+        worldCopyJump: true,
+        detectRetina: true,
+        zIndex: 1,
+        updateWhenIdle: true,
+        continuousWorld: true,
+      },
+    ),
+    minZoom: 6,
+    maxZoom: 18,
+  },
+];
+const overlayMaps = [
+  {
+    name: "Estonian hybrid",
+    leafletObject: L.tileLayer(
+      "https://tiles.maaamet.ee/tm/tms/1.0.0/hybriid@GMC/{z}/{x}/{-y}.png&ASUTUS=TALTECH&KESKKOND=LIVE&IS=SARV",
+      {
+        attribution:
+          "Estonian maps: <a  href='http://www.maaamet.ee/'>Republic of Estonia Land Board</a>",
+        tms: true,
+        worldCopyJump: true,
+        detectRetina: true,
+        zIndex: 2,
+        updateWhenIdle: true,
+        continuousWorld: true,
+      },
+    ),
+    minZoom: 6,
+    maxZoom: 18,
+  },
+];
 
-  beforeUnmount() {
-    this.resizeObserver?.disconnect();
-    if (this.map) {
-      this.map.off("baselayerchange", this.handleLayerChange);
-      this.map.off("zoomend", this.updateLocationMarkerIcons);
-      if (this.activateSearch) {
-        this.map.off("moveend", this.handleMapViewportChange);
-        this.terminateLeafletGeoman();
-      }
-      this.map.remove();
+const geoJSON = computed({
+  get: () => store.search.map.value,
+  set: (value) => store.updateSearchField({ id: "map", value }),
+});
+const localities = computed(() =>
+  props.responseResultsCount > 0
+    ? props.responseResults.filter((item) => item.has_map)
+    : [],
+);
+const hasEstonia = computed(() =>
+  localities.value.some((item) => item.country === "Estonia"),
+);
+function availableProvider(provider) {
+  return !provider.name.includes("Estonia") || hasEstonia.value;
+}
+const filteredBaseMaps = computed(() => baseMaps.filter(availableProvider));
+const filteredOverlayMaps = computed(() =>
+  overlayMaps.filter(availableProvider),
+);
+
+watch(
+  localities,
+  (items) => {
+    setMarkers(items);
+    if (map) nextTick(() => map?.invalidateSize());
+  },
+  { deep: true },
+);
+watch(
+  () => props.open,
+  (open) => {
+    if (open) updateMapSize();
+  },
+  { flush: "post" },
+);
+watch(activeGeomanLayer, (layer) => {
+  const geometry = layer?.toGeoJSON() ?? null;
+  if (layer instanceof L.Circle) geometry.properties.radius = layer.getRadius();
+  geoJSON.value = geometry;
+  emit("update");
+});
+watch(geoJSON, (geometry) => {
+  if (!geometry) removeAllGeomanLayers();
+});
+onMounted(() => {
+  initMap();
+  if (props.activateSearch) initLeafletGeoman();
+  setMarkers(localities.value);
+  resizeObserver = new ResizeObserver(updateMapSize);
+  resizeObserver.observe(root.value);
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  if (map) {
+    map.off("baselayerchange", handleLayerChange);
+    map.off("zoomend", updateLocationMarkerIcons);
+    if (props.activateSearch) {
+      map.off("moveend", handleMapViewportChange);
+      terminateLeafletGeoman();
     }
-  },
+    map.remove();
+  }
+});
 
-  methods: {
-    activateLocation(marker, event) {
-      this.popupTrigger = event.currentTarget;
-      this.map.panTo(marker.getLatLng());
-      marker.fire("click");
-    },
-    prepareMarker(marker) {
-      marker.on("add", () => {
-        const element = marker.getElement();
-        element.setAttribute(
-          "aria-label",
-          this.$t("a11y.openLocation", { name: marker.options.title }),
-        );
-        element.addEventListener("keydown", (event) => {
-          if (event.key === " ") {
-            event.preventDefault();
-            marker.fire("click");
-          }
-        });
-      });
-      marker.on("popupopen", ({ popup }) => {
-        const element = popup.getElement();
-        element.onkeydown = (event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            marker.closePopup();
-          }
-        };
-        element.setAttribute("tabindex", "-1");
-        element.setAttribute("role", "region");
-        element.setAttribute("aria-label", marker.options.title);
-        element
-          .querySelector(".leaflet-popup-close-button")
-          ?.setAttribute("aria-label", this.$t("a11y.closePopup"));
-        element.focus();
-      });
-      marker.on("popupclose", () => {
-        const target = this.popupTrigger?.isConnected
-          ? this.popupTrigger
-          : marker.getElement();
-        target?.focus();
-        this.popupTrigger = null;
-      });
-    },
-    updateMapSize() {
-      if (this.map && this.$el.clientWidth > 0 && this.$el.clientHeight > 0) {
-        this.map.invalidateSize({ animate: false });
+function activateLocation(marker, event) {
+  popupTrigger = event.currentTarget;
+  map.panTo(marker.getLatLng());
+  marker.fire("click");
+}
+
+function prepareMarker(marker) {
+  marker.on("add", () => {
+    const element = marker.getElement();
+    element.setAttribute(
+      "aria-label",
+      t("a11y.openLocation", { name: marker.options.title }),
+    );
+    element.addEventListener("keydown", (event) => {
+      if (event.key === " ") {
+        event.preventDefault();
+        marker.fire("click");
       }
-    },
-
-    initMap() {
-      if (this.map === null) {
-        this.map = markRaw(
-          L.map(this.mapId, {
-            layers: [this.baseMaps[0].leafletObject],
-            scrollWheelZoom: true,
-            zoomControl: false,
-            minZoom: this.isDetailView ? 3 : undefined,
-            maxBounds: this.isDetailView
-              ? L.latLngBounds([-85, -180], [85, 180])
-              : undefined,
-            maxBoundsViscosity: this.isDetailView ? 1 : 0,
-          }).setView(
-            this.activateSearch ? L.latLng(45, 15) : L.latLng(58.5, 25.5),
-            this.activateSearch ? 2.5 : 6,
-          ),
-        );
-
-        let baseMaps = {};
-        this.filteredBaseMaps.forEach(
-          (provider) => (baseMaps[provider.name] = provider.leafletObject),
-        );
-        let overlayMaps = {};
-        this.filteredOverlayMaps.forEach(
-          (provider) => (overlayMaps[provider.name] = provider.leafletObject),
-        );
-        L.control.layers(baseMaps, overlayMaps).addTo(this.map);
-
-        L.control
-          .zoom({
-            zoomInTitle: this.$t("a11y.zoomIn"),
-            zoomOutTitle: this.$t("a11y.zoomOut"),
-          })
-          .addTo(this.map);
-        const layersToggle = this.map
-          .getContainer()
-          .querySelector(".leaflet-control-layers-toggle");
-        layersToggle?.setAttribute("aria-label", this.$t("a11y.mapLayers"));
-        L.control.scale({ imperial: false }).addTo(this.map);
-
-        this.map.on("baselayerchange", this.handleLayerChange);
-        this.map.on("zoomend", this.updateLocationMarkerIcons);
-        if (this.activateSearch) {
-          this.map.on("moveend", this.handleMapViewportChange);
-        }
+    });
+  });
+  marker.on("popupopen", ({ popup }) => {
+    const element = popup.getElement();
+    element.onkeydown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        marker.closePopup();
       }
-    },
+    };
+    element.setAttribute("tabindex", "-1");
+    element.setAttribute("role", "region");
+    element.setAttribute("aria-label", marker.options.title);
+    element
+      .querySelector(".leaflet-popup-close-button")
+      ?.setAttribute("aria-label", t("a11y.closePopup"));
+    element.focus();
+  });
+  marker.on("popupclose", () => {
+    const target = popupTrigger?.isConnected
+      ? popupTrigger
+      : marker.getElement();
+    target?.focus();
+    popupTrigger = null;
+  });
+}
 
-    handleLayerChange(event) {
-      if (this.isDetailView) {
-        const provider = this.filteredBaseMaps.find(
-          (baseMap) => baseMap.name === event.name,
-        );
-        this.map.setMinZoom(Math.max(3, provider?.minZoom ?? 3));
-      }
-      if (event.name && event.name === "Estonian satellite") {
-        this.map.addLayer(this.overlayMaps[0].leafletObject);
-      } else {
-        this.map.removeLayer(this.overlayMaps[0].leafletObject);
-      }
-    },
+function updateMapSize() {
+  if (map && root.value.clientWidth > 0 && root.value.clientHeight > 0) {
+    map.invalidateSize({ animate: false });
+  }
+}
 
-    locationMarkerIcon(count) {
-      if (!this.map || this.map.getZoom() < 7) return this.markerIcon;
-      return L.divIcon({
-        html: `<span>${Number(count).toLocaleString()}</span>`,
-        className: "map-count-icon map-country-count",
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-      });
-    },
+function initMap() {
+  if (map === null) {
+    map = L.map(props.mapId, {
+      layers: [baseMaps[0].leafletObject],
+      scrollWheelZoom: true,
+      zoomControl: false,
+      minZoom: props.isDetailView ? 3 : undefined,
+      maxBounds: props.isDetailView
+        ? L.latLngBounds([-85, -180], [85, 180])
+        : undefined,
+      maxBoundsViscosity: props.isDetailView ? 1 : 0,
+    }).setView(
+      props.activateSearch ? L.latLng(45, 15) : L.latLng(58.5, 25.5),
+      props.activateSearch ? 2.5 : 6,
+    );
 
-    updateLocationMarkerIcons() {
-      for (const { marker, count } of this.locationCountMarkers) {
-        marker.setIcon(this.locationMarkerIcon(count));
-      }
-    },
+    const baseLayers = {};
+    filteredBaseMaps.value.forEach(
+      (provider) => (baseLayers[provider.name] = provider.leafletObject),
+    );
+    const overlayLayers = {};
+    filteredOverlayMaps.value.forEach(
+      (provider) => (overlayLayers[provider.name] = provider.leafletObject),
+    );
+    L.control.layers(baseLayers, overlayLayers).addTo(map);
 
-    handleMapViewportChange() {
-      if (!this.map || !this.activateSearch) return;
-      const bounds = this.map.getBounds();
-      this.$emit("viewport-changed", {
-        zoom: this.map.getZoom(),
-        bounds: {
-          west: bounds.getWest(),
-          south: bounds.getSouth(),
-          east: bounds.getEast(),
-          north: bounds.getNorth(),
-        },
-      });
-    },
+    L.control
+      .zoom({
+        zoomInTitle: t("a11y.zoomIn"),
+        zoomOutTitle: t("a11y.zoomOut"),
+      })
+      .addTo(map);
+    const layersToggle = map
+      .getContainer()
+      .querySelector(".leaflet-control-layers-toggle");
+    layersToggle?.setAttribute("aria-label", t("a11y.mapLayers"));
+    L.control.scale({ imperial: false }).addTo(map);
 
-    isGeomanInteractionActive() {
-      return (
-        this.activateSearch &&
-        (this.map.pm.globalDrawModeEnabled() ||
-          this.map.pm.globalRemovalModeEnabled())
-      );
-    },
+    map.on("baselayerchange", handleLayerChange);
+    map.on("zoomend", updateLocationMarkerIcons);
+    if (props.activateSearch) {
+      map.on("moveend", handleMapViewportChange);
+    }
+  }
+}
 
-    handleGroupedMarkerClick(item) {
-      if (this.isGeomanInteractionActive()) return;
-      if (this.mapLevel === "country") {
-        this.$emit("select-country", item.country);
-        this.map.setView([item.latitude, item.longitude], 5);
-      } else if (this.mapLevel === "locality") {
-        this.$emit("select-locality", item.locality);
-        this.map.setView([item.latitude, item.longitude], 9);
-      }
-    },
+function handleLayerChange(event) {
+  if (props.isDetailView) {
+    const provider = filteredBaseMaps.value.find(
+      (baseMap) => baseMap.name === event.name,
+    );
+    map.setMinZoom(Math.max(3, provider?.minZoom ?? 3));
+  }
+  if (event.name && event.name === "Estonian satellite") {
+    map.addLayer(overlayMaps[0].leafletObject);
+  } else {
+    map.removeLayer(overlayMaps[0].leafletObject);
+  }
+}
 
-    bindLocationPopup(marker, item) {
-      const container = document.createElement("div");
-      container.style.cssText = "min-width:240px;max-width:320px";
-      const heading = document.createElement("strong");
-      heading.textContent = `${item.locality || `${item.latitude}, ${item.longitude}`} (${item.mapCount})`;
-      container.append(heading);
-      const list = document.createElement("div");
-      list.style.cssText = "max-height:240px;overflow:auto;margin-top:8px";
-      list.setAttribute("aria-live", "polite");
-      container.append(list);
-      const next = document.createElement("button");
-      next.type = "button";
-      next.textContent = this.$t("detail.showMore");
-      next.style.cssText =
-        "margin-top:8px;text-decoration:underline;cursor:pointer";
-      container.append(next);
-      // Dataset popups use their loaded records and do not need search state.
-      const store = this.loadLocationRecords ? null : useSearchStore();
-      const params = store ? {
+function locationMarkerIcon(count) {
+  if (!map || map.getZoom() < 7) return markerIcon;
+  return L.divIcon({
+    html: `<span>${Number(count).toLocaleString()}</span>`,
+    className: "map-count-icon map-country-count",
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
+}
+
+function updateLocationMarkerIcons() {
+  for (const { marker, count } of locationCountMarkers) {
+    marker.setIcon(locationMarkerIcon(count));
+  }
+}
+
+function handleMapViewportChange() {
+  if (!map || !props.activateSearch) return;
+  const bounds = map.getBounds();
+  emit("viewport-changed", {
+    zoom: map.getZoom(),
+    bounds: {
+      west: bounds.getWest(),
+      south: bounds.getSouth(),
+      east: bounds.getEast(),
+      north: bounds.getNorth(),
+    },
+  });
+}
+
+function isGeomanInteractionActive() {
+  return (
+    props.activateSearch &&
+    (map.pm.globalDrawModeEnabled() || map.pm.globalRemovalModeEnabled())
+  );
+}
+
+function handleGroupedMarkerClick(item) {
+  if (isGeomanInteractionActive()) return;
+  if (props.mapLevel === "country") {
+    emit("select-country", item.country);
+    map.setView([item.latitude, item.longitude], 5);
+  } else if (props.mapLevel === "locality") {
+    emit("select-locality", item.locality);
+    map.setView([item.latitude, item.longitude], 9);
+  }
+}
+
+function bindLocationPopup(marker, item) {
+  const container = document.createElement("div");
+  container.style.cssText = "min-width:240px;max-width:320px";
+  const heading = document.createElement("strong");
+  heading.textContent = `${item.locality || `${item.latitude}, ${item.longitude}`} (${item.mapCount})`;
+  container.append(heading);
+  const list = document.createElement("div");
+  list.style.cssText = "max-height:240px;overflow:auto;margin-top:8px";
+  list.setAttribute("aria-live", "polite");
+  container.append(list);
+  const next = document.createElement("button");
+  next.type = "button";
+  next.textContent = t("detail.showMore");
+  next.style.cssText =
+    "margin-top:8px;text-decoration:underline;cursor:pointer";
+  container.append(next);
+  // Dataset popups use their loaded records and do not need search state.
+
+  const params = !props.loadLocationRecords
+    ? {
         page: 1,
         paginateBy: 20,
         sortBy: [...store.sortBy],
         sortDesc: [...store.sortDesc],
         searchIds: [...store.searchIds],
         search: JSON.parse(JSON.stringify(store.search)),
-      } : null;
-      let page = 1;
-      let loading = false;
-      let loaded = false;
-      const load = async () => {
-        if (loading) return;
-        loading = true;
-        next.disabled = true;
-        try {
-          const response = this.loadLocationRecords
-            ? await this.loadLocationRecords(item.latitude, item.longitude, page)
-            : await SearchService.searchMapLocation(
-                params,
-                item.latitude,
-                item.longitude,
-                page,
-              );
-          for (const record of response.docs) {
-            const link = document.createElement("a");
-            link.textContent = [
-              record.fullscientificname,
-              record.unitid,
-              record.geocase_id,
-            ]
-              .filter(Boolean)
-              .join(" · ");
-            link.href = this.$router.resolve({
-              name: "Detail",
-              params: {
-                id: record.geocase_id,
-                ...(this.$route.params.locale
-                  ? { locale: this.$route.params.locale }
-                  : {}),
-              },
-            }).href;
-            link.style.cssText =
-              "display:block;padding:8px 0;border-bottom:1px solid #ddd";
-            list.append(link);
-          }
-          loaded = true;
-          next.hidden = page * 20 >= response.numFound;
-          page += 1;
-        } catch {
-          next.textContent = this.$t("search.layout.mapRetry");
-        } finally {
-          loading = false;
-          next.disabled = false;
-        }
-      };
-      next.addEventListener("click", load);
-      marker.bindPopup(container, { maxWidth: 360 });
-      marker.on("click", () => {
-        if (this.isGeomanInteractionActive()) {
-          marker.closePopup();
+      }
+    : null;
+  let page = 1;
+  let loading = false;
+  let loaded = false;
+  const load = async () => {
+    if (loading) return;
+    loading = true;
+    next.disabled = true;
+    try {
+      const response = props.loadLocationRecords
+        ? await props.loadLocationRecords(item.latitude, item.longitude, page)
+        : await SearchService.searchMapLocation(
+            params,
+            item.latitude,
+            item.longitude,
+            page,
+          );
+      for (const record of response.docs) {
+        const link = document.createElement("a");
+        link.textContent = [
+          record.fullscientificname,
+          record.unitid,
+          record.geocase_id,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        link.href = router.resolve({
+          name: "Detail",
+          params: {
+            id: record.geocase_id,
+            ...(route.params.locale ? { locale: route.params.locale } : {}),
+          },
+        }).href;
+        link.style.cssText =
+          "display:block;padding:8px 0;border-bottom:1px solid #ddd";
+        list.append(link);
+      }
+      loaded = true;
+      next.hidden = page * 20 >= response.numFound;
+      page += 1;
+    } catch {
+      next.textContent = t("search.layout.mapRetry");
+    } finally {
+      loading = false;
+      next.disabled = false;
+    }
+  };
+  next.addEventListener("click", load);
+  marker.bindPopup(container, { maxWidth: 360 });
+  marker.on("click", () => {
+    if (isGeomanInteractionActive()) {
+      marker.closePopup();
+      return;
+    }
+    if (!loaded) load();
+  });
+}
+
+function formatMapCount(value) {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+  return String(value);
+}
+
+function setMarkers(localities) {
+  if (markerLayer !== null) map.removeLayer(markerLayer);
+  const nextMarkers = [];
+  locationPage.value = 0;
+  locationCountMarkers = [];
+
+  if (localities && localities.length > 0) {
+    localities.forEach((item) => {
+      if (
+        Number.isFinite(Number(item.latitude)) &&
+        Number.isFinite(Number(item.longitude))
+      ) {
+        if (props.mapLevel !== "points" && item.mapCount) {
+          const radius = Math.min(38, 20 + Math.log10(item.mapCount) * 2);
+          const label =
+            props.mapLevel === "country"
+              ? item.country
+              : item.locality || item.country;
+          const marker = L.marker(
+            [Number(item.latitude), Number(item.longitude)],
+            {
+              icon: L.divIcon({
+                html: `<span class="tw:leading-none tw:whitespace-nowrap">${formatMapCount(item.mapCount)}</span>`,
+                className: "map-count-icon map-country-count",
+                iconSize: [radius * 2, radius * 2],
+                iconAnchor: [radius, radius],
+              }),
+              pmIgnore: true,
+              title: `${label}: ${item.mapCount}`,
+            },
+          );
+          marker.bindTooltip(
+            `${item.country || ""}${item.locality ? `, ${item.locality}` : ""}: ${item.mapCount.toLocaleString()}`,
+            { direction: "top" },
+          );
+          marker.on("click", () => handleGroupedMarkerClick(item));
+          nextMarkers.push(marker);
           return;
         }
-        if (!loaded) load();
-      });
-    },
 
-    formatMapCount(value) {
-      if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-      if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
-      return String(value);
-    },
+        let marker = L.marker(
+          {
+            lat: parseFloat(item.latitude),
+            lng: parseFloat(item.longitude),
+          },
+          {
+            icon:
+              !props.isDetailView && item.mapCount > 1
+                ? locationMarkerIcon(item.mapCount)
+                : markerIcon,
+            pmIgnore: true,
+            title:
+              [
+                item.locality,
+                item.fullscientificname ||
+                  item.unitid ||
+                  `${item.latitude}, ${item.longitude}`,
+              ]
+                .filter(Boolean)
+                .join(" · ") + (item.mapCount > 1 ? ` (${item.mapCount})` : ""),
+          },
+        );
 
-    setMarkers(localities) {
-      if (this.markerLayer !== null) this.map.removeLayer(this.markerLayer);
-      this.markers = [];
-      this.locationPage = 0;
-      this.locationCountMarkers = [];
-
-      if (localities && localities.length > 0) {
-        localities.forEach((item) => {
-          if (
-            Number.isFinite(Number(item.latitude)) &&
-            Number.isFinite(Number(item.longitude))
-          ) {
-            if (this.mapLevel !== "points" && item.mapCount) {
-              const radius = Math.min(38, 20 + Math.log10(item.mapCount) * 2);
-              const label =
-                this.mapLevel === "country"
-                  ? item.country
-                  : item.locality || item.country;
-              const marker = L.marker(
-                [Number(item.latitude), Number(item.longitude)],
-                {
-                  icon: L.divIcon({
-                    html: `<span class="tw:leading-none tw:whitespace-nowrap">${this.formatMapCount(item.mapCount)}</span>`,
-                    className: "map-count-icon map-country-count",
-                    iconSize: [radius * 2, radius * 2],
-                    iconAnchor: [radius, radius],
-                  }),
-                  pmIgnore: true,
-                  title: `${label}: ${item.mapCount}`,
+        if (!props.isDetailView && item.mapCount > 1) {
+          locationCountMarkers.push({
+            marker: marker,
+            count: item.mapCount,
+          });
+          bindLocationPopup(marker, item);
+        } else if (props.selectableLocations) {
+          marker.on("click", () => emit("select-location", item));
+        } else if (props.isDetailView ? item.recordURI : item.geocase_id) {
+          marker.on("click", () => {
+            if (isGeomanInteractionActive()) return;
+            if (props.isDetailView) {
+              window.open(item.recordURI, "RecordUriWindow");
+            } else {
+              router.push({
+                name: "Detail",
+                params: {
+                  id: item.geocase_id,
+                  ...(route.params.locale
+                    ? { locale: route.params.locale }
+                    : {}),
                 },
-              );
-              marker.bindTooltip(
-                `${item.country || ""}${item.locality ? `, ${item.locality}` : ""}: ${item.mapCount.toLocaleString()}`,
-                { direction: "top" },
-              );
-              marker.on("click", () => this.handleGroupedMarkerClick(item));
-              this.markers.push(markRaw(marker));
-              return;
-            }
-
-            let marker = L.marker(
-              {
-                lat: parseFloat(item.latitude),
-                lng: parseFloat(item.longitude),
-              },
-              {
-                icon:
-                  !this.isDetailView && item.mapCount > 1
-                    ? this.locationMarkerIcon(item.mapCount)
-                    : this.markerIcon,
-                pmIgnore: true,
-                title:
-                  [item.locality, item.fullscientificname || item.unitid || `${item.latitude}, ${item.longitude}`].filter(Boolean).join(" · ") + (item.mapCount > 1 ? ` (${item.mapCount})` : ""),
-              },
-            );
-
-            if (!this.isDetailView && item.mapCount > 1) {
-              this.locationCountMarkers.push({
-                marker: markRaw(marker),
-                count: item.mapCount,
-              });
-              this.bindLocationPopup(marker, item);
-            } else if (this.selectableLocations) {
-              marker.on("click", () => this.$emit("select-location", item));
-            } else if (this.isDetailView ? item.recordURI : item.geocase_id) {
-              marker.on("click", () => {
-                if (this.isGeomanInteractionActive()) return;
-                if (this.isDetailView) {
-                  window.open(item.recordURI, "RecordUriWindow");
-                } else {
-                  this.$router.push({
-                    name: "Detail",
-                    params: {
-                      id: item.geocase_id,
-                      ...(this.$route.params.locale
-                        ? { locale: this.$route.params.locale }
-                        : {}),
-                    },
-                  });
-                }
               });
             }
-            if (item.locality) {
-              marker.bindTooltip(item.locality, {
-                permanent: false,
-                direction: "right",
-              });
-            }
-
-            this.markers.push(markRaw(marker));
-          }
-        });
-        this.markers.forEach((marker) => this.prepareMarker(marker));
-        this.markerLayer = markRaw(L.layerGroup(this.markers));
-        this.map.addLayer(this.markerLayer);
-
-        if (this.markers.length > 0 && !this.activateSearch) {
-          let bounds = new L.featureGroup(this.markers).getBounds();
-          this.map.fitBounds(bounds, {
-            maxZoom: this.mapId === "tab-map" ? 4 : 6,
-            padding: this.mapId === "tab-map" ? [0] : [15, 15],
           });
         }
+        if (item.locality) {
+          marker.bindTooltip(item.locality, {
+            permanent: false,
+            direction: "right",
+          });
+        }
+
+        nextMarkers.push(marker);
       }
-    },
+    });
+    nextMarkers.forEach((marker) => prepareMarker(marker));
+    markerLayer = L.layerGroup(nextMarkers);
+    map.addLayer(markerLayer);
 
-    initLeafletGeoman() {
-      if (this.map) {
-        this.map.pm.addControls({
-          position: "topleft",
-          drawMarker: false,
-          drawCircleMarker: false,
-          drawPolyline: false,
-          editMode: false,
-          dragMode: false,
-          cutPolygon: false,
-          rotateMode: false,
-        });
+    if (nextMarkers.length > 0 && !props.activateSearch) {
+      let bounds = L.featureGroup(nextMarkers).getBounds();
+      map.fitBounds(bounds, {
+        maxZoom: props.mapId === "tab-map" ? 4 : 6,
+        padding: props.mapId === "tab-map" ? [0] : [15, 15],
+      });
+    }
+  }
+  markers.value = nextMarkers;
+}
 
-        this.map.pm.setGlobalOptions({
-          allowSelfIntersection: false,
-          finishOn: "dblclick",
-          snappable: false,
-        });
+function initLeafletGeoman() {
+  if (map) {
+    map.pm.addControls({
+      position: "topleft",
+      drawMarker: false,
+      drawCircleMarker: false,
+      drawPolyline: false,
+      editMode: false,
+      dragMode: false,
+      cutPolygon: false,
+      rotateMode: false,
+    });
 
-        this.allGeomanLayers = markRaw(L.layerGroup());
-        this.allGeomanLayers.addTo(this.map);
+    map.pm.setGlobalOptions({
+      allowSelfIntersection: false,
+      finishOn: "dblclick",
+      snappable: false,
+    });
 
-        this.map.on("pm:create", this.handlePmCreate);
-        this.map.on("pm:remove", this.handlePmRemove);
-      }
-    },
+    allGeomanLayers = L.layerGroup();
+    allGeomanLayers.addTo(map);
 
-    terminateLeafletGeoman() {
-      this.map.off("pm:create", this.handlePmCreate);
-      this.map.off("pm:remove", this.handlePmRemove);
-    },
+    map.on("pm:create", handlePmCreate);
+    map.on("pm:remove", handlePmRemove);
+  }
+}
 
-    handlePmCreate({ layer }) {
-      this.removeAllGeomanLayers();
-      layer.addTo(this.allGeomanLayers);
-      this.activeGeomanLayer = markRaw(layer);
-    },
+function terminateLeafletGeoman() {
+  map.off("pm:create", handlePmCreate);
+  map.off("pm:remove", handlePmRemove);
+}
 
-    handlePmRemove() {
-      this.removeAllGeomanLayers();
-      this.activeGeomanLayer = null;
-      this.geoJSON = null;
-      this.$emit("update");
-    },
+function handlePmCreate({ layer }) {
+  removeAllGeomanLayers();
+  layer.addTo(allGeomanLayers);
+  activeGeomanLayer.value = layer;
+}
 
-    removeAllGeomanLayers() {
-      if (this.allGeomanLayers)
-        this.allGeomanLayers.eachLayer((layer) => layer.remove());
-    },
-  },
-};
+function handlePmRemove() {
+  removeAllGeomanLayers();
+  activeGeomanLayer.value = null;
+  geoJSON.value = null;
+  emit("update");
+}
+
+function removeAllGeomanLayers() {
+  if (allGeomanLayers) allGeomanLayers.eachLayer((layer) => layer.remove());
+}
 </script>
