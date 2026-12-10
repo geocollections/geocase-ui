@@ -2,6 +2,7 @@ import { sourceFilterQueryValue } from "@/utils/sourceFilters";
 import { useSearchStore } from "@/stores/search";
 import { mapActions, mapState } from "pinia";
 import type {
+  RouteLocationNormalizedLoaded,
   LocationQuery,
   LocationQueryRaw,
   Router,
@@ -19,7 +20,7 @@ interface SearchParams {
 }
 
 interface QueryMixinThis {
-  $route: { name: string | symbol | null; query: LocationQuery };
+  $route: Pick<RouteLocationNormalizedLoaded, "name" | "query">;
   $router: Router;
   $i18n: { locale: string };
   searchIds: string[];

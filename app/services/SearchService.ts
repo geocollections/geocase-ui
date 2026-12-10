@@ -1,3 +1,4 @@
+import type { FilterField } from "@/stores/query";
 import axios from "axios";
 import { parseSourceFilter, quoteFilterValue } from "@/utils/sourceFilters";
 import { cloneDeep } from "lodash";
@@ -56,6 +57,51 @@ export type MapBounds = {
 
 export type MapLevel = "country" | "locality" | "points";
 
+type TermsClause = { terms: Record<string, string[]> };
+
+export type FilterBucket = { key: string; doc_count: number };
+type Buckets = { buckets: FilterBucket[] };
+
+export async function opensearchSearch(
+  body: {
+    query?: unknown;
+    size?: number;
+    aggs?: unknown;
+    from?: number;
+    track_total_hits?: boolean;
+    sort?: Record<string, "asc" | "desc">[];
+  },
+) {
+  const response = await fetch("https://api.geocase.eu/v1/opensearch/search", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  const result: {
+    hits: { total: { value: number }; hits: { _source: Record<string, unknown> }[] };
+    aggregations?: Partial<Record<FilterField, Buckets | { records: Buckets }>>;
+  } = await response.json();
+  const hits = result.hits.hits;
+
+
+  return {
+    count: result.hits.total.value,
+    hits: hits.map(({ _source }: { _source: Record<string, unknown> }) => {
+      // The importer joins image URLs with "; ". Older or other indexes can return arrays.
+      const raw = _source.images;
+      const urls = typeof raw === "string" ? raw.split("; ") : raw;
+      const images = Array.isArray(urls)
+        ? urls.filter((url): url is string => typeof url === "string" && url.trim().length > 0)
+        : [];
+      return { ..._source, images };
+    }),
+    aggs: result.aggregations,
+  };
+}
+// TODO: Remove unused code
 class SearchService {
   static async search(
     params: SearchRequest,

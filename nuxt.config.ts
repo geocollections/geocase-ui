@@ -7,6 +7,7 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: { exclude: ["maplibre-gl"] },
   },
+  eslint: { config: { standalone: false } },
   modules: ["@pinia/nuxt", "@nuxt/ui", "@nuxt/image", "@nuxt/eslint"],
   image: {
     domains: ["files.geocollections.info", "geocase.eu"],

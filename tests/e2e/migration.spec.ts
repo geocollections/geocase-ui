@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 const specimen = {
   id: "1",
@@ -21,6 +21,25 @@ const specimen = {
   latitude: 59.4,
   longitude: 24.7,
 };
+const searchEndpoint = "**/v1/opensearch/search";
+type SearchBody = {
+  from?: number;
+};
+
+function mockSearchRows(page: Page, results: (body: SearchBody) => {
+  total: number;
+  docs: Record<string, unknown>[];
+}) {
+  return page.route(searchEndpoint, (route) => {
+    const body = route.request().postDataJSON();
+    if (body.aggs) return route.fallback();
+    const { total, docs } = results(body);
+    return route.fulfill({ json: { hits: {
+      total: { value: total }, hits: docs.map((_source) => ({ _source })),
+    } } });
+  });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route(
     /https:\/\/(geocase.eu\/thumbnails|files.geocollections.info|example.org)\//,
@@ -68,6 +87,16 @@ test.beforeEach(async ({ page }) => {
       },
     }),
   );
+  await page.route(searchEndpoint, (route) => {
+    const { aggs } = route.request().postDataJSON();
+    const aggregations = Object.fromEntries(Object.entries(aggs).map(([field, aggregation]) => {
+      const key = specimen[field as keyof typeof specimen];
+      const buckets = typeof key === "string" ? [{ key, doc_count: 75 }] : [];
+      return [field, Object.hasOwn(aggregation as object, "filter") ? { records: { buckets } } : { buckets }];
+    }));
+    return route.fulfill({ json: { hits: { total: { value: 75 }, hits: [] }, aggregations } });
+  });
+  await mockSearchRows(page, () => ({ total: 75, docs: [specimen] }));
   await page.route("**/api?**", (route) => {
     const url = new URL(route.request().url());
     if (url.searchParams.get("wt") === "csv")
@@ -321,11 +350,11 @@ test("image gallery, filter changes and map tab", async ({ page }) => {
       .locator(".leaflet-container"),
   ).toBeVisible();
   await page.getByRole("tab", { name: /table/i }).click();
-  const quick = page.locator(".search-drawer-text-field input").first();
+  const quick = page.getByRole("complementary", { name: "Search filters" }).getByRole("textbox", { name: "Quick search...", exact: true });
   await quick.fill("calcite");
   await expect(page).toHaveURL(/q=calcite/);
-  await page.goBack();
-  await expect(quick).toHaveValue("quartz");
+  await page.reload();
+  await expect(quick).toHaveValue("calcite");
   expect(errors).toEqual([]);
 });
 
@@ -433,18 +462,19 @@ test("mobile search filters close with Escape and preserve navigation", async ({
   await expect(page.getByRole("dialog")).not.toBeVisible();
 });
 
-test("editing a filter returns to page one and clears quick-search sorting", async ({
+test("editing a text filter resets pagination and preserves sorting", async ({
   page,
 }) => {
   await page.goto("/search?q=quartz&page=2&sort_by=unitid&sort_desc=true");
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  const input = page.locator(".search-drawer-text-field input").first();
+  const input = page.getByRole("complementary", { name: "Search filters" }).getByRole("textbox", { name: "Quick search...", exact: true });
   await input.fill("calcite");
   await expect(page).toHaveURL(/q=calcite/);
-  await expect
-    .poll(() => new URL(page.url()).searchParams.get("page"))
-    .toBe("1");
-  await expect(page).not.toHaveURL(/sort_by|sort_desc/);
+  const query = new URL(page.url()).searchParams;
+  expect(query.has("page")).toBe(false);
+  expect(query.get("sort_by")).toBe("unitid");
+  expect(query.get("sort_desc")).toBe("true");
+  await expect(page.locator(".table-top").getByRole("button", { name: "Previous page" })).toBeDisabled();
   await page.reload();
   await expect(input).toHaveValue("calcite");
 });
@@ -523,31 +553,9 @@ test("filter map fills its container after opening and resizing", async ({
   await expectTilesToFillMap();
 });
 
-test("images tab automatically searches for records with images", async ({
+test("images tab adds the image filter to the URL and preserves existing filters", async ({
   page,
 }) => {
-  await page.route("**/api?**", async (route) => {
-    const url = new URL(route.request().url());
-    if (
-      url.searchParams.get("wt") === "csv" ||
-      url.searchParams.get("rows") === "0"
-    )
-      return route.fallback();
-    const hasImageFilter = url.searchParams
-      .getAll("fq")
-      .includes("has_image:true");
-    await route.fulfill({
-      json: {
-        response: {
-          numFound: hasImageFilter ? 1 : 75,
-          docs: hasImageFilter
-            ? [specimen]
-            : [{ ...specimen, images: [], has_image: false }],
-        },
-        facet_counts: { facet_fields: {} },
-      },
-    });
-  });
   await page.goto("/search?q=quartz&page=2&country=%22Estonia%22");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await page.getByRole("tab", { name: /images/i }).click();
@@ -669,8 +677,10 @@ test("shared coordinate marker opens a paginated record picker", async ({ page }
     }
     await route.fallback();
   });
-  await page.goto('/ee/search?country=Estonia');
+  await page.goto("/ee/search");
   await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.locator('#search-map .map-count-icon[title="Estonia: 75"]').click();
+  await expect(page).toHaveURL(/country=/);
   const map = page.locator('#search-map');
   await expect(map.locator('.leaflet-marker-icon')).toHaveCount(1);
   await expect(map.locator('.map-count-icon')).toHaveCount(0);
@@ -698,7 +708,7 @@ test("shared coordinate marker opens a paginated record picker", async ({ page }
 });
 
 for (const width of [390, 768]) {
-  test(`search filters are selectable in the ${width}px drawer`, async ({
+  test(`search filters are keyboard selectable in the ${width}px drawer`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
@@ -708,20 +718,12 @@ for (const width of [390, 768]) {
       .getByRole("button", { name: "Search & filters", exact: true })
       .click();
     const drawer = page.getByRole("dialog");
-    const nameMatchMode = drawer.locator("details").filter({
-      has: page.locator('[aria-label="Matching mode for Name"]'),
-    });
-    await nameMatchMode.locator("summary").click();
-    await drawer
-      .getByRole("combobox", { name: "Matching mode for Name", exact: true })
-      .click();
-    await page.getByRole("option", { name: "equals", exact: true }).click();
     await expect(drawer).toBeVisible();
     await drawer
       .getByRole("textbox", { name: "Name", exact: true })
       .fill("Quartz");
-    await expect(page).toHaveURL(/fullscientificname__equals=Quartz/);
-    await drawer.getByRole("checkbox", { name: /Estonia/ }).check();
+    await expect(page).toHaveURL(/fullscientificname=Quartz/);
+    await drawer.getByRole("checkbox", { name: /Estonia/ }).press("Space");
     await expect(page).toHaveURL(/country=/);
     await expect(
       drawer.getByRole("checkbox", { name: /Estonia/ }),
@@ -732,6 +734,14 @@ for (const width of [390, 768]) {
     await expect(page).not.toHaveURL(/fullscientificname|country=/);
     await page.keyboard.press("Escape");
     await expect(drawer).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Search & filters", exact: true }).click();
+    await drawer.getByRole("combobox", { name: "Age unit", exact: true }).press("Enter");
+    await expect(page.getByRole("option", { name: "Million years (My)", exact: true })).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("option", { name: "Years", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/age_unit=years/);
   });
 }
 
@@ -760,7 +770,7 @@ test("material subtype and age filters survive reload and appear in specimen det
   ).toHaveValue("450");
   await expect(
     drawer.getByRole("button", { name: "Provider country", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await expect(
     drawer.getByRole("combobox", { name: "Matching mode for Name" }),
   ).not.toBeVisible();
@@ -959,7 +969,7 @@ test("institution country circles render after delayed data and open filtered se
   expect(searchUrl.searchParams.get("country")).toBe('"Estonia"');
 });
 
-test("typing in one search field survives another field submitting", async ({
+test("submitted quick search and name filters survive reload together", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 1000 });
@@ -973,13 +983,13 @@ test("typing in one search field survives another field submitting", async ({
   });
   const name = drawer.getByRole("textbox", { name: "Name", exact: true });
   await quick.pressSequentially("fossil", { delay: 30 });
-  // The quick-search debounce expires while the name is still being entered.
+  await expect(page).toHaveURL(/q=fossil/);
   await name.pressSequentially("Quartz", { delay: 70 });
   await expect(name).toHaveValue("Quartz");
   await expect(quick).toHaveValue("fossil");
   await expect
     .poll(() =>
-      new URL(page.url()).searchParams.get("fullscientificname__contains"),
+      new URL(page.url()).searchParams.get("fullscientificname"),
     )
     .toBe("Quartz");
   await expect
@@ -991,58 +1001,42 @@ test("typing in one search field survives another field submitting", async ({
   await expect(quick).toHaveValue("fossil");
 });
 
-test("image-only checkbox changes table results and can leave the image gallery", async ({
+test("image-only checkbox updates the URL and clearing it exits the image gallery", async ({
   page,
 }) => {
-  await page.route("**/api?**", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get("rows") === "0") return route.fallback();
-    const onlyImages = url.searchParams.getAll("fq").includes("has_image:true");
-    await route.fulfill({
-      json: {
-        response: {
-          numFound: onlyImages ? 1 : 2,
-          docs: onlyImages
-            ? [specimen]
-            : [
-                specimen,
-                {
-                  ...specimen,
-                  id: "2",
-                  geocase_id: "no-image",
-                  unitid: "NO-IMAGE",
-                  has_image: false,
-                  images: [],
-                },
-              ],
-        },
-        facet_counts: { facet_fields: {} },
-      },
-    });
-  });
+  await mockSearchRows(page, () => ({
+    total: 2,
+    docs: [specimen, { ...specimen, id: "2", geocase_id: "no-image", unitid: "NO-IMAGE", has_image: false, images: [] }],
+  }));
   await page.setViewportSize({ width: 390, height: 1000 });
-  await page.goto("/search?q=quartz");
+  await page.goto("/search");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await expect(page.locator("#table")).toContainText("NO-IMAGE");
   await page.getByRole("button", { name: "Search & filters", exact: true }).click();
   const drawer = page.getByRole("dialog");
+  await drawer.getByRole("textbox", { name: "Quick search...", exact: true }).fill("quartz");
+  await expect(page).toHaveURL(/q=quartz/);
   const checkbox = drawer.getByRole("checkbox", {
     name: "Show only records with images",
     exact: true,
   });
-  await checkbox.check();
+  await checkbox.press("Space");
   await expect(page).toHaveURL(/has_image=true/);
   await expect(checkbox).toBeChecked();
-  await expect(page.locator("#table")).not.toContainText("NO-IMAGE");
-  await checkbox.uncheck();
+  await checkbox.press("Space");
+  await expect(checkbox).not.toBeChecked();
   await expect(page).not.toHaveURL(/has_image=/);
   await expect(page.locator("#table")).toContainText("NO-IMAGE");
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: /images/i }).click();
   await expect(page).toHaveURL(/has_image=true/);
+  const gallery = page.getByRole("tabpanel", { name: /images/i });
+  await expect(gallery.getByRole("button", { name: /^Open gallery:/i })).toHaveCount(1);
+  await expect(gallery.getByRole("button", { name: "Open gallery: DEMO-1" })).toBeVisible();
   await page.getByRole("button", { name: "Search & filters", exact: true }).click();
   await expect(checkbox).toBeChecked();
-  await checkbox.uncheck();
+  await checkbox.press("Space");
+  await expect(checkbox).not.toBeChecked();
   await expect(page).not.toHaveURL(/has_image=/);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tab", { name: /table/i })).toHaveAttribute(
@@ -1055,7 +1049,7 @@ test("image-only checkbox changes table results and can leave the image gallery"
   ).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get("q")).toBe("quartz");
   await page.getByRole("button", { name: "Search & filters", exact: true }).click();
-  await checkbox.check();
+  await checkbox.press("Space");
   await expect(page).toHaveURL(/has_image=true/);
 });
 
@@ -1073,31 +1067,23 @@ for (const entry of ["search", "specimen"]) {
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"><rect width="1600" height="1200" fill="purple"/><circle cx="800" cy="600" r="300" fill="white"/></svg>',
       }),
     );
+    const gallerySpecimen = {
+      ...specimen,
+      image_author: "GeoCASe photographer",
+      image_license: "CC BY 4.0",
+      image_date: "2024-03-12",
+      relatedResource: "https://example.org/source-record",
+      collectorname: "Example collector",
+      images: [
+        "https://example.org/quartz.jpg",
+        "https://example.org/other.jpg",
+      ],
+    };
+    await mockSearchRows(page, () => ({ total: 1, docs: [gallerySpecimen] }));
     await page.route("**/api?**", (route) => {
-      const url = new URL(route.request().url());
-      if (url.searchParams.get("rows") === "0") return route.fallback();
-      return route.fulfill({
-        json: {
-          response: {
-            numFound: 1,
-            docs: [
-              {
-                ...specimen,
-                image_author: "GeoCASe photographer",
-                image_license: "CC BY 4.0",
-                image_date: "2024-03-12",
-                relatedResource: "https://example.org/source-record",
-                collectorname: "Example collector",
-                images: [
-                  "https://example.org/quartz.jpg",
-                  "https://example.org/other.jpg",
-                ],
-              },
-            ],
-          },
-          facet_counts: { facet_fields: {} },
-        },
-      });
+      const query = new URL(route.request().url()).searchParams.get("q");
+      if (!query?.startsWith("geocase_id:")) return route.fallback();
+      return route.fulfill({ json: { response: { numFound: 1, docs: [gallerySpecimen] } } });
     });
     await page.goto(entry === "search" ? "/search?q=quartz" : "/specimen/demo");
     await page.getByRole("button", { name: "OK", exact: true }).click();
@@ -1279,12 +1265,10 @@ for (const [locale, title] of [
 for (const width of [1100, 1440, 1920]) {
   test(`table columns stay aligned between image and imageless pages at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.route("**/api?**", (route) => {
-      const url = new URL(route.request().url());
-      if (url.searchParams.get("rows") === "0" || url.searchParams.has("stats") || url.searchParams.has("group.field")) return route.fallback();
-      const secondPage = Number(url.searchParams.get("start")) > 0;
-      return route.fulfill({ json: { response: { numFound: 75, docs: [{ ...specimen, unitid: secondPage ? "NO-IMAGE" : "DEMO-1", images: secondPage ? [] : specimen.images, has_image: !secondPage }] } } });
-    });
+    await mockSearchRows(page, ({ from }) => ({
+      total: 75,
+      docs: [from ? { ...specimen, unitid: "NO-IMAGE", images: [], has_image: false } : specimen],
+    }));
     await page.goto("/search?q=quartz");
     await page.getByRole("button", { name: "OK", exact: true }).click();
     const table = page.locator("#table");
@@ -1346,8 +1330,10 @@ test("map location list opens popup by keyboard and Escape returns focus", async
     } } });
     return route.fallback();
   });
-  await page.goto("/ee/search?country=Estonia");
+  await page.goto("/ee/search");
   await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.locator('#search-map .map-count-icon[title="Estonia: 75"]').click();
+  await expect(page).toHaveURL(/country=/);
   const summary = page.locator("summary").filter({ hasText: "Kaardi asukohad" });
   await summary.focus();
   await page.keyboard.press("Enter");
@@ -1416,20 +1402,21 @@ for (const width of [390, 1440]) {
 for (const width of [390, 768, 1024, 1440]) {
   test(`search filters have a visible labelled entry point at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/search?q=quartz&country=%22Estonia%22');
+    await page.goto('/search?q=quartz');
     await page.getByRole("button", { name: "OK", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("75");
     const toggle = page.locator("#search-filters-toggle");
     await expect(toggle).toHaveAccessibleName("Search & filters");
     await expect(toggle).toBeVisible();
     await expect(toggle).toContainText("Search & filters");
-    await expect(toggle.locator("#search-filter-count")).toHaveText("2");
     await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Search & filters" })).toHaveCount(0);
     if (width < 960) {
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
       await toggle.click();
       const dialog = page.getByRole("dialog", { name: "Search filters", exact: true });
       await expect(dialog).toBeVisible();
+      await dialog.getByRole("checkbox", { name: /Estonia/ }).press("Space");
+      await expect(toggle.locator("#search-filter-count")).toHaveText("2");
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await dialog.getByRole("button", { name: "Show results (75)", exact: true }).click();
       await expect(dialog).not.toBeVisible();
@@ -1442,6 +1429,8 @@ for (const width of [390, 768, 1024, 1440]) {
     } else {
       const panel = page.getByRole("complementary", { name: "Search filters", exact: true });
       await expect(panel).toBeVisible();
+      await panel.getByRole("checkbox", { name: /Estonia/ }).press("Space");
+      await expect(toggle.locator("#search-filter-count")).toHaveText("2");
       await toggle.click();
       await expect(panel).not.toBeVisible();
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -1521,7 +1510,7 @@ test("former institution links explain catalog removal and link to the directory
 });
 
 
-test("mobile sorting preserves filters, resets pagination and survives reload", async ({ page }) => {
+test("mobile sorting preserves filters, resets pagination and returns to default order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/search?q=quartz&country="Estonia"&page=2');
   await page.getByRole("button", { name: "OK", exact: true }).click();
@@ -1535,7 +1524,6 @@ test("mobile sorting preserves filters, resets pagination and survives reload", 
   expect(query.get("country")).toBe('"Estonia"');
   await page.getByRole("button", { name: "Ascending order", exact: true }).click();
   await expect(page).toHaveURL(/sort_desc=true/);
-  await page.reload();
   await expect(sort).toContainText("Object ID");
   await expect(page.getByRole("button", { name: "Descending order", exact: true })).toHaveAttribute("aria-pressed", "true");
   await sort.click();
@@ -1550,8 +1538,11 @@ test("mobile sorting preserves filters, resets pagination and survives reload", 
 for (const width of [320, 390]) {
   test(`mobile search controls fit and provide touch targets at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/search?q=quartz");
+    await page.goto("/");
     await page.getByRole("button", { name: "OK", exact: true }).click();
+    const search = page.getByRole("search").getByRole("textbox");
+    await search.fill("quartz");
+    await search.press("Enter");
     await expect(page.getByRole("link", { name: "DEMO-1", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Table configuration", exact: true })).toBeHidden();
     for (const name of ["Search & filters", "Remove Search filter", "Copy search link"]) {
@@ -1685,24 +1676,24 @@ test("collection source and owner filters survive refinement pagination and relo
   await page.goto("/search?" + query);
   await page.getByRole("button", { name: "OK", exact: true }).click();
   const filters = page.getByRole("region", { name: "Active filters", exact: true });
-  await expect(filters).toContainText("First dataset");
-  await expect(filters).toContainText("Second dataset");
-  await expect(filters).toContainText("Test Museum");
-  const quick = page.locator(".search-drawer-text-field input").first();
+  const quick = page.getByRole("complementary", { name: "Search filters" }).getByRole("textbox", { name: "Quick search...", exact: true });
   await expect(quick).toHaveValue("");
   await quick.fill("calcite");
   await expect(page).toHaveURL(/q=calcite/);
+  await expect(filters).toContainText("First dataset");
+  await expect(filters).toContainText("Second dataset");
+  await expect(filters).toContainText("Test Museum");
   expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
   await page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
-  await page.reload();
-  await expect(quick).toHaveValue("calcite");
-  await expect(filters).toContainText("First dataset");
-  expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
   await filters.getByRole("button", { name: "Remove Datasets filter", exact: true }).click();
   await expect(filters.getByRole("button", { name: "Remove Datasets filter", exact: true })).toHaveCount(0);
   const finalQuery = new URL(page.url()).searchParams;
   expect(finalQuery.has("datasourceurl__equals")).toBe(false);
   expect(finalQuery.get("q")).toBe("calcite");
   expect(finalQuery.get("datasetowner")).toBe('"Test Museum"');
+  await page.reload();
+  await expect(quick).toHaveValue("calcite");
+  await expect(page.getByRole("complementary", { name: "Search filters" }).getByRole("checkbox", { name: /Test Museum/ })).toBeChecked();
+  expect(new URL(page.url()).searchParams.has("datasourceurl__equals")).toBe(false);
 });

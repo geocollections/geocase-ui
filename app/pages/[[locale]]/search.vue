@@ -1,15 +1,27 @@
-<script setup>
-import { ref, watch } from "vue";
-import { useRoute } from "#imports";
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
 import SearchResultsMap from "@/components/search/SearchResultsMap.vue";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
 import SearchFiltersToolbar from "@/components/search/SearchFiltersToolbar.vue";
 import ActiveSearchFilters from "@/components/search/ActiveSearchFilters.vue";
+import { useSearchStore } from "@/stores/search";
+import ScrollToTop from "@/components/ScrollToTop.vue";
+import { storeToRefs } from "pinia";
+import queryMixin from "@/mixins/queryMixin";
+import Pagination from "@/components/search/Pagination.vue";
+import TabImages from "@/components/tabs/TabImages.vue";
+import TabTable from "@/components/tabs/TabTable.vue";
+import { debounce } from "lodash";
+import { opensearchSearch } from "@/services/SearchService";
+import { inputFilters, filters, useQueryStore } from "@/stores/query";
 
+defineOptions({ name: "SearchPage" });
 definePageMeta({ name: "Search", path: "/:locale(en|ee|de)?/search" });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
+const router = useRouter();
 const copyLinkStatus = ref("");
 const copyingLink = ref(false);
 async function copySearchLink() {
@@ -40,6 +52,219 @@ watch(
   { immediate: true },
 );
 useHead(() => ({ title: t("header.search") }));
+
+const store = useSearchStore();
+
+const queryStore = useQueryStore();
+const { readQueryParams } = queryStore;
+const { selectedInputFilters, selectedFilters, age } = storeToRefs(queryStore);
+
+const {
+  responseResults,
+  responseResultsCount,
+  page,
+  paginateBy,
+  sortBy,
+  sortDesc,
+  isLoading,
+  resultsError,
+  paginateByItemsTranslated,
+} = storeToRefs(store);
+const {
+  updatePage,
+  updatePaginateBy,
+  updateSortBy,
+  updateSortDesc,
+} = store;
+
+const queryContext = {
+  $route: route,
+  $router: router,
+  get $i18n() {
+    return { locale: locale.value };
+  },
+  get searchIds() {
+    return store.searchIds;
+  },
+  get lookUpTypes() {
+    return store.lookUpTypes;
+  },
+  get searchParamsList() {
+    return store.searchParamsList;
+  },
+  updateSearchField: store.updateSearchField,
+  updateSearchParam: store.updateSearchParam,
+};
+const constructQueryParams =
+  queryMixin.methods.constructQueryParams.bind(queryContext);
+const deconstructQueryParams =
+  queryMixin.methods.deconstructQueryParams.bind(queryContext);
+
+const tab = ref(0);
+const tableGalleryOpen = ref(false);
+const tableGalleryIndex = ref(0);
+const previousImageFilter = ref<LocationQuery[string]>();
+const imageFilterAddedByTab = ref(false);
+
+const tableGalleryImages = computed(() =>
+  responseResults.value.flatMap((item) =>
+    (item.images || []).filter(Boolean).map((image) => ({
+      ...item,
+      originalImage: image,
+      thumbnailImage: `https://geocase.eu/thumbnails/${encodeURIComponent(image)}`,
+      altText: item.fullscientificname || item.unitid || "",
+    })),
+  ),
+);
+const viewTabs = computed(() => [
+  {
+    label: t("search.tab.table"),
+    icon: "i-lucide-table-2",
+    value: 0,
+    slot: "table",
+  },
+  {
+    label: t("search.imageRecords"),
+    icon: "i-lucide-images",
+    value: 1,
+    slot: "images",
+  },
+]);
+
+async function isLoadingWrapper(callback: () => void){
+  isLoading.value = true;
+  callback();
+  isLoading.value = false;
+
+}
+
+async function fetchResults() {
+  const filter = [];
+
+  for (const [key, value] of Object.entries(selectedFilters.value)){
+    if (value.size === 0){
+      continue;
+    }
+
+    filter.push({terms: {[key]: Array.from(value)}})
+  }
+
+  for (const [key, value] of Object.entries(selectedInputFilters.value)){
+    if (value === ""){
+      continue;
+    }
+
+    if (key === "q"){
+      filter.push({ query_string: { default_field: "*", query: value, lenient: true } });
+      continue;
+    }
+
+
+    const pattern = { value, case_insensitive: true };
+
+    if (key === "stratigraphy"){
+      filter.push({ wildcard: { ["stratigraphies"]: pattern } });
+      continue;
+    }
+
+    filter.push({ wildcard: { [key]: pattern } });
+  }
+
+  try {
+    const results = await opensearchSearch({
+        size: paginateBy.value,
+        from: (page.value - 1) * paginateBy.value,
+        track_total_hits: true,
+        query: filter.length ? { bool: { filter } } : undefined,
+        sort: sortBy.value.length
+          ? sortBy.value.map((field, i) => ({ [field]: sortDesc.value[i] ? "desc" : "asc" }))
+          : undefined,
+    });
+    responseResults.value = results.hits;
+    responseResultsCount.value = results.count;
+    resultsError.value = false;
+  } catch (e) {
+    resultsError.value = true;
+  }
+}
+
+onMounted(() => {
+  readQueryParams(route.query);
+  isLoadingWrapper(fetchResults);
+})
+
+watch(
+  () => route.query,
+  (query) => {
+    if (tab.value === 1 && query.has_image !== "true") {
+      imageFilterAddedByTab.value = false;
+      tab.value = 0;
+    }
+    const geometry = store.search.map.value;
+    store.resetSearch();
+    store.updateSearchField({ id: "map", value: geometry });
+    deconstructQueryParams(query);
+    isLoadingWrapper(fetchResults);
+    store.fetchMapResults();
+  },
+);
+watch(
+  page,
+  debounce((newVal: number) => {
+    constructQueryParams(null, { page: newVal.toString() });
+  }, 300),
+);
+watch(
+  paginateBy,
+  debounce((newVal: number) => {
+    constructQueryParams(null, { paginate_by: newVal.toString() });
+  }, 300),
+);
+watch(
+  sortDesc,
+  debounce((newVal: boolean[]) => {
+    constructQueryParams(null, {
+      sort_desc: newVal.map(String),
+      sort_by: sortBy.value,
+    });
+  }, 300),
+);
+watch(tab, (newVal, oldVal) => {
+  if (newVal === 1) {
+    previousImageFilter.value = route.query.has_image;
+    imageFilterAddedByTab.value = previousImageFilter.value !== "true";
+    if (imageFilterAddedByTab.value) {
+      router.push({
+        path: route.path,
+        query: { ...route.query, has_image: "true", page: "1" },
+        hash: route.hash,
+      });
+    }
+  } else if (oldVal === 1 && imageFilterAddedByTab.value) {
+    const query: LocationQuery = { ...route.query, page: "1" };
+    if (previousImageFilter.value === undefined) delete query.has_image;
+    else query.has_image = previousImageFilter.value;
+    imageFilterAddedByTab.value = false;
+    router.push({
+      path: route.path,
+      query,
+      hash: route.hash,
+    });
+  }
+});
+
+function openGallery(image: string) {
+  tableGalleryIndex.value = Math.max(
+    0,
+    tableGalleryImages.value.findIndex((item) => item.originalImage === image),
+  );
+  tableGalleryOpen.value = true;
+}
+
+const updateSearchParamDebounced = debounce(<T,>(action: (value: T) => void, value: T) => {
+  action(value);
+}, 300);
+defineExpose({ updateSearchParamDebounced });
 </script>
 
 <template>
@@ -197,159 +422,3 @@ useHead(() => ({ title: t("header.search") }));
     </UCard>
   </div>
 </template>
-
-<script>
-import { useSearchStore } from "@/stores/search";
-
-import ScrollToTop from "@/components/ScrollToTop.vue";
-import { mapActions, mapState } from "pinia";
-import queryMixin from "@/mixins/queryMixin";
-import Pagination from "@/components/search/Pagination.vue";
-import TabImages from "@/components/tabs/TabImages.vue";
-import TabTable from "@/components/tabs/TabTable.vue";
-import { debounce } from "lodash";
-
-export default {
-  name: "SearchPage",
-
-  components: {
-    TabTable,
-    TabImages,
-    Pagination,
-    ScrollToTop,
-  },
-
-  mixins: [queryMixin],
-
-  data: () => ({
-    tab: 0,
-    tableGalleryOpen: false,
-    tableGalleryIndex: 0,
-    previousImageFilter: undefined,
-    imageFilterAddedByTab: false,
-  }),
-
-  computed: {
-    ...mapState(useSearchStore, [
-      "responseResults",
-      "responseResultsCount",
-      "page",
-      "paginateBy",
-      "sortBy",
-      "sortDesc",
-      "isLoading",
-      "resultsError",
-    ]),
-    ...mapState(useSearchStore, ["paginateByItemsTranslated"]),
-    tableGalleryImages() {
-      return this.responseResults.flatMap((item) =>
-        (item.images || []).filter(Boolean).map((image) => ({
-          ...item,
-          originalImage: image,
-          thumbnailImage: `https://geocase.eu/thumbnails/${encodeURIComponent(image)}`,
-          altText: item.fullscientificname || item.unitid || "",
-        })),
-      );
-    },
-    viewTabs() {
-      return [
-        {
-          label: this.$t("search.tab.table"),
-          icon: "i-lucide-table-2",
-          value: 0,
-          slot: "table",
-        },
-        {
-          label: this.$t("search.imageRecords"),
-          icon: "i-lucide-images",
-          value: 1,
-          slot: "images",
-        },
-      ];
-    },
-  },
-
-  created() {
-    if (this.$route.query) {
-      this.deconstructQueryParams(this.$route.query);
-      this.fetchResults();
-    }
-  },
-
-  watch: {
-    "$route.query"(newVal, oldVal) {
-      if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
-        if (this.tab === 1 && newVal.has_image !== "true") {
-          this.imageFilterAddedByTab = false;
-          this.tab = 0;
-        }
-        const store = useSearchStore();
-        const geometry = store.search.map.value;
-        store.resetSearch();
-        store.updateSearchField({ id: "map", value: geometry });
-        this.deconstructQueryParams(newVal);
-        this.fetchResults();
-      }
-    },
-    page: debounce(function (newVal) {
-      this.constructQueryParams(null, { page: newVal.toString() });
-    }, 300),
-    paginateBy: debounce(function (newVal) {
-      this.constructQueryParams(null, { paginate_by: newVal.toString() });
-    }, 300),
-    sortDesc: debounce(function (newVal) {
-      this.constructQueryParams(null, {
-        sort_desc: newVal,
-        sort_by: this.sortBy,
-      });
-    }, 300),
-    tab(newVal, oldVal) {
-      if (newVal === 1) {
-        this.previousImageFilter = this.$route.query.has_image;
-        this.imageFilterAddedByTab = this.previousImageFilter !== "true";
-        if (this.imageFilterAddedByTab) {
-          this.$router.push({
-            path: this.$route.path,
-            query: { ...this.$route.query, has_image: "true", page: "1" },
-            hash: this.$route.hash,
-          });
-        }
-      } else if (oldVal === 1 && this.imageFilterAddedByTab) {
-        const query = { ...this.$route.query, page: "1" };
-        if (this.previousImageFilter === undefined) delete query.has_image;
-        else query.has_image = this.previousImageFilter;
-        this.imageFilterAddedByTab = false;
-        this.$router.push({
-          path: this.$route.path,
-          query,
-          hash: this.$route.hash,
-        });
-      }
-    },
-  },
-
-  methods: {
-    ...mapActions(useSearchStore, [
-      "updatePage",
-      "updatePaginateBy",
-      "updateSortBy",
-      "updateSortDesc",
-      "fetchResults",
-    ]),
-
-    openGallery(image) {
-      this.tableGalleryIndex = Math.max(
-        0,
-        this.tableGalleryImages.findIndex(
-          (item) => item.originalImage === image,
-        ),
-      );
-      this.tableGalleryOpen = true;
-    },
-
-    updateSearchParamDebounced: debounce(function (action, value) {
-      action(value);
-    }, 300),
-  },
-};
-</script>
