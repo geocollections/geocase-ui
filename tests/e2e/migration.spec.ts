@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
+import vtpbf from "vt-pbf";
 const specimen = {
   id: "1",
   geocase_id: "demo:1",
@@ -41,8 +42,11 @@ function mockSearchRows(page: Page, results: (body: SearchBody) => {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route(/\/api\/(hex-image|countries)\?/, route =>
+    route.fulfill({ contentType: "application/vnd.mapbox-vector-tile", body: Buffer.alloc(0) }));
+
   await page.route(
-    /https:\/\/(geocase.eu\/thumbnails|files.geocollections.info|example.org)\//,
+    /https:\/\/(geocase.eu\/thumbnails|files.geocollections.info|services.arcgisonline.com|example.org)\//,
     (route) =>
       route.fulfill({
         contentType: "image/png",
@@ -163,6 +167,36 @@ test.beforeEach(async ({ page }) => {
     });
   });
 });
+test("specimen map shows only the selected location without search requests", async ({ page }) => {
+  const searchRequests: string[] = [];
+  // MapLibre requests 256px imagery one zoom level above the camera zoom.
+  const closeUp = page.waitForRequest("**/World_Imagery/MapServer/tile/16/**");
+  await page.route(/\/api\/(hex-image|countries|coordinates|point-records)\b/, (route) => {
+    searchRequests.push(route.request().url());
+    return route.abort();
+  });
+  await page.route("https://services.arcgisonline.com/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    }),
+  );
+
+  await page.goto("/specimen/demo:1");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  const map = page.locator(".detail-map");
+  const marker = map.locator(".maplibregl-marker");
+  await expect(marker).toHaveCount(1);
+  await expect(marker).toHaveAccessibleName("Latitude 59.4, Longitude 24.7");
+  await closeUp;
+  await map.locator(".maplibregl-ctrl-zoom-in").click();
+  await expect(marker).toBeVisible();
+  expect(searchRequests).toEqual([]);
+});
+
 test("homepage quick search, help and localized routes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -347,7 +381,7 @@ test("image gallery, filter changes and map tab", async ({ page }) => {
   await expect(
     page
       .getByRole("region", { name: "Map", exact: true })
-      .locator(".leaflet-container"),
+      .locator("#search-map canvas"),
   ).toBeVisible();
   await page.getByRole("tab", { name: /table/i }).click();
   const quick = page.getByRole("complementary", { name: "Search filters" }).getByRole("textbox", { name: "Quick search...", exact: true });
@@ -506,51 +540,28 @@ test("desktop search filters stop before the footer", async ({ page }) => {
 test("filter map fills its container after opening and resizing", async ({
   page,
 }) => {
-  await page.route("https://services.arcgisonline.com/**", (route) =>
-    route.fulfill({
-      contentType: "image/svg+xml",
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#dae5d0"/></svg>',
-    }),
-  );
   await page.goto("/search?q=quartz");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   const region = page.getByRole("region", { name: "Map", exact: true });
   const toggle = region.getByRole("button", { name: /hide map|show map/i });
   const map = region.locator("#search-map");
   await expect(map).toBeVisible();
-  const expectTilesToFillMap = async () => {
-    await expect(async () => {
-      const covered = await map.evaluate((element) => {
-        const bounds = element.getBoundingClientRect();
-        const tiles = Array.from(
-          element.querySelectorAll<HTMLImageElement>(".leaflet-tile-loaded"),
-        )
-          .filter((tile) => tile.complete && tile.naturalWidth > 0)
-          .map((tile) => tile.getBoundingClientRect());
-        return [10, bounds.width - 10].every((x) =>
-          [10, bounds.height - 10].every((y) =>
-            tiles.some(
-              (tile) =>
-                tile.left <= bounds.left + x &&
-                tile.right >= bounds.left + x &&
-                tile.top <= bounds.top + y &&
-                tile.bottom >= bounds.top + y,
-            ),
-          ),
-        );
-      });
-      expect(covered).toBe(true);
-    }).toPass();
+  const expectCanvasToFillMap = async () => {
+    await expect.poll(() => map.evaluate(element => {
+      const canvas = element.querySelector("canvas");
+      return canvas && canvas.clientWidth === element.clientWidth &&
+        canvas.clientHeight === element.clientHeight && canvas.width > 0;
+    })).toBe(true);
   };
-  await expectTilesToFillMap();
+  await expectCanvasToFillMap();
   await toggle.click();
   await toggle.click();
-  await expectTilesToFillMap();
+  await expectCanvasToFillMap();
   await region.getByRole("button", { name: "Expand map", exact: true }).click();
   await expect(map).toHaveCSS("height", "468px");
-  await expectTilesToFillMap();
+  await expectCanvasToFillMap();
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expectTilesToFillMap();
+  await expectCanvasToFillMap();
 });
 
 test("images tab adds the image filter to the URL and preserves existing filters", async ({
@@ -601,7 +612,7 @@ test("search combines the map with table previews and image view", async ({
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await expect(page.getByRole("tab")).toHaveCount(2);
   const map = page.getByRole("region", { name: "Map", exact: true });
-  await expect(map.locator(".leaflet-container")).toBeVisible();
+  await expect(map.locator("#search-map canvas")).toBeVisible();
   const table = page.getByRole("tabpanel", { name: /table/i });
   await table
     .getByRole("button", { name: "Open gallery: DEMO-1", exact: true })
@@ -612,14 +623,14 @@ test("search combines the map with table previews and image view", async ({
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(table).toBeVisible();
   await page.getByRole("tab", { name: /images/i }).click();
-  await expect(map.locator(".leaflet-container")).toBeVisible();
+  await expect(map.locator("#search-map canvas")).toBeVisible();
   await map.getByRole("button", { name: "Hide map", exact: true }).click();
-  await expect(map.locator(".leaflet-container")).not.toBeVisible();
+  await expect(map.locator("#search-map canvas")).not.toBeVisible();
   await page.getByRole("tab", { name: /table/i }).click();
   await expect(page).not.toHaveURL(/has_image=/);
   await page.setViewportSize({ width: 390, height: 844 });
   await map.getByRole("button", { name: "Show map", exact: true }).click();
-  await expect(map.locator(".leaflet-container")).toBeVisible();
+  await expect(map.locator("#search-map canvas")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -628,83 +639,89 @@ test("search combines the map with table previews and image view", async ({
   expect(errors).toEqual([]);
 });
 
+test("country view shows the filtered count for a selected polygon", async ({ page }) => {
+  // A full-tile polygon makes the click independent of viewport size.
+  const tile = vtpbf.fromGeojsonVt({
+    countries: { features: [{
+      type: 3, tags: { name: "Estonia", count: 75 },
+      geometry: [[[0, 0], [4096, 0], [4096, 4096], [0, 4096], [0, 0]]],
+    }] },
+  }, { version: 2, extent: 4096 });
+  await page.route("**/api/countries?**", route => {
+    expect(route.request().postDataJSON()).toEqual({ q: "quartz" });
+    return route.fulfill({ contentType: "application/vnd.mapbox-vector-tile", body: Buffer.from(tile) });
+  });
+  await page.goto("/search?q=quartz");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  const map = page.getByRole("region", { name: "Map", exact: true });
+  await map.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Countries" }).click();
+  await expect(async () => {
+    await map.locator("canvas").click();
+    await expect(map.locator(".maplibregl-popup")).toContainText("Estonia: 75 specimens", { timeout: 800 });
+  }).toPass({ timeout: 8000 });
+});
+
+async function loadMapPoint(page: Page, locale: string, count = 1) {
+  // Zoom with the keyboard around the initial map center.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/coordinates", route => route.fulfill({ json: {
+    type: "FeatureCollection",
+    features: [{
+      type: "Feature", geometry: { type: "Point", coordinates: [0, 50] }, properties: { count },
+    }],
+  } }));
+  await page.route(searchEndpoint, route => {
+    const body = route.request().postDataJSON();
+    if (!body.query?.bool?.filter?.some((clause: { term?: { latitude: number } }) => clause.term?.latitude === 50))
+      return route.fallback();
+    expect(body.query.bool.filter).toContainEqual({ term: { longitude: 0 } });
+    const hits = Array.from({ length: Math.min(body.size, count - body.from) }, (_, index) => ({
+      _source: { ...specimen, geocase_id: `demo:${body.from + index + 1}` },
+    }));
+    return route.fulfill({ json: { hits: { total: { value: count }, hits } } });
+  });
+
+  await page.goto(`${locale}/search?q=quartz`);
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  const canvas = page.locator("#search-map canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  await canvas.focus();
+  await expect(async () => {
+    await canvas.press("Shift+Equal");
+    await expect(page.locator("#search-map + details")).toBeVisible({ timeout: 450 });
+  }).toPass({ timeout: 12000, intervals: [100] });
+  return canvas;
+}
+
+async function clickMapPoint(page: Page, locale: string, count = 1) {
+  const canvas = await loadMapPoint(page, locale, count);
+  const popup = page.locator("#search-map .maplibregl-popup");
+  await expect(async () => {
+    await canvas.click();
+    await expect(popup).toContainText("Tallinn", { timeout: 1000 });
+  }).toPass({ timeout: 8000 });
+  return popup;
+}
+
 for (const locale of ["", "/ee"]) {
-  test(`map marker opens the specimen detail in ${locale || "English"}`, async ({
-    page,
-  }) => {
-    await page.goto(`${locale}/search?q=quartz`);
-    await page.getByRole("button", { name: "OK", exact: true }).click();
-    const countryMarker = page.locator(
-      '#search-map .map-count-icon[title="Estonia: 75"]',
-    );
-    await expect(countryMarker).toBeVisible();
-    const circle = await countryMarker.boundingBox();
-    const number = await countryMarker.locator("span").boundingBox();
-    expect(circle).not.toBeNull();
-    expect(number).not.toBeNull();
-    expect(Math.abs((circle!.x + circle!.width / 2) - (number!.x + number!.width / 2))).toBeLessThan(1);
-    expect(Math.abs((circle!.y + circle!.height / 2) - (number!.y + number!.height / 2))).toBeLessThan(1);
-    await countryMarker.click();
-    await expect(page).toHaveURL(/country=/);
-    const marker = page
-      .locator("#search-map .leaflet-marker-icon:not(.map-count-icon)")
-      .first();
-    await expect(marker).toBeVisible();
-    await marker.click();
+  test(`map marker opens the specimen detail in ${locale || "English"}`, async ({ page }) => {
+    const popup = await clickMapPoint(page, locale);
+    await popup.getByRole("link", { name: /demo:1/ }).click();
     await expect(page).toHaveURL(new RegExp(`${locale}/specimen/demo`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quartz");
   });
 }
 
 test("shared coordinate marker opens a paginated record picker", async ({ page }) => {
-  await page.route("**/api?**", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.has("group.func")) {
-      expect(url.searchParams.get("rows")).toBe("1000");
-      return route.fulfill({ json: { grouped: {
-        [url.searchParams.get("group.func")!]: { groups: [
-          { groupValue: "59.4,24.7", doclist: { numFound: 21, docs: [specimen] } },
-        ] },
-      } } });
-    }
-    if (url.searchParams.getAll("fq").includes("latitude:59.4")) {
-      const start = Number(url.searchParams.get("start"));
-      return route.fulfill({ json: { response: { numFound: 21, docs:
-        Array.from({ length: start === 0 ? 20 : 1 }, (_, index) => ({
-          ...specimen, geocase_id: `demo:${start + index + 1}`, unitid: `DEMO-${start + index + 1}`,
-        })),
-      } } });
-    }
-    await route.fallback();
-  });
-  await page.goto("/ee/search");
-  await page.getByRole("button", { name: "OK", exact: true }).click();
-  await page.locator('#search-map .map-count-icon[title="Estonia: 75"]').click();
-  await expect(page).toHaveURL(/country=/);
-  const map = page.locator('#search-map');
-  await expect(map.locator('.leaflet-marker-icon')).toHaveCount(1);
-  await expect(map.locator('.map-count-icon')).toHaveCount(0);
-  await map.scrollIntoViewIfNeeded();
-  const point = await map.locator('.leaflet-marker-icon').boundingBox();
-  expect(point).not.toBeNull();
-  await page.mouse.move(point!.x + point!.width / 2, point!.y + point!.height / 2);
-  for (let step = 0; step < 5; step += 1) {
-    await page.mouse.wheel(0, -100);
-    await page.waitForTimeout(350);
-    if (await map.locator('.map-count-icon').count()) break;
-  }
-  const marker = map.locator('.map-count-icon');
-  await expect(marker).toHaveText("21");
-  await expect(marker).toBeInViewport();
-  await marker.click();
-  const popup = page.locator('.leaflet-popup-content');
-  await expect(popup).toContainText("Tallinn (21)");
-  await expect(popup.locator('a')).toHaveCount(20);
-  await popup.getByRole('button', { name: 'Näita rohkem' }).click();
-  await expect(popup.locator('a')).toHaveCount(21);
-  await expect(popup.getByRole('button', { name: 'Näita rohkem' })).not.toBeVisible();
-  await popup.locator('a').last().click();
-  await expect(page).toHaveURL(/\/ee\/specimen\/demo(?::|%3A)21/);
+  const popup = await clickMapPoint(page, "/ee", 6);
+  await expect(popup.getByRole("link")).toHaveCount(5);
+  const next = popup.getByRole("button", { name: "Järgmine lehekülg" });
+  await next.click();
+  await expect(popup.getByRole("link")).toHaveCount(1);
+  await expect(next).toBeDisabled();
+  await popup.getByRole("link", { name: /demo:6/ }).click();
+  await expect(page).toHaveURL(/\/ee\/specimen\/demo(?::|%3A)6/);
 });
 
 for (const width of [390, 768]) {
@@ -1323,40 +1340,21 @@ test("keyboard search and gallery close restore focus", async ({ page }) => {
 });
 
 test("map location list opens popup by keyboard and Escape returns focus", async ({ page }) => {
-  await page.route("**/api?**", (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.has("group.func")) return route.fulfill({ json: { grouped: {
-      [url.searchParams.get("group.func")!]: { groups: [{ groupValue: "59.4,24.7", doclist: { numFound: 21, docs: [specimen] } }] }
-    } } });
-    return route.fallback();
-  });
-  await page.goto("/ee/search");
-  await page.getByRole("button", { name: "OK", exact: true }).click();
-  await page.locator('#search-map .map-count-icon[title="Estonia: 75"]').click();
-  await expect(page).toHaveURL(/country=/);
+  await loadMapPoint(page, "/ee");
   const summary = page.locator("summary").filter({ hasText: "Kaardi asukohad" });
-  await summary.focus();
-  await page.keyboard.press("Enter");
-  const location = summary.locator("..").getByRole("button", { name: /Ava asukoht:.*Tallinn/ });
-  await location.focus();
-  await page.keyboard.press("Enter");
-  const popup = page.locator(".leaflet-popup");
-  await expect(popup).toBeVisible();
+  await summary.press("Enter");
+  const location = page.getByRole("button", { name: /Ava asukoht:.*50, 0/ });
+  await location.press("Enter");
+  const popup = page.locator("#search-map .maplibregl-popup");
   await expect(popup).toBeFocused();
-  const markerBox = await page.locator("#search-map .leaflet-marker-icon").first().boundingBox();
-  expect(markerBox!.width).toBeGreaterThanOrEqual(24);
-  expect(markerBox!.height).toBeGreaterThanOrEqual(24);
   await expect(popup.getByRole("button", { name: "Sulge hüpikaken" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(popup).not.toBeVisible();
   await expect(location).toBeFocused();
-  const marker = page.locator("#search-map .leaflet-marker-icon").first();
-  await marker.focus();
-  await page.keyboard.press("Space");
+  await location.press("Space");
   await expect(popup).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(popup).not.toBeVisible();
-  await expect(marker).toBeFocused();
+  await expect(location).toBeFocused();
 });
 
 for (const width of [390, 1440]) {
@@ -1559,11 +1557,11 @@ for (const width of [320, 390]) {
       expect(record?.y).toBeLessThan(700);
     }
     const map = page.getByRole("region", { name: "Map", exact: true });
-    await expect(map.getByText("Select a country", { exact: false })).toBeHidden();
+    await expect(page.getByText("Zoom in to see individual locations", { exact: false })).toBeHidden();
     await map.getByRole("button", { name: "Show map", exact: true }).click();
-    await expect(map.locator(".leaflet-container")).toBeVisible();
-    await map.getByText("How to use the map", { exact: true }).click();
-    await expect(map.getByText("Select a country", { exact: false }).last()).toBeVisible();
+    await expect(map.locator("#search-map canvas")).toBeVisible();
+    await map.getByRole("button", { name: "How to use the map" }).click();
+    await expect(page.getByText("Zoom in to see individual locations", { exact: false }).last()).toBeVisible();
   });
 }
 

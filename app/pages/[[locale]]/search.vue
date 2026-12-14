@@ -2,7 +2,6 @@
 import { computed, ref, watch } from "vue";
 import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
-import SearchResultsMap from "@/components/search/SearchResultsMap.vue";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
 import SearchFiltersToolbar from "@/components/search/SearchFiltersToolbar.vue";
 import ActiveSearchFilters from "@/components/search/ActiveSearchFilters.vue";
@@ -15,7 +14,7 @@ import TabImages from "@/components/tabs/TabImages.vue";
 import TabTable from "@/components/tabs/TabTable.vue";
 import { debounce } from "lodash";
 import { opensearchSearch } from "@/services/SearchService";
-import { inputFilters, filters, useQueryStore } from "@/stores/query";
+import { useQueryStore } from "@/stores/query";
 
 defineOptions({ name: "SearchPage" });
 definePageMeta({ name: "Search", path: "/:locale(en|ee|de)?/search" });
@@ -57,7 +56,7 @@ const store = useSearchStore();
 
 const queryStore = useQueryStore();
 const { readQueryParams } = queryStore;
-const { selectedInputFilters, selectedFilters, age } = storeToRefs(queryStore);
+const { searchQuery } = storeToRefs(queryStore);
 
 const {
   responseResults,
@@ -97,8 +96,8 @@ const queryContext = {
 };
 const constructQueryParams =
   queryMixin.methods.constructQueryParams.bind(queryContext);
-const deconstructQueryParams =
-  queryMixin.methods.deconstructQueryParams.bind(queryContext);
+
+const deconstructQueryParams = queryMixin.methods.deconstructQueryParams.bind(queryContext);
 
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
@@ -135,47 +134,15 @@ async function isLoadingWrapper(callback: () => void){
   isLoading.value = true;
   callback();
   isLoading.value = false;
-
 }
 
 async function fetchResults() {
-  const filter = [];
-
-  for (const [key, value] of Object.entries(selectedFilters.value)){
-    if (value.size === 0){
-      continue;
-    }
-
-    filter.push({terms: {[key]: Array.from(value)}})
-  }
-
-  for (const [key, value] of Object.entries(selectedInputFilters.value)){
-    if (value === ""){
-      continue;
-    }
-
-    if (key === "q"){
-      filter.push({ query_string: { default_field: "*", query: value, lenient: true } });
-      continue;
-    }
-
-
-    const pattern = { value, case_insensitive: true };
-
-    if (key === "stratigraphy"){
-      filter.push({ wildcard: { ["stratigraphies"]: pattern } });
-      continue;
-    }
-
-    filter.push({ wildcard: { [key]: pattern } });
-  }
-
   try {
     const results = await opensearchSearch({
         size: paginateBy.value,
         from: (page.value - 1) * paginateBy.value,
         track_total_hits: true,
-        query: filter.length ? { bool: { filter } } : undefined,
+        query: searchQuery.value,
         sort: sortBy.value.length
           ? sortBy.value.map((field, i) => ({ [field]: sortDesc.value[i] ? "desc" : "asc" }))
           : undefined,
@@ -188,25 +155,21 @@ async function fetchResults() {
   }
 }
 
-onMounted(() => {
-  readQueryParams(route.query);
-  isLoadingWrapper(fetchResults);
-})
-
 watch(
   () => route.query,
   (query) => {
+    // The toolbar, active chips and pagination still read the search store.
+    store.resetSearch();
+    deconstructQueryParams(query);
+    queryStore.resetFilters();
+    readQueryParams(query);
     if (tab.value === 1 && query.has_image !== "true") {
       imageFilterAddedByTab.value = false;
       tab.value = 0;
     }
-    const geometry = store.search.map.value;
-    store.resetSearch();
-    store.updateSearchField({ id: "map", value: geometry });
-    deconstructQueryParams(query);
     isLoadingWrapper(fetchResults);
-    store.fetchMapResults();
   },
+  { immediate: true },
 );
 watch(
   page,
@@ -324,7 +287,7 @@ defineExpose({ updateSearchParamDebounced });
 
       <ActiveSearchFilters />
 
-      <SearchResultsMap />
+      <SearchMapWrapper />
 
       <div
         class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:border-default tw:px-4 tw:py-3 tw:sm:px-6"

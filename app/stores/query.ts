@@ -1,5 +1,7 @@
+import { buildSearchQuery } from "../../shared/utils/searchQuery";
 import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
+
 
 export const ageFilters = [
     "age_min",
@@ -26,9 +28,22 @@ export const filters = [
     "providercountry"
 ] as const;
 
+
+export const filterKeys: ReadonlySet<string> = new Set([
+    ...filters,
+    ...inputFilters,
+    ...ageFilters,
+    "wkt",
+    "has_image",
+    "has_map",
+]);
+
 export type FilterField = (typeof filters)[number];
 
 export const useQueryStore = defineStore('query', () => {
+    const route = useRoute();
+    const wkt = computed(() => route.query.wkt);
+
     const age = reactive<{age_min?: number; age_max?: number; age_unit: string}>({
         age_min: undefined,
         age_max: undefined,
@@ -82,6 +97,10 @@ export const useQueryStore = defineStore('query', () => {
         age.age_unit = "My";
     };
 
+    const searchQuery = computed(() =>
+        buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value)
+    );
+
     const readQueryParams = (urlQueryParams: LocationQuery) => {
         if (!urlQueryParams) {
             return;
@@ -119,7 +138,8 @@ export const useQueryStore = defineStore('query', () => {
                 age[field] = Number(queryParams);
             }
         }
+
     };
 
-  return { selectedInputFilters, selectedFilters, age, hasActiveFilters, readQueryParams, resetFilters };
+  return { selectedInputFilters, selectedFilters, age, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
 })
