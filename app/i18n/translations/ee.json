@@ -568,7 +568,7 @@
       "mapLocationSummary": "Kaardil {count} asukohta · tabelis {records} kirjet",
       "mapCountrySummary": "Kaardil {count} riiki · tabelis {records} kirjet",
       "mapLimitNotice": "Kaardi 1000 asukoha piir on täitunud. Kitsenda otsingut, et uurida väiksemat asukohtade hulka. Tabel sisaldab endiselt kõiki otsingule vastavaid kirjeid.",
-      "mapNote": "Vali riik, et näha kuni 1000 erinevat asukohta. Numbriga märk näitab samade koordinaatidega kirjete arvu; klõpsa kirje valimiseks. Filtreerimiseks joonista ala.",
+      "mapNote": "Asukohtade nägemiseks suurenda kaarti. Eksemplaride vaatamiseks vali punkt või tulemuste filtreerimiseks joonista ala. Riikide vaates näed kirjete arvu riigiti.",
       "mapView": "Kaardivaade",
       "locationView": "Leiukohad",
       "countryView": "Riigid",

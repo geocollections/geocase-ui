@@ -4,7 +4,7 @@ const router = useRouter();
 const route = useRoute();
 
 const view = ref("locations");
-const open = ref(true);
+const open = ref(!window.matchMedia("(max-width: 639px)").matches);
 const expanded = ref(false);
 
 function clearArea() {
@@ -24,9 +24,9 @@ function toggleMap() {
     class="tw:relative tw:isolate tw:mx-3 tw:mb-2 tw:sm:mb-5 tw:overflow-hidden tw:rounded-xl tw:border tw:border-default tw:sm:mx-6"
   >
     <div
-      class="tw:flex tw:justify-between tw:bg-muted/30 tw:px-3 tw:py-1 tw:lg:px-4 tw:lg:py-3"
+      class="tw:flex tw:flex-wrap tw:justify-between tw:bg-muted/30 tw:px-3 tw:py-1 tw:lg:px-4 tw:lg:py-3"
     >
-      <div>
+      <div class="tw:flex tw:items-center">
         <UButton
           color="neutral"
           variant="ghost"
@@ -34,10 +34,16 @@ function toggleMap() {
           :icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
           :label="t(open ? 'search.layout.hideMap' : 'search.layout.showMap')"
           :aria-expanded="open"
-          aria-controls="results-map-content"
+          aria-controls="search-map"
           @click="toggleMap"
         />
 
+        <UPopover v-if="open">
+          <UButton color="neutral" variant="ghost" icon="i-lucide-info" :aria-label="t('mobileSearch.mapHelp')" />
+          <template #content>
+            <p class="tw:max-w-72 tw:p-3 tw:text-sm">{{ t("search.layout.mapNote") }}</p>
+          </template>
+        </UPopover>
         <UButton
           v-if="open"
           color="neutral"

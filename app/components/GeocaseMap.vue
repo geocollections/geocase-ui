@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { WatchStopHandle } from "vue";
 import { filterKeys } from "@/stores/query";
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -66,17 +67,11 @@ function isDrawing(map: maplibregl.Map & { gm?: Geoman }) {
   return Boolean(map.gm?.getActiveDrawModes().length);
 }
 
-function showPointPopup({features, target}: maplibregl.MapLayerMouseEvent, popup: maplibregl.Popup) {
-  if (isDrawing(target)){
-    return;
-  }
+// Canvas features cannot receive keyboard focus. Expose the same points as buttons.
+const locations = shallowRef<[number, number][]>([]);
+let openLocation: (lon: number, lat: number, trigger?: HTMLElement) => void;
 
-  const feature = features?.[0];
-  if (!feature) {
-    return;
-  }
-
-  const { lon, lat } = feature.properties;
+function showPointPopup(target: maplibregl.Map, popup: maplibregl.Popup, lon: number, lat: number) {
   const targetDiv = document.createElement("div");
   popup.setLngLat([lon, lat]).setDOMContent(targetDiv).addTo(target);
   popupView.value = {
@@ -258,7 +253,24 @@ function addPointLayer(currentMap: maplibregl.Map) {
     popupView.value = null;
   });
 
-  currentMap.on("click", POINT_ID, event => showPointPopup(event, popup));
+  openLocation = (lon, lat, trigger) => {
+    showPointPopup(currentMap, popup, lon, lat);
+    const element = popup.getElement();
+    element.querySelector("button")?.setAttribute("aria-label", t("a11y.closePopup"));
+    element.onkeydown = (event) => {
+      if (event.key === "Escape") popup.remove();
+    };
+    if (trigger) {
+      element.tabIndex = -1;
+      element.focus();
+      popup.once("close", () => trigger.focus());
+    }
+  };
+
+  currentMap.on("click", POINT_ID, event => {
+    const point = event.features?.[0]?.properties;
+    if (point && !isDrawing(currentMap)) openLocation(point.lon, point.lat);
+  });
   currentMap.on("mouseenter", POINT_ID, () => {
     currentMap.getCanvas().style.cursor = "pointer";
   });
@@ -378,7 +390,10 @@ onMounted(() => {
     return;
   }
 
+  let requestId = 0;
   const updatePointData = async () => {
+    const id = ++requestId;
+    locations.value = [];
     if (props.showCountries){
       return;
     }
@@ -405,6 +420,10 @@ onMounted(() => {
         },
       });
 
+      if (id !== requestId) return;
+      locations.value = data.features.map(({ geometry }) => [
+        geometry.coordinates[0]!, geometry.coordinates[1]!,
+      ]);
       // Keep exact coordinates on the rendered feature; vector tiling rounds its geometry.
       map.getSource<maplibregl.GeoJSONSource>(POINT_SOURCE)?.setData({
         ...data,
@@ -423,6 +442,9 @@ onMounted(() => {
     }
   }
 
+  let stopFilters: WatchStopHandle | undefined;
+  let stopCountries: WatchStopHandle | undefined;
+  let removeRouteHook: (() => void) | undefined;
   // Start overlay requests alongside the satellite imagery.
   const onStyleLoad = () => {
     addHexLayer(map);
@@ -431,7 +453,7 @@ onMounted(() => {
     map.on("moveend", updatePointData);
 
 
-    watch(tileRequestBody, () => {
+    stopFilters = watch(tileRequestBody, () => {
       if (props.showCountries){
         map.refreshTiles(COUNTRY_SOURCE);
         return;
@@ -444,7 +466,8 @@ onMounted(() => {
       updatePointData();
     });
 
-    watch(() => props.showCountries, (isVisible) => {
+    stopCountries = watch(() => props.showCountries, (isVisible) => {
+      updatePointData();
       map.setLayoutProperty(COUNTRY_ID, "visibility", isVisible ? "visible" : "none");
       for (const id of [POINT_ID, HEX_ID]) {
         map.setLayoutProperty(id, "visibility", isVisible ? "none" : "visible");
@@ -452,11 +475,16 @@ onMounted(() => {
     });
 
   };
-  const onLoad = () => addDrawingControls(map);
+  const onLoad = () => { removeRouteHook = addDrawingControls(map); };
   map.once("style.load", onStyleLoad);
   map.once("load", onLoad);
 
   onScopeDispose(() => {
+    requestId++;
+    stopFilters?.();
+    stopCountries?.();
+    removeRouteHook?.();
+    map.remove();
     map.off("style.load", onStyleLoad);
     map.off("load", onLoad);
   });
@@ -466,6 +494,17 @@ onMounted(() => {
 <template>
   <div>
     <div :id="mapId" ref="container" :style="{ height }" class="tw:w-full" />
+    <details v-if="locations.length" class="tw:p-2">
+      <summary>{{ t("a11y.mapLocations") }}</summary>
+      <div class="tw:max-h-48 tw:overflow-auto">
+        <button
+          v-for="[lon, lat] in locations"
+          :key="`${lon},${lat}`"
+          class="tw:block tw:min-h-11 tw:px-2"
+          @click="openLocation(lon, lat, $event.currentTarget as HTMLElement)"
+        >{{ t("a11y.openLocation", { name: `${lat}, ${lon}` }) }}</button>
+      </div>
+    </details>
     <Teleport v-if="popupView" :to="popupView.target">
       <MapPointPopup
         :key="[popupView.lat, popupView.lon].join()"

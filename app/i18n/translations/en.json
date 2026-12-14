@@ -568,7 +568,7 @@
       "mapLocationSummary": "Map: {count} locations · Table: {records} records",
       "mapCountrySummary": "Map: {count} countries · Table: {records} records",
       "mapLimitNotice": "The map has reached its 1,000-location limit. Narrow your search to explore a smaller set of locations. The table still includes all matching records.",
-      "mapNote": "Select a country to show up to 1,000 distinct locations. Numbered markers show how many matching records share the same coordinates; select one to choose a record. Draw an area to filter.",
+      "mapNote": "Zoom in to see individual locations. Select a point to browse specimens or draw an area to filter results. Switch to Countries to see totals.",
       "mapView": "Map view",
       "locationView": "Locations",
       "countryView": "Countries",

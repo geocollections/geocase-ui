@@ -97,6 +97,8 @@ const queryContext = {
 const constructQueryParams =
   queryMixin.methods.constructQueryParams.bind(queryContext);
 
+const deconstructQueryParams = queryMixin.methods.deconstructQueryParams.bind(queryContext);
+
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
 const tableGalleryIndex = ref(0);
@@ -153,20 +155,21 @@ async function fetchResults() {
   }
 }
 
-onMounted(() => {
-  readQueryParams(route.query);
-  isLoadingWrapper(fetchResults);
-})
-
 watch(
   () => route.query,
   (query) => {
+    // The toolbar, active chips and pagination still read the search store.
+    store.resetSearch();
+    deconstructQueryParams(query);
+    queryStore.resetFilters();
+    readQueryParams(query);
     if (tab.value === 1 && query.has_image !== "true") {
       imageFilterAddedByTab.value = false;
       tab.value = 0;
     }
     isLoadingWrapper(fetchResults);
   },
+  { immediate: true },
 );
 watch(
   page,
