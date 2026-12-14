@@ -1,0 +1,477 @@
+<script setup lang="ts">
+import { filterKeys } from "@/stores/query";
+import * as maplibregl from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { FeatureCollection, Point } from "geojson";
+
+import { Geoman } from "@geoman-io/maplibre-geoman-free";
+import "@geoman-io/maplibre-geoman-free/dist/maplibre-geoman.css";
+import { polygonWkt, readSearchArea } from "#shared/utils/searchQuery";
+
+type Specimen = {
+  latitude?: string | number;
+  longitude?: string | number;
+  recordURI?: string;
+  locality?: string;
+  fullscientificname?: string;
+  geocase_id?: string;
+  unitid?: string;
+};
+
+type SiteCollection = FeatureCollection<
+  Point,
+  { records?: Specimen[]; count?: number }
+>;
+
+const props = withDefaults(
+  defineProps<{
+    mapId: string;
+    specimenLocation?: [longitude: number, latitude: number];
+    showCountries?: boolean;
+    height?: string;
+  }>(),
+  { height: "500px" },
+);
+
+const POINT_ZOOM = 12;
+const SEARCH_AREA_SOURCE = "search-area";
+const POINT_SOURCE = "sites";
+const POINT_ID = "unclustered-point";
+const HEX_SOURCE = "hexes";
+const HEX_ID = "hex-id";
+const COUNTRY_SOURCE = "countries";
+const COUNTRY_ID = "countries-id";
+
+const { t, n } = useI18n();
+const emit = defineEmits<{ "select-location": [record: Specimen] }>();
+const route = useRoute();
+const router = useRouter();
+
+const popupView = shallowRef<{
+  target: HTMLElement;
+  lat: number;
+  lon: number;
+} | null>(null);
+
+const pointFilters = computed(() =>
+  Object.fromEntries(
+    Object.entries(route.query).filter(([key]) => filterKeys.has(key)),
+  ),
+);
+
+const tileRequestBody = computed(() => JSON.stringify(pointFilters.value));
+
+function isDrawing(map: maplibregl.Map & { gm?: Geoman }) {
+  return Boolean(map.gm?.getActiveDrawModes().length);
+}
+
+function showPointPopup({features, target}: maplibregl.MapLayerMouseEvent, popup: maplibregl.Popup) {
+  if (isDrawing(target)){
+    return;
+  }
+
+  const feature = features?.[0];
+  if (!feature) {
+    return;
+  }
+
+  const { lon, lat } = feature.properties;
+  const targetDiv = document.createElement("div");
+  popup.setLngLat([lon, lat]).setDOMContent(targetDiv).addTo(target);
+  popupView.value = {
+    target: targetDiv,
+    lat,
+    lon
+  };
+  // MapLibre chooses its anchor using the rendered card dimensions.
+  nextTick(() => {
+    popup.setLngLat([lon, lat]);
+  });
+}
+
+function areaData(wkt: unknown): FeatureCollection {
+  const geometry = readSearchArea(wkt);
+  return {
+    type: "FeatureCollection",
+    features: geometry ? [{ type: "Feature", properties: {}, geometry }] : [],
+  };
+}
+
+function addDrawingControls(map: maplibregl.Map) {
+  map.addSource(SEARCH_AREA_SOURCE, { type: "geojson", data: areaData(route.query.wkt) });
+  const outline = map.getSource<maplibregl.GeoJSONSource>(SEARCH_AREA_SOURCE);
+
+  map.addLayer({
+    id: `${SEARCH_AREA_SOURCE}-outline`,
+    source: SEARCH_AREA_SOURCE,
+    type: "line",
+    paint: { "line-color": "#fff", "line-width": 3, "line-dasharray": [3, 2] },
+  });
+  const gm = new Geoman(map, {
+    settings: {
+      controlsUiEnabledByDefault: false,
+      polygonAsPolygon: true,
+      polygonSelfIntersection: "reject",
+    },
+    controls: {
+      draw: {
+        polygon: { uiEnabled: true },
+        rectangle: { uiEnabled: true },
+        circle: { uiEnabled: true },
+      },
+    },
+  });
+  gm.mapAdapter.on("gm:create", (event) => {
+    const { geometry } = event.feature.getGeoJson();
+    if (geometry.type !== "Polygon") return;
+    const wkt = polygonWkt(geometry);
+    router.push({
+      path: route.path,
+      query: { ...route.query, wkt, page: "1" },
+      hash: route.hash,
+    });
+    gm.disableDraw();
+    // The URL-backed outline owns the completed shape.
+    void gm.features.delete(event.feature);
+  });
+  return router.afterEach((to, from, failure) => {
+    if (!failure && to.query.wkt !== from.query.wkt) {
+      outline?.setData(areaData(to.query.wkt));
+    }
+  });
+}
+
+function addHexLayer(map: maplibregl.Map) {
+  map.addSource(HEX_SOURCE, {
+    type: "vector",
+    maxzoom: POINT_ZOOM - 1,
+    tiles: [`${window.location.origin}/api/hex-image?z={z}&x={x}&y={y}`],
+  });
+
+  map.addLayer({
+    id: HEX_ID,
+    type: "fill",
+    source: HEX_SOURCE,
+    "source-layer": "hexes",
+    maxzoom: POINT_ZOOM,
+    paint: {
+      "fill-opacity": 0.78,
+      "fill-color": [
+        "interpolate",
+        ["linear"],
+        ["log10", ["max", 1, ["get", "count"]]],
+        0,
+        "#eedbf6", // 1
+        1,
+        "#e3c2ef", // 10
+        2,
+        "#d6abe6", // 100
+        3,
+        "#cc9cde", // 1,000
+        4,
+        "#ac68c5", // 10,000
+        5,
+        "#843ba2", // 100,000
+        6,
+        "#602078", // 1,000,000
+        7,
+        "#400e54", // 10,000,000+
+      ],
+    },
+  });
+
+  const hoverPopup = new maplibregl.Popup({
+    closeButton: false,
+    closeOnClick: false,
+    offset: 8,
+  });
+
+  map.on("mousemove", HEX_ID, (event) => {
+    const cell = event.features?.[0];
+    if (!cell) return;
+
+    map.getCanvas().style.cursor = "pointer";
+
+    const count = Number(cell.properties.count);
+    hoverPopup
+      .setLngLat(event.lngLat)
+      .setText(
+        `${count.toLocaleString()} ${count === 1 ? "sample" : "samples"}`,
+      );
+
+    if (!hoverPopup.isOpen()) hoverPopup.addTo(map);
+  });
+
+  map.on("mouseleave", HEX_ID, () => {
+    map.getCanvas().style.cursor = "";
+    hoverPopup.remove();
+  });
+
+  map.on("click", HEX_ID, (event) => {
+    if (isDrawing(map)) {
+      return;
+    }
+
+    map.easeTo({
+      center: event.lngLat,
+      zoom: map.getZoom() + 1,
+    });
+  });
+}
+
+function addPointLayer(currentMap: maplibregl.Map) {
+  currentMap.addSource(POINT_SOURCE, {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+
+  currentMap.addLayer({
+    id: POINT_ID,
+    type: "circle",
+    source: POINT_SOURCE,
+    minzoom: POINT_ZOOM,
+    paint: {
+      "circle-color": "#11b4da",
+      "circle-radius": 6,
+      "circle-stroke-width": 2,
+      "circle-stroke-color": "#fff",
+    },
+  });
+
+  const popup = new maplibregl.Popup({
+    className: [
+      "tw:[&_.maplibregl-popup-content]:h-[min(350px,calc(100dvh_-_40px))]",
+      "tw:[&_.maplibregl-popup-content]:overflow-hidden tw:[&_.maplibregl-popup-content]:p-0!",
+      "tw:[&_.maplibregl-popup-content]:rounded-[14px]! tw:[&_.maplibregl-popup-content]:bg-[var(--ui-bg,white)]!",
+      "tw:[&_.maplibregl-popup-content]:shadow-[0_5px_24px_rgb(26_10_39/22%)]!",
+      "tw:[&_.maplibregl-popup-content>div]:h-full",
+      "tw:[&_.maplibregl-popup-close-button]:size-[36px]! tw:[&_.maplibregl-popup-close-button]:text-[20px]!",
+      "tw:[&_.maplibregl-popup-close-button]:text-[#472056]!",
+    ].join(" "),
+    offset: 8,
+    maxWidth: "min(320px, calc(100vw - 32px))",
+    closeOnMove: true,
+  });
+
+  popup.on("close", () => {
+    popupView.value = null;
+  });
+
+  currentMap.on("click", POINT_ID, event => showPointPopup(event, popup));
+  currentMap.on("mouseenter", POINT_ID, () => {
+    currentMap.getCanvas().style.cursor = "pointer";
+  });
+  currentMap.on("mouseleave", POINT_ID, () => {
+    currentMap.getCanvas().style.cursor = "";
+  });
+}
+
+function addCountriesLayer(map: maplibregl.Map){
+    map.addSource(COUNTRY_SOURCE, {
+      type: "vector",
+      tiles: [`${window.location.origin}/api/countries?z={z}&x={x}&y={y}`],
+      maxzoom: 6,
+      attribution: '<a href="https://datahub.io/core/geo-countries">Country boundaries: Natural Earth / DataHub</a>',
+    });
+
+    map.addLayer({
+      id: COUNTRY_ID,
+      type: "fill",
+      layout: {
+        visibility: "none"
+      },
+      source: COUNTRY_SOURCE,
+      "source-layer": COUNTRY_SOURCE,
+      paint: {
+        "fill-color": ["interpolate", ["linear"], ["log10", ["max", 1, ["get", "count"]]],
+          0, "#eedbf6", 3, "#c694d8", 6, "#602078"],
+        "fill-opacity": 0.78,
+        "fill-outline-color": "#f8effc",
+      },
+    });
+
+    const countryPopup = new maplibregl.Popup({ closeOnMove: true });
+    map.on("click", COUNTRY_ID, event => {
+      if (isDrawing(map)) return;
+      const feature = event.features?.[0];
+      if (!feature) return;
+      const count = feature.properties.count;
+      if (!count) return;
+      countryPopup.remove()
+        .setLngLat(event.lngLat)
+        .setText(t("search.layout.countryMapCount", {country:feature.properties.name, count:n(count)}, count))
+        .addTo(map);
+    });
+}
+
+onMounted(() => {
+  maplibregl.setWorkerUrl(workerUrl);
+  const location = props.specimenLocation;
+  const map = new maplibregl.Map({
+    container: props.mapId,
+    transformRequest(url, type) {
+      // Unfiltered tiles can use the server's five-minute browser cache.
+      if (type !== "Tile" || tileRequestBody.value === "{}") return { url };
+      const { origin, pathname } = new URL(url, window.location.origin);
+      if (origin === window.location.origin && (pathname === "/api/hex-image" || pathname === "/api/countries")) {
+        return { url, method: "POST", headers: { "Content-Type": "application/json" }, body: tileRequestBody.value };
+      }
+      return { url };
+    },
+    center: location ?? [0, 50],
+    zoom: location ? 15 : 3,
+    style: {
+      version: 8,
+      sources: {
+        "satellite-base": {
+          type: "raster",
+          tiles: [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          ],
+          tileSize: 256,
+          maxzoom: 21,
+          attribution:
+            "Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+        },
+        "boundaries-places": {
+          type: "raster",
+          tiles: [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+          ],
+          tileSize: 256,
+          maxzoom: 23,
+          attribution:
+            "Esri, HERE, Garmin, (c) OpenStreetMap contributors, and the GIS user community",
+        },
+      },
+      layers: [
+        { id: "satellite-base", type: "raster", source: "satellite-base" },
+        {
+          id: "boundaries-places",
+          type: "raster",
+          source: "boundaries-places",
+        },
+      ],
+    },
+  });
+
+  map.addControl(
+    new maplibregl.NavigationControl({ showCompass: false }),
+    "top-left"
+  );
+
+  // A specimen already has its location. Skip all search sources and controls.
+  if (location) {
+    const marker = new maplibregl.Marker({ color: "#843ba2" })
+      .setLngLat(location)
+      .addTo(map);
+    const [longitude, latitude] = location;
+    marker.getElement().setAttribute(
+      "aria-label",
+      `${t("search.table.latitude")} ${latitude}, ${t("search.table.longitude")} ${longitude}`,
+    );
+    onScopeDispose(() => {
+      marker.remove();
+      map.remove();
+    });
+    return;
+  }
+
+  const updatePointData = async () => {
+    if (props.showCountries){
+      return;
+    }
+
+    const zoom = map.getZoom();
+    if (zoom < POINT_ZOOM) {
+      return;
+    }
+
+    const bounds = map.getBounds();
+
+    try {
+      const data = await $fetch<SiteCollection>("/api/coordinates", {
+        method: "POST",
+        body: {
+          filters: pointFilters.value,
+          bounds: {
+            west: bounds.getWest(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            north: bounds.getNorth(),
+            precision: Math.min(18, Math.floor(zoom)) + 1,
+          },
+        },
+      });
+
+      // Keep exact coordinates on the rendered feature; vector tiling rounds its geometry.
+      map.getSource<maplibregl.GeoJSONSource>(POINT_SOURCE)?.setData({
+        ...data,
+        features: data.features.map((site) => ({
+          ...site,
+          properties: {
+            ...site.properties,
+            lon: site.geometry.coordinates[0],
+            lat: site.geometry.coordinates[1],
+          },
+        })),
+      });
+
+    } catch (error) {
+      console.error("Could not load map points:", error);
+    }
+  }
+
+  // Start overlay requests alongside the satellite imagery.
+  const onStyleLoad = () => {
+    addHexLayer(map);
+    addPointLayer(map);
+    addCountriesLayer(map);
+    map.on("moveend", updatePointData);
+
+
+    watch(tileRequestBody, () => {
+      if (props.showCountries){
+        map.refreshTiles(COUNTRY_SOURCE);
+        return;
+      }
+      const zoom = map.getZoom();
+      if (zoom < POINT_ZOOM) {
+        map.refreshTiles(HEX_SOURCE);
+        return;
+      }
+      updatePointData();
+    });
+
+    watch(() => props.showCountries, (isVisible) => {
+      map.setLayoutProperty(COUNTRY_ID, "visibility", isVisible ? "visible" : "none");
+      for (const id of [POINT_ID, HEX_ID]) {
+        map.setLayoutProperty(id, "visibility", isVisible ? "none" : "visible");
+      }
+    });
+
+  };
+  const onLoad = () => addDrawingControls(map);
+  map.once("style.load", onStyleLoad);
+  map.once("load", onLoad);
+
+  onScopeDispose(() => {
+    map.off("style.load", onStyleLoad);
+    map.off("load", onLoad);
+  });
+});
+</script>
+
+<template>
+  <div>
+    <div :id="mapId" ref="container" :style="{ height }" class="tw:w-full" />
+    <Teleport v-if="popupView" :to="popupView.target">
+      <MapPointPopup
+        :key="[popupView.lat, popupView.lon].join()"
+        :lat="popupView.lat"
+        :lon="popupView.lon"
+      />
+    </Teleport>
+  </div>
+</template>
