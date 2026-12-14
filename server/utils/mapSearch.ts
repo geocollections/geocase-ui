@@ -3,7 +3,7 @@ import { buildSearchQuery, selectionFilters } from "../../shared/utils/searchQue
 type Params = Record<string, unknown>;
 type Clause = Record<string, unknown>;
 
-const searchUrl = "https://api.geocase.eu/v1/opensearch/search";
+const searchUrl = "/opensearch";
 
 export function searchRecords<T>(body: Params) {
   return $fetch<T>(searchUrl, {

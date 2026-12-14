@@ -18,10 +18,10 @@ vi.stubGlobal("readBody", (event: H3Event) => event.context.body);
 vi.stubGlobal("setResponseHeader", setHeader);
 vi.stubGlobal("$fetch", fetchSearch);
 
-const { default: coordinates } = await import("../../server/api/coordinates.post");
-const { default: countries } = await import("../../server/api/countries");
-const { default: hexes } = await import("../../server/api/hex-image");
-const { default: records } = await import("../../server/api/point-records.post");
+const { default: coordinates } = await import("../../server/routes/map/coordinates.post");
+const { default: countries } = await import("../../server/routes/map/countries");
+const { default: hexes } = await import("../../server/routes/map/hex-image");
+const { default: records } = await import("../../server/routes/map/point-records.post");
 
 beforeEach(() => {
   fetchSearch.mockReset();

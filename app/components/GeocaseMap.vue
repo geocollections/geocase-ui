@@ -141,7 +141,7 @@ function addHexLayer(map: maplibregl.Map) {
   map.addSource(HEX_SOURCE, {
     type: "vector",
     maxzoom: POINT_ZOOM - 1,
-    tiles: [`${window.location.origin}/api/hex-image?z={z}&x={x}&y={y}`],
+    tiles: [`${window.location.origin}/map/hex-image?z={z}&x={x}&y={y}`],
   });
 
   map.addLayer({
@@ -282,7 +282,7 @@ function addPointLayer(currentMap: maplibregl.Map) {
 function addCountriesLayer(map: maplibregl.Map){
     map.addSource(COUNTRY_SOURCE, {
       type: "vector",
-      tiles: [`${window.location.origin}/api/countries?z={z}&x={x}&y={y}`],
+      tiles: [`${window.location.origin}/map/countries?z={z}&x={x}&y={y}`],
       maxzoom: 6,
       attribution: '<a href="https://datahub.io/core/geo-countries">Country boundaries: Natural Earth / DataHub</a>',
     });
@@ -326,7 +326,7 @@ onMounted(() => {
       // Unfiltered tiles can use the server's five-minute browser cache.
       if (type !== "Tile" || tileRequestBody.value === "{}") return { url };
       const { origin, pathname } = new URL(url, window.location.origin);
-      if (origin === window.location.origin && (pathname === "/api/hex-image" || pathname === "/api/countries")) {
+      if (origin === window.location.origin && (pathname === "/map/hex-image" || pathname === "/map/countries")) {
         return { url, method: "POST", headers: { "Content-Type": "application/json" }, body: tileRequestBody.value };
       }
       return { url };
@@ -406,7 +406,7 @@ onMounted(() => {
     const bounds = map.getBounds();
 
     try {
-      const data = await $fetch<SiteCollection>("/api/coordinates", {
+      const data = await $fetch<SiteCollection>("/map/coordinates", {
         method: "POST",
         body: {
           filters: pointFilters.value,

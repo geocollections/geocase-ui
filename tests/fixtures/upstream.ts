@@ -1,6 +1,30 @@
+import { latLngToCell } from "h3-js";
 import { createServer } from "node:http";
 const server = createServer((request, response) => {
   const url = new URL(request.url, "http://127.0.0.1");
+  if (url.pathname === "/v1/opensearch/search" && request.method === "POST") {
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", chunk => { body += chunk; });
+    request.on("end", () => {
+      const data = JSON.parse(body);
+      response.writeHead(Number(url.searchParams.get("status")) || 200, {
+        "content-type": "application/json",
+      });
+      const group = data.aggs?.grouped;
+      if (group?.geohex_grid || group?.terms?.field === "country_code") {
+        const key = group.geohex_grid ? latLngToCell(59, 24, group.geohex_grid.precision) : "EE";
+        response.end(JSON.stringify({
+          timed_out: false,
+          _shards: { failed: 0 },
+          aggregations: { grouped: { buckets: [{ key, doc_count: 7 }] } },
+        }));
+      } else {
+        response.end(JSON.stringify({ body: data, params: [...url.searchParams] }));
+      }
+    });
+    return;
+  }
   if (url.pathname === "/dcat/institutions.json") {
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ data: [
