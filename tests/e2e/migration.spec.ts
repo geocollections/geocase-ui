@@ -22,7 +22,7 @@ const specimen = {
   latitude: 59.4,
   longitude: 24.7,
 };
-const searchEndpoint = "**/v1/opensearch/search";
+const searchEndpoint = "**/opensearch";
 type SearchBody = {
   from?: number;
 };
@@ -42,7 +42,7 @@ function mockSearchRows(page: Page, results: (body: SearchBody) => {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/\/api\/(hex-image|countries)\?/, route =>
+  await page.route(/\/map\/(hex-image|countries)\?/, route =>
     route.fulfill({ contentType: "application/vnd.mapbox-vector-tile", body: Buffer.alloc(0) }));
 
   await page.route(
@@ -171,7 +171,7 @@ test("specimen map shows only the selected location without search requests", as
   const searchRequests: string[] = [];
   // MapLibre requests 256px imagery one zoom level above the camera zoom.
   const closeUp = page.waitForRequest("**/World_Imagery/MapServer/tile/16/**");
-  await page.route(/\/api\/(hex-image|countries|coordinates|point-records)\b/, (route) => {
+  await page.route(/\/map\/(hex-image|countries|coordinates|point-records)\b/, (route) => {
     searchRequests.push(route.request().url());
     return route.abort();
   });
@@ -647,7 +647,7 @@ test("country view shows the filtered count for a selected polygon", async ({ pa
       geometry: [[[0, 0], [4096, 0], [4096, 4096], [0, 4096], [0, 0]]],
     }] },
   }, { version: 2, extent: 4096 });
-  await page.route("**/api/countries?**", route => {
+  await page.route("**/map/countries?**", route => {
     expect(route.request().postDataJSON()).toEqual({ q: "quartz" });
     return route.fulfill({ contentType: "application/vnd.mapbox-vector-tile", body: Buffer.from(tile) });
   });
@@ -665,7 +665,7 @@ test("country view shows the filtered count for a selected polygon", async ({ pa
 async function loadMapPoint(page: Page, locale: string, count = 1) {
   // Zoom with the keyboard around the initial map center.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/api/coordinates", route => route.fulfill({ json: {
+  await page.route("**/map/coordinates", route => route.fulfill({ json: {
     type: "FeatureCollection",
     features: [{
       type: "Feature", geometry: { type: "Point", coordinates: [0, 50] }, properties: { count },

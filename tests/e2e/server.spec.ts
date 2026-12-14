@@ -1,3 +1,5 @@
+import { VectorTile } from "@mapbox/vector-tile";
+import { PbfReader } from "pbf";
 import { test, expect } from "@playwright/test";
 test("Nitro proxies preserve encoded and repeated Solr parameters", async ({
   request,
@@ -47,3 +49,27 @@ test("sitemap includes catalog pages and translated institution and dataset deta
     }
   }
 });
+
+test("OpenSearch proxy preserves JSON, query parameters and upstream status", async ({ request }) => {
+  const data = { query: { match: { locality: "Tartu & Tallinn" } } };
+  const response = await request.post("/opensearch?pretty=true", { data });
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ body: data, params: [["pretty", "true"]] });
+  expect((await request.post("/opensearch?status=503", { data })).status()).toBe(503);
+});
+
+// A redirect to the legacy Solr route can end in a 200 HTML response.
+for (const [endpoint, layer] of [["hex-image", "hexes"], ["countries", "countries"]] as const) {
+  test(`map tiles decode without redirects at /map/${endpoint}`, async ({ request }) => {
+    const url = `/map/${endpoint}?z=0&x=0&y=0`;
+    for (const response of [
+      await request.get(url, { maxRedirects: 0 }),
+      await request.post(url, { maxRedirects: 0, data: { q: "quartz" } }),
+    ]) {
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/vnd.mapbox-vector-tile");
+      const tile = new VectorTile(new PbfReader(await response.body()));
+      expect(tile.layers[layer]!.feature(0).properties.count).toBe(7);
+    }
+  });
+}

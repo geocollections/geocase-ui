@@ -72,7 +72,7 @@ export async function opensearchSearch(
     sort?: Record<string, "asc" | "desc">[];
   },
 ) {
-  const response = await fetch("https://api.geocase.eu/v1/opensearch/search", {
+  const response = await fetch("/opensearch", {
     method: "POST",
     headers: {
       'Content-Type': 'application/json',

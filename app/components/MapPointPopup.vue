@@ -44,7 +44,7 @@ async function search() {
     });
   }
 
-  const data = await $fetch<{ hits: { total: { value: number }; hits: SpecimenHit[] } }>("https://api.geocase.eu/v1/opensearch/search",
+  const data = await $fetch<{ hits: { total: { value: number }; hits: SpecimenHit[] } }>("/opensearch",
     {
       method: "POST",
       body: {
