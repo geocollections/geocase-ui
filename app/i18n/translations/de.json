@@ -41,6 +41,11 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "mapLayers": "Kartenebenen",
+    "loadingPointRecords": "Exemplare werden geladen…",
+    "searchPointRecords": "Nach Name oder ID suchen",
+    "noPointMatches": "Keine passenden Exemplare",
+    "specimenRange": "Exemplar {start} von {total} | Exemplare {start}–{end} von {total}",
+    "unidentifiedSpecimen": "Unbestimmtes Exemplar",
     "locationRange": "Kartenstandorte {start}–{end} von {total}"
   },
   "aboutPage": {
@@ -563,6 +568,11 @@
       "mapCountrySummary": "Karte: {count} Länder · Tabelle: {records} Datensätze",
       "mapLimitNotice": "Die Karte hat ihr Limit von 3.000 Standorten erreicht. Grenzen Sie Ihre Suche ein, um weniger Standorte zu untersuchen. Die Tabelle enthält weiterhin alle passenden Datensätze.",
       "mapNote": "Wählen Sie ein Land, um bis zu 3.000 unterschiedliche Standorte anzuzeigen. Nummerierte Markierungen zeigen die Anzahl der Datensätze mit denselben Koordinaten; klicken Sie darauf, um einen Datensatz auszuwählen. Zeichnen Sie einen Bereich zum Filtern.",
+      "mapView": "Kartenansicht",
+      "locationView": "Fundorte",
+      "countryView": "Länder",
+      "countryMapNote": "Dunklere Länder enthalten mehr passende Exemplare. Wählen Sie ein Land, um die Anzahl zu sehen.",
+      "countryMapCount": "{country}: {count} Exemplar | {country}: {count} Exemplare",
       "mapRetry": "Erneut versuchen",
       "hideMap": "Karte ausblenden",
       "showMap": "Karte anzeigen",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { searchAreaFilter } from "#shared/utils/searchQuery";
 import { useI18n } from "vue-i18n";
 import { useSearchFilters } from "@/composables/useSearchFilters";
 import { opensearchSearch } from "@/services/SearchService";
@@ -130,8 +130,13 @@ function buildAggs() {
 }
 
 watch(() => route.query, async (query) => {
-  const results = await opensearchSearch({ size: 0, aggs: buildAggs() });
-  aggs.value = results.aggs;
+  const area = searchAreaFilter(query.wkt);
+  const results = await opensearchSearch({
+    size: 0,
+    query: area ? { bool: { filter: [area] } } : undefined,
+    aggs: buildAggs(),
+  });
+  if (route.query === query) aggs.value = results.aggs;
 }, { immediate: true });
 
 </script>
