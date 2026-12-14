@@ -8,7 +8,6 @@ import ImageCarousel from "@/components/image/ImageCarousel.vue";
 import ExpandableDetailText from "@/components/ExpandableDetailText.vue";
 import DetailContactLink from "@/components/DetailContactLink.vue";
 import ProviderDataTree from "@/components/ProviderDataTree.vue";
-import TabMap from "@/components/tabs/TabMap.vue";
 import GoBackButton from "@/components/GoBackButton.vue";
 import SpecimenTable from "@/components/tables/SpecimenTable.vue";
 
@@ -18,7 +17,6 @@ const route = useRoute();
 const { t } = useI18n();
 const detail = useDetailStore();
 const {
-  response,
   responseFromSource,
   isLoading,
   itemExists,
@@ -784,12 +782,16 @@ function getCetafIdentifierUrl(country, identifier) {
           :images="detailViewImages"
         />
 
-        <div
+        <GeocaseMap
           v-if="localityExists"
+          :key="item.geocase_id"
+          map-id="specimen-map"
+          :specimen-location="[Number(item.longitude), Number(item.latitude)]"
+          height="50vh"
+          role="region"
+          :aria-label="t('search.tab.map')"
           class="detail-map tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
-        >
-          <TabMap :response-results="response" :is-detail-view="true" />
-        </div>
+        />
       </div>
 
       <details

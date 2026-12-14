@@ -163,6 +163,36 @@ test.beforeEach(async ({ page }) => {
     });
   });
 });
+test("specimen map shows only the selected location without search requests", async ({ page }) => {
+  const searchRequests: string[] = [];
+  // MapLibre requests 256px imagery one zoom level above the camera zoom.
+  const closeUp = page.waitForRequest("**/World_Imagery/MapServer/tile/16/**");
+  await page.route(/\/api\/(hex-image|countries|coordinates|point-records)\b/, (route) => {
+    searchRequests.push(route.request().url());
+    return route.abort();
+  });
+  await page.route("https://services.arcgisonline.com/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    }),
+  );
+
+  await page.goto("/specimen/demo:1");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  const map = page.locator(".detail-map");
+  const marker = map.locator(".maplibregl-marker");
+  await expect(marker).toHaveCount(1);
+  await expect(marker).toHaveAccessibleName("Latitude 59.4, Longitude 24.7");
+  await closeUp;
+  await map.locator(".maplibregl-ctrl-zoom-in").click();
+  await expect(marker).toBeVisible();
+  expect(searchRequests).toEqual([]);
+});
+
 test("homepage quick search, help and localized routes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

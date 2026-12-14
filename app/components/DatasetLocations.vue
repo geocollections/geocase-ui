@@ -1,6 +1,5 @@
 <script setup>
 import { useRouter } from "#imports";
-import MapWrapper from "@/components/MapWrapper.vue";
 import { $fetch } from "ofetch";
 const router = useRouter();
 const { localePath } = useAppNavigation();
@@ -80,7 +79,7 @@ onBeforeUnmount(() => { disposed = true; });
     <p v-if="failed" role="status" class="tw:p-4">{{ t("datasetDetail.mapError") }}</p>
     <div id="dataset-map-content" v-show="open" class="tw:relative">
       <UProgress v-if="loading" class="tw:absolute tw:inset-x-0 tw:top-0 tw:z-1000" size="xs" />
-      <MapWrapper selectable-locations @select-location="selectLocation" map-id="dataset-map" :open="open" :height="expanded ? '65vh' : '450px'" :response-results="points" :response-results-count="points.length" />
+      <DatasetMap selectable-locations @select-location="selectLocation" map-id="dataset-map" :open="open" :height="expanded ? '65vh' : '450px'" :response-results="points" :response-results-count="points.length" />
     </div>
   </section>
 </template>
