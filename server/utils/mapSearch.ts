@@ -52,7 +52,7 @@ const textFields = ["fullscientificname", "stratigraphy", "locality", "unitid"];
 export function buildCountryQuery(params: Params) {
   const selected: Record<string, string[]> = {};
   const inputs: Record<string, string> = {};
-  for (const field of [...commonSelectionFields, "providercountry"]) {
+  for (const field of [...commonSelectionFields, "providername", "providercountry"]) {
     const raw = params[field];
     if (typeof raw === "string") {
       selected[field] = Array.from(raw.matchAll(/"([^"]+)"/g), (match) => match[1]!);

@@ -10,7 +10,16 @@ const fetchSearch = vi.fn();
 const setHeader = vi.fn();
 const tile = { z: "0", x: "0", y: "0" };
 vi.stubGlobal("defineEventHandler", (handler: unknown) => handler);
-vi.stubGlobal("defineCachedFunction", (handler: unknown) => handler);
+const runtimeConfig = vi.fn(() => ({ apiBase: "https://api.geocase.eu" }));
+vi.stubGlobal("useRuntimeConfig", runtimeConfig);
+vi.stubGlobal("defineCachedFunction", (handler: (arg: unknown) => unknown) => {
+  const cache = new Map<string, unknown>();
+  return (arg: unknown) => {
+    const key = JSON.stringify(arg);
+    if (!cache.has(key)) cache.set(key, handler(arg));
+    return cache.get(key);
+  };
+});
 vi.stubGlobal("createError", createError);
 vi.stubGlobal("assertMethod", vi.fn());
 vi.stubGlobal("getQuery", (event: H3Event) => event.context.query);
@@ -65,21 +74,47 @@ describe("map filters", () => {
 });
 
 describe("vector tiles", () => {
+  it("keeps unfiltered country totals separate for fixture and live upstreams", async () => {
+    runtimeConfig.mockReturnValueOnce({ apiBase: "http://127.0.0.1:3101" });
+    fetchSearch.mockResolvedValueOnce(result([{ key: "Estonia", doc_count: 7 }]))
+      .mockResolvedValueOnce(result([{ key: "Estonia", doc_count: 60 }, { key: "Sweden", doc_count: 40 }]));
+    const fixture = new VectorTile(new PbfReader(await countries(request())));
+    const live = new VectorTile(new PbfReader(await countries(request())));
+    expect(fixture.layers.countries!.length).toBe(1);
+    expect(live.layers.countries!.length).toBe(2);
+  });
+
   it("joins normalized country totals to the boundaries and uses POST filters", async () => {
     fetchSearch.mockResolvedValue(
       result([
         { key: "ee ", doc_count: 2 },
-        { key: "EE", doc_count: 3 },
+        { key: "Estonia", doc_count: 3 },
       ]),
     );
     const bytes = await countries(request({ country: '"Estonia"', has_map: "true" }));
     const { layers } = new VectorTile(new PbfReader(bytes));
     expect(layers.countries!.feature(0).properties).toMatchObject({ name: "Estonia", count: 5 });
+    expect(fetchSearch.mock.calls[0]![1].body.aggs.grouped.terms.field).toBe("country.keyword");
     expect(fetchSearch.mock.calls[0]![1].body.query.bool.filter).toEqual([
       { terms: { "country.keyword": ["Estonia"] } },
       { term: { has_map: true } },
     ]);
     expect(setHeader).toHaveBeenCalledWith(expect.anything(), "Cache-Control", "no-store");
+  });
+
+  it("combines localized country names and applies both provider filters and quick search", async () => {
+    fetchSearch.mockResolvedValue(result([
+      { key: "Germany", doc_count: 3 },
+      { key: "Deutschland", doc_count: 4 },
+    ]));
+    const bytes = await countries(request({ q: "ttu", providername: '"Museum"', providercountry: '"Estonia"' }));
+    const { layers } = new VectorTile(new PbfReader(bytes));
+    expect(layers.countries!.feature(0).properties).toMatchObject({ name: "Germany", count: 7 });
+    expect(fetchSearch.mock.calls[0]![1].body.query.bool.filter).toEqual([
+      { terms: { "providername.keyword": ["Museum"] } },
+      { terms: { "providercountry.keyword": ["Estonia"] } },
+      { query_string: { query: "*ttu*", default_field: "*", analyze_wildcard: true, lenient: true } },
+    ]);
   });
 
   it("searches for partial terms when requesting filtered hex tiles", async () => {
