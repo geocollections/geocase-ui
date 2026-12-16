@@ -1,4 +1,4 @@
-import { buildSearchQuery, checkboxFields, checkboxFilterClauses, parseAgeBound } from "../../shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields, checkboxFilterClauses } from "#shared/utils/searchQuery";
 import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
 
@@ -133,7 +133,7 @@ export const useQueryStore = defineStore('query', () => {
             if (field === "age_unit") {
                 age[field] = queryParams;
             } else {
-                age[field] = parseAgeBound(queryParams);
+                age[field] = Number(queryParams);
             }
         }
 

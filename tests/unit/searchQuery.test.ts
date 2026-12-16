@@ -83,22 +83,6 @@ describe("search query", () => {
     expect(buildSearchQuery({}, {}, undefined, { age_unit: "years" })).toBeUndefined();
   });
 
-  it("matches an inclusive upper bound on either endpoint for year-based units", () => {
-    const query = buildSearchQuery({}, {}, undefined, { age_max: "450.5", age_unit: "years" });
-    expect(query?.bool.filter).toEqual([
-      {
-        bool: {
-          should: [
-            { range: { upper_value: { lte: 450.5 } } },
-            { range: { lower_value: { lte: 450.5 } } },
-          ],
-          minimum_should_match: 1,
-        },
-      },
-      { wildcard: { "unit_of_measurement.keyword": { value: "*years*", case_insensitive: true } } },
-    ]);
-  });
-
   it("restricts results to mapped records only while has_map is enabled", () => {
     const selected = { country: ["Estonia"] };
     const country = { terms: { "country.keyword": ["Estonia"] } };

@@ -1,4 +1,4 @@
-import { ageFilterClauses, buildSearchQuery, checkboxFields, inputFilterClauses, parseAgeBound, selectionFilters } from "../../shared/utils/searchQuery";
+import { ageFilterClauses, buildSearchQuery, checkboxFields, inputFilterClauses, selectionFilters } from "#shared/utils/searchQuery";
 
 type Params = Record<string, unknown>;
 type Clause = Record<string, unknown>;
@@ -89,27 +89,6 @@ export function containsText(field: string, text: string) {
   return { wildcard: { [field]: { value, case_insensitive: true } } };
 }
 
-function readAge(params: Params, key: "age_min" | "age_max") {
-  const value = params[key];
-  const raw = typeof value === "number" ? value : readText(value);
-  if (raw === "") return;
-  const age = parseAgeBound(raw);
-  if (age === undefined) {
-    throw createError({ statusCode: 400, statusMessage: `Invalid ${key}` });
-  }
-  return age;
-}
-
-function ageFilters(params: Params): Clause[] {
-  const min = readAge(params, "age_min");
-  const max = readAge(params, "age_max");
-  if (min !== undefined && max !== undefined && min > max) {
-    throw createError({ statusCode: 400, statusMessage: "age_min exceeds age_max" });
-  }
-
-  return ageFilterClauses({ age_min: min, age_max: max, age_unit: readText(params.age_unit) });
-}
-
 export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) {
   const selected: Record<string, string[]> = {};
   for (const field of [...commonSelectionFields, "providername"]) {
@@ -122,7 +101,7 @@ export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) 
     const value = readText(params[field]);
     if (value) filter.push(containsText(field, value));
   }
-  filter.push(...ageFilters(params));
+  filter.push(...ageFilterClauses(params));
 
   for (const field of checkboxFields) {
     const value = readText(params[field]);

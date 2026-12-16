@@ -61,19 +61,11 @@ type Clause = Record<string, unknown>;
 
 export const checkboxFields = ["has_image", "has_map"] as const;
 
-export function parseAgeBound(value: unknown): number | undefined {
-  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return;
-  const bound = Number(value);
-  return Number.isFinite(bound) ? bound : undefined;
-}
-
 export function ageFilterClauses(params: Record<string, unknown>) {
   if (params.age_min === undefined && params.age_max === undefined) {
     return [];
   }
 
-  // Some records store the older endpoint in lower_value. For overlap, either
-  // endpoint can satisfy the minimum and either can satisfy the maximum.
   const clauses: Clause[] = [];
   if (params.age_min !== undefined) {
     clauses.push({

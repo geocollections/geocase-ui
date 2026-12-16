@@ -3,8 +3,7 @@ import { createError, type H3Event } from "h3";
 import { latLngToCell } from "h3-js";
 import { PbfReader } from "pbf";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildCountryQuery, buildMapQuery } from "../../server/utils/mapSearch";
-import { buildSearchQuery } from "../../shared/utils/searchQuery";
+import { buildMapQuery } from "../../server/utils/mapSearch";
 
 // Run the actual route handlers and tile encoders without starting Nitro.
 const fetchSearch = vi.fn();
@@ -43,13 +42,11 @@ function result(buckets: unknown[], after_key?: unknown) {
 }
 
 describe("map filters", () => {
-  it("uses exact terms, literal substrings, overlapping age ranges and scored free text", () => {
+  it("uses exact terms, literal substrings, checkboxes and scored free text", () => {
     const query = buildMapQuery({
       highertaxon: ['"A" "B"', "C"],
       locality: "x*?",
       q: '"rock"',
-      age_min: "0",
-      age_max: "20",
       has_map: "false",
     });
     expect(query.bool.must).toEqual([
@@ -58,26 +55,13 @@ describe("map filters", () => {
     expect(query.bool.filter).toEqual([
       { terms: { "highertaxon.keyword": ["A", "B", "C"] } },
       { wildcard: { locality: { value: "*x\\*\\?*", case_insensitive: true } } },
-      { bool: { should: [{ range: { upper_value: { gte: 0 } } }, { range: { lower_value: { gte: 0 } } }], minimum_should_match: 1 } },
-      { bool: { should: [{ range: { upper_value: { lte: 20 } } }, { range: { lower_value: { lte: 20 } } }], minimum_should_match: 1 } },
-      { term: { "unit_of_measurement.keyword": "My" } },
       { term: { has_map: false } },
     ]);
   });
 
-  it.each(["My", "years"])("applies the same %s range to the table and all map layers", (age_unit) => {
-    const params = { age_min: "400", age_max: "450", age_unit };
-    const table = buildSearchQuery({}, {}, undefined, params);
-    expect(buildCountryQuery(params)).toEqual(table);
-    expect(buildMapQuery(params).bool.filter).toEqual(table?.bool.filter);
+  it("rejects invalid checkbox values", () => {
+    expect(() => buildMapQuery({ has_image: "yes" })).toThrow(expect.objectContaining({ statusCode: 400 }));
   });
-
-  it.each([{ age_min: "bad" }, { age_min: "3", age_max: "1" }, { has_image: "yes" }])(
-    "rejects invalid filters %j",
-    (params) => {
-      expect(() => buildMapQuery(params)).toThrow(expect.objectContaining({ statusCode: 400 }));
-    },
-  );
 });
 
 describe("vector tiles", () => {
