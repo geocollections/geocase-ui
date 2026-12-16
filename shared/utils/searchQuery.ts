@@ -70,15 +70,7 @@ export function parseAgeBound(value: unknown): number | undefined {
 export function ageFilterClauses(params: Record<string, unknown>) {
   const min = parseAgeBound(params.age_min);
   const max = parseAgeBound(params.age_max);
-  if (min === undefined && max === undefined) {
-    if (params.has_age !== "true") return [];
-    return [{
-      bool: {
-        should: [{ exists: { field: "lower_value" } }, { exists: { field: "upper_value" } }],
-        minimum_should_match: 1,
-      },
-    }];
-  }
+  if (min === undefined && max === undefined) return [];
 
   // Some records store the older endpoint in lower_value. For overlap, either
   // endpoint can satisfy the minimum and either can satisfy the maximum.

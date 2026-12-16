@@ -647,7 +647,6 @@
       "area_type": "Area type",
       "taxon_id_pbdb": "Taxon id PBDB",
       "has_map": "Has map?",
-      "has_age": "Records with age",
       "highertaxa": "Class",
       "datasourceurl": "Data source URL",
       "fullscientificname": "Name",

@@ -33,7 +33,6 @@ export const filterKeys: ReadonlySet<string> = new Set([
     ...filters,
     ...inputFilters,
     ...ageFilters,
-    "has_age",
     "wkt",
     ...checkboxFields,
 ]);
@@ -69,11 +68,8 @@ export const useQueryStore = defineStore('query', () => {
         providercountry: new Set<string>()
     });
 
-    const hasAge = computed(() =>
-        route.query.has_age === "true" || age.age_min != null || age.age_max != null
-    );
-
     const hasActiveFilters = computed(() => {
+        const hasRange = age.age_min != null || age.age_max != null
         const hasInput = Object.values(selectedInputFilters).some(
             value => value.trim() !== ''
         )
@@ -82,7 +78,7 @@ export const useQueryStore = defineStore('query', () => {
             values => values.size > 0
         )
 
-        return hasAge.value || hasInput || hasSelection || checkboxFilterClauses(route.query).length > 0
+        return hasRange || hasInput || hasSelection || checkboxFilterClauses(route.query).length > 0
     })
 
     const resetFilters = () => {
@@ -143,5 +139,5 @@ export const useQueryStore = defineStore('query', () => {
 
     };
 
-  return { selectedInputFilters, selectedFilters, age, hasAge, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
+  return { selectedInputFilters, selectedFilters, age, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
 })

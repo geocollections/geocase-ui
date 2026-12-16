@@ -9,7 +9,7 @@ const { t } = useI18n();
 
 const queryStore = useQueryStore();
 const { resetFilters } = queryStore;
-const { selectedInputFilters, selectedFilters, age, hasAge, hasActiveFilters } = storeToRefs(queryStore);
+const { selectedInputFilters, selectedFilters, age, hasActiveFilters } = storeToRefs(queryStore);
 
 const route = useRoute();
 const router = useRouter();
@@ -56,29 +56,13 @@ const onInputUpdate = debounce(
   300,
 );
 
-function toggleHasAge(checked: boolean) {
-  if (checked) return updateQuery({ has_age: "true" });
-  age.value.age_min = undefined;
-  age.value.age_max = undefined;
-  age.value.age_unit = "My";
-  return updateQuery({
-    has_age: null,
-    age_min: null,
-    age_max: null,
-    age_unit: null,
-  });
-}
-
 function ageUpdate(value: string | number, field: (typeof ageFilters)[number]) {
   if (field === "age_unit") {
     age.value.age_unit = String(value);
   } else {
     age.value[field] = value === "" ? undefined : Number(value);
   }
-  updateQuery({
-    ...age.value,
-    has_age: hasAge.value ? "true" : null,
-  });
+  updateQuery({ ...age.value });
 }
 
 /**
@@ -150,12 +134,6 @@ watch(() => route.query, async (query) => {
       <!-- Age filter -->
       <section class="tw:space-y-3 tw:rounded-xl tw:bg-muted/50 tw:p-4">
         <h3 class="tw:font-bold">{{ t("search.table.geologicalAge") }}</h3>
-        <UCheckbox
-          :model-value="hasAge"
-          :label="t('search.table.has_age')"
-          color="neutral"
-          @update:model-value="toggleHasAge($event === true)"
-        />
         <div class="tw:grid tw:grid-cols-2 tw:gap-2">
           <UFormField :label="t('search.table.age_min')">
             <UInput

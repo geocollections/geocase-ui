@@ -67,11 +67,7 @@ const activeFilters = computed(() =>
         })
       : [];
     return [{ id, label, value: displayValue, operator, sourceLinks }];
-  }).concat(route.query.has_age === "true" ? [{
-    id: "has_age",
-    label: t("search.table.has_age"),
-    value: t("search.activeFilters.yes"),
-  }] : []),
+  }),
 );
 
 async function removeFilter(id) {
@@ -83,11 +79,6 @@ async function removeFilter(id) {
     }
   }
   const query = { ...route.query };
-  if (id === "has_age") {
-    delete query.age_min;
-    delete query.age_max;
-    delete query.age_unit;
-  }
   for (const key of Object.keys(query)) {
     if (key.split("__")[0] === id) delete query[key];
   }

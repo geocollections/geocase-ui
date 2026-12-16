@@ -107,7 +107,7 @@ function ageFilters(params: Params): Clause[] {
     throw createError({ statusCode: 400, statusMessage: "age_min exceeds age_max" });
   }
 
-  return ageFilterClauses({ age_min: min, age_max: max, age_unit: readText(params.age_unit), has_age: params.has_age });
+  return ageFilterClauses({ age_min: min, age_max: max, age_unit: readText(params.age_unit) });
 }
 
 export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) {

@@ -65,15 +65,8 @@ describe("map filters", () => {
     ]);
   });
 
-  it("applies has_age to all map layers without requiring a range", () => {
-    const params = { has_age: "true" };
-    const table = buildSearchQuery({}, {}, undefined, params);
-    expect(buildCountryQuery(params)).toEqual(table);
-    expect(buildMapQuery(params).bool.filter).toEqual(table?.bool.filter);
-  });
-
   it.each(["My", "years"])("applies the same %s range to the table and all map layers", (age_unit) => {
-    const params = { has_age: "true", age_min: "400", age_max: "450", age_unit };
+    const params = { age_min: "400", age_max: "450", age_unit };
     const table = buildSearchQuery({}, {}, undefined, params);
     expect(buildCountryQuery(params)).toEqual(table);
     expect(buildMapQuery(params).bool.filter).toEqual(table?.bool.filter);

@@ -79,26 +79,12 @@ describe("search areas", () => {
 });
 
 describe("search query", () => {
-  it("includes records with either age endpoint across all units", () => {
-    const query = buildSearchQuery({}, {}, undefined, {
-      has_age: "true", age_unit: "My", has_map: "true",
-    });
-    expect(query?.bool.filter).toEqual([
-      { bool: {
-        should: [{ exists: { field: "lower_value" } }, { exists: { field: "upper_value" } }],
-        minimum_should_match: 1,
-      } },
-      { term: { has_map: true } },
-    ]);
-    expect(buildSearchQuery({}, {}, undefined, { has_age: "false" })).toBeUndefined();
-  });
-
   it("does not filter by age unit alone", () => {
     expect(buildSearchQuery({}, {}, undefined, { age_unit: "years" })).toBeUndefined();
   });
 
   it("matches an inclusive upper bound on either endpoint for year-based units", () => {
-    const query = buildSearchQuery({}, {}, undefined, { has_age: "true", age_max: "450.5", age_unit: "years" });
+    const query = buildSearchQuery({}, {}, undefined, { age_max: "450.5", age_unit: "years" });
     expect(query?.bool.filter).toEqual([
       {
         bool: {
