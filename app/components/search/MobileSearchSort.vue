@@ -24,9 +24,9 @@ function updateSort(value: string, desc: boolean) {
 </script>
 
 <template>
-  <div class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:gap-2 tw:lg:hidden">
-    <label for="mobile-sort-field" class="tw:sr-only">{{ t("mobileSearch.sortBy") }}</label>
-    <USelect id="mobile-sort-field" :model-value="field" :items="items" class="tw:min-w-0 tw:flex-1" :ui="{ content: 'tw:z-[5000]' }" @update:model-value="updateSort($event, descending)" />
+  <div class="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+    <label for="mobile-sort-field" class="sr-only">{{ t("mobileSearch.sortBy") }}</label>
+    <USelect id="mobile-sort-field" :model-value="field" :items="items" class="min-w-0 flex-1" :ui="{ content: 'z-[5000]' }" @update:model-value="updateSort($event, descending)" />
     <UButton
       :icon="descending ? 'i-lucide-arrow-down-wide-narrow' : 'i-lucide-arrow-up-narrow-wide'"
       :aria-label="t(descending ? 'mobileSearch.descending' : 'mobileSearch.ascending')"

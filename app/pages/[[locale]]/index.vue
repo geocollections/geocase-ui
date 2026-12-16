@@ -19,10 +19,10 @@ useHead(() => ({ title: t("frontPage.title") }));
 </script>
 
 <template>
-  <div class="tw:bg-home-surface tw:text-home-ink">
-    <UContainer class="tw:pb-18">
+  <div class="bg-home-surface text-home-ink">
+    <UContainer class="pb-18">
       <div
-        class="tw:border-home-border tw:grid tw:grid-cols-4 tw:border-b tw:py-7 tw:max-[600px]:grid-cols-1 tw:max-[600px]:gap-3 tw:max-[600px]:py-6"
+        class="border-home-border grid grid-cols-4 border-b py-7 max-[600px]:grid-cols-1 max-[600px]:gap-3 max-[600px]:py-6"
       >
         <StatsCard
           v-for="item in stats"
@@ -34,28 +34,28 @@ useHead(() => ({ title: t("frontPage.title") }));
       </div>
 
       <section
-        class="tw:mt-16 tw:max-[600px]:mt-10"
+        class="mt-16 max-[600px]:mt-10"
         aria-labelledby="collections-title"
       >
         <div
-          class="tw:mb-7 tw:flex tw:items-end tw:justify-between tw:gap-6 tw:max-[600px]:flex-col tw:max-[600px]:items-start"
+          class="mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"
         >
           <div>
             <p
-              class="tw:text-home-muted tw:mb-2.5 tw:text-xs tw:font-extrabold tw:tracking-[0.16em] tw:uppercase"
+              class="text-home-muted mb-2.5 text-xs font-extrabold tracking-[0.16em] uppercase"
             >
               {{ t("frontPage.collectionsEyebrow") }}
             </p>
             <h2
               id="collections-title"
-              class="tw:text-[clamp(1.75rem,3vw,2.5rem)] tw:leading-tight tw:font-semibold tw:tracking-[-0.035em]"
+              class="text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold tracking-[-0.035em]"
             >
               {{ t("frontPage.collectionsTitle") }}
             </h2>
           </div>
           <NuxtLink
             :to="localePath('/search')"
-            class="tw:text-home-link tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:font-bold tw:no-underline tw:hover:underline"
+            class="text-home-link flex shrink-0 items-center gap-2 font-bold no-underline hover:underline"
           >
             {{ t("frontPage.browseAll") }}
             <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
@@ -63,43 +63,43 @@ useHead(() => ({ title: t("frontPage.title") }));
         </div>
 
         <div
-          class="tw:grid tw:grid-cols-6 tw:auto-rows-fr tw:gap-x-7 tw:gap-y-10 tw:[@media(600px<width<=960px)]:grid-cols-4 tw:[@media(width<=600px)]:grid-cols-1 tw:[@media(width<=600px)]:auto-rows-auto tw:[@media(width<=600px)]:gap-7"
+          class="grid grid-cols-6 auto-rows-fr gap-x-7 gap-y-10 [@media(600px<width<=960px)]:grid-cols-4 [@media(width<=600px)]:grid-cols-1 [@media(width<=600px)]:auto-rows-auto [@media(width<=600px)]:gap-7"
         >
           <HoverCard
             v-for="card in cards"
             :key="card.title"
             :card="card"
-            class="tw:col-span-2 tw:min-w-0 tw:[@media(width>960px)]:nth-[4]:col-start-2 tw:[@media(600px<width<=960px)]:last:col-start-2 tw:[@media(width<=600px)]:col-span-1"
+            class="col-span-2 min-w-0 [@media(width>960px)]:nth-[4]:col-start-2 [@media(600px<width<=960px)]:last:col-start-2 [@media(width<=600px)]:col-span-1"
           />
         </div>
       </section>
 
       <section
-        class="tw:mt-16 tw:max-[600px]:mt-10"
+        class="mt-16 max-[600px]:mt-10"
         aria-labelledby="map-title"
       >
         <div
-          class="tw:mb-7 tw:flex tw:items-end tw:justify-between tw:gap-6 tw:max-[600px]:flex-col tw:max-[600px]:items-start"
+          class="mb-7 flex items-end justify-between gap-6 max-[600px]:flex-col max-[600px]:items-start"
         >
           <div>
             <p
-              class="tw:text-home-muted tw:mb-2.5 tw:text-xs tw:font-extrabold tw:tracking-[0.16em] tw:uppercase"
+              class="text-home-muted mb-2.5 text-xs font-extrabold tracking-[0.16em] uppercase"
             >
               {{ t("frontPage.mapEyebrow") }}
             </p>
             <h2
               id="map-title"
-              class="tw:text-[clamp(1.75rem,3vw,2.5rem)] tw:leading-tight tw:font-semibold tw:tracking-[-0.035em]"
+              class="text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold tracking-[-0.035em]"
             >
               {{ t("frontPage.mapTitle") }}
             </h2>
           </div>
-          <p class="tw:text-home-muted tw:max-w-sm tw:leading-relaxed">
+          <p class="text-home-muted max-w-sm leading-relaxed">
             {{ t("frontPage.mapDescription") }}
           </p>
         </div>
         <div
-          class="tw:border-home-border tw:h-125 tw:overflow-hidden tw:rounded-2xl tw:border tw:bg-white tw:max-[600px]:h-95"
+          class="border-home-border h-125 overflow-hidden rounded-2xl border bg-white max-[600px]:h-95"
         >
           <MapCard />
         </div>

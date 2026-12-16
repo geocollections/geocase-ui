@@ -412,7 +412,7 @@ export const useDetailStore = defineStore("detail", {
               let url = item?.["abcd:URI"];
               if (!item?.["abcd:URI"].startsWith("http"))
                 url = `https://doi.org/${url}`;
-              ref += ` (<a href="${url}" target="ReferenceWindow" style="text-decoration: none;">${url}</a>)`;
+              ref += ` (<a href="${url}" target="ReferenceWindow" class="no-underline">${url}</a>)`;
             }
             return ref ? ref : null;
           })

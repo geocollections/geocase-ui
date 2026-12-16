@@ -44,7 +44,7 @@ async function editSearch() {
     "
   >
     <template #actions>
-      <div class="tw:flex tw:flex-wrap tw:gap-2">
+      <div class="flex flex-wrap gap-2">
         <UButton
           color="primary"
           variant="soft"

@@ -18,9 +18,9 @@ const returnPath = computed(() => {
 <template>
   <NuxtLink
     :to="returnPath"
-    class="tw:bg-muted tw:text-highlighted tw:mb-4 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:no-underline tw:transition-colors tw:hover:bg-elevated tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-primary"
+    class="bg-muted text-highlighted mb-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold no-underline transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
   >
-    <UIcon name="i-lucide-arrow-left" class="tw:size-4" aria-hidden="true" />
+    <UIcon name="i-lucide-arrow-left" class="size-4" aria-hidden="true" />
     {{ $t("detail.goBack") }}
   </NuxtLink>
 </template>

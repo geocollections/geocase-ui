@@ -7,7 +7,7 @@
         size="x-small"
         v-bind="props"
       >
-        <span :class="[flagCommonStyles, flagStyles()]" />
+        <img :src="flagUrl(language)" alt="" class="size-7 rounded-full object-cover" />
       </v-btn>
     </template>
 
@@ -18,10 +18,7 @@
         @click="changeLang(item.value)"
       >
         <v-list-item-title class="d-flex">
-          <div
-            class="mr-2"
-            :class="[flagCommonStyles, flagStyles(item.value)]"
-          ></div>
+          <img :src="flagUrl(item.value)" alt="" class="mr-2 size-7 rounded-full object-cover" />
           <div class="align-self-center font-weight-bold">{{ item.text }}</div>
         </v-list-item-title>
       </v-list-item>
@@ -50,15 +47,6 @@ export default {
 
   computed: {
     ...mapState(useSettingsStore, ["language"]),
-
-    flagCommonStyles() {
-      return {
-        flag: true,
-        "flag-squared": true,
-        "flag-circle": true,
-        "lang-button": true,
-      };
-    },
   },
 
   mounted() {
@@ -69,13 +57,8 @@ export default {
   methods: {
     ...mapActions(useSettingsStore, ["updateLanguage"]),
 
-    flagStyles(lang) {
-      if (!lang) lang = this.language;
-      return {
-        "flag-en": lang === "en",
-        "flag-ee": lang === "ee",
-        "flag-de": lang === "de",
-      };
+    flagUrl(lang) {
+      return "https://files.geocollections.info/img/geocase/flags/" + lang + ".svg";
     },
 
     changeLang(newLang) {

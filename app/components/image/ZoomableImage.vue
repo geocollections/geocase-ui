@@ -137,17 +137,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="tw:relative tw:h-full tw:w-full tw:min-h-0">
+  <div class="relative h-full w-full min-h-0">
     <div
       ref="stage"
       tabindex="0"
       role="region"
       :aria-label="$t('imageGallery.zoomViewer')"
-      class="tw:relative tw:h-full tw:w-full tw:overflow-hidden tw:touch-none tw:select-none tw:focus-visible:outline-2 tw:focus-visible:outline-primary"
+      class="relative h-full w-full overflow-hidden touch-none select-none focus-visible:outline-2 focus-visible:outline-primary"
       :class="
         zoom > 1
-          ? 'tw:cursor-grab tw:active:cursor-grabbing'
-          : 'tw:cursor-zoom-in'
+          ? 'cursor-grab active:cursor-grabbing'
+          : 'cursor-zoom-in'
       "
       @wheel.prevent="wheel"
       @dblclick="setZoom(zoom === 1 ? 2 : 1)"
@@ -163,8 +163,8 @@ onBeforeUnmount(() => {
         :src="source"
         :alt="alt"
         draggable="false"
-        class="tw:absolute tw:top-1/2 tw:left-1/2 tw:max-h-none tw:max-w-none tw:object-contain"
-        :class="loaded ? 'tw:opacity-100' : 'tw:opacity-0'"
+        class="absolute top-1/2 left-1/2 max-h-none max-w-none object-contain"
+        :class="loaded ? 'opacity-100' : 'opacity-0'"
         :style="imageStyle"
         @load="imageLoaded"
         @error="imageError"
@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
       <span
         v-if="!loaded"
         role="status"
-        class="tw:absolute tw:inset-0 tw:flex tw:items-center tw:justify-center tw:text-muted"
+        class="absolute inset-0 flex items-center justify-center text-muted"
         >{{
           $t(
             failed
@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
       >
     </div>
     <div
-      class="tw:absolute tw:bottom-3 tw:left-1/2 tw:flex tw:-translate-x-1/2 tw:items-center tw:gap-1 tw:rounded-xl tw:border tw:border-default tw:bg-default/95 tw:p-1 tw:shadow-lg"
+      class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-default bg-default/95 p-1 shadow-lg"
       role="toolbar"
       :aria-label="$t('imageGallery.zoomControls')"
     >
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
         @click="setZoom(zoom / 1.5)"
       />
       <span
-        class="tw:min-w-12 tw:text-center tw:text-xs tw:tabular-nums"
+        class="min-w-12 text-center text-xs tabular-nums"
         aria-live="polite"
         >{{ loaded ? `${percentage}%` : "—" }}</span
       >

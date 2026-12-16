@@ -21,20 +21,20 @@ function updateOpen(open: boolean) {
     :title="t('searchHelp.title')"
     scrollable
     :ui="{
-      overlay: 'tw:z-[3290]',
-      content: 'tw:z-[3300] tw:max-w-[960px]',
-      title: 'tw:text-2xl tw:font-semibold tw:sm:text-3xl',
-      body: 'tw:max-h-[350px] tw:text-lg',
-      footer: 'tw:justify-end',
+      overlay: 'z-[3290]',
+      content: 'z-[3300] max-w-[960px]',
+      title: 'text-2xl font-semibold sm:text-3xl',
+      body: 'max-h-[350px] text-lg',
+      footer: 'justify-end',
     }"
     @update:open="updateOpen"
   >
     <template #body>
-      <div class="tw:mx-auto tw:max-w-3xl">
-        <ul class="tw:list-disc tw:space-y-2 tw:pl-6">
+      <div class="mx-auto max-w-3xl">
+        <ul class="list-disc space-y-2 pl-6">
           <li>
             {{ t("searchHelp.help1") }} (<NuxtLink
-              class="tw:font-bold tw:no-underline tw:hover:opacity-70"
+              class="font-bold no-underline hover:opacity-70"
               :to="{ path: 'search', query: { q: '*oa' } }"
               >*</NuxtLink
             >).
@@ -44,7 +44,7 @@ function updateOpen(open: boolean) {
             <!-- eslint-disable-next-line vue/no-v-html -->
             <span v-html="t('searchHelp.help2')" />
             <NuxtLink
-              class="tw:font-bold tw:no-underline tw:hover:opacity-70"
+              class="font-bold no-underline hover:opacity-70"
               :to="{
                 path: 'search',
                 query: { q: '+bryozoa -germany +tub*' },
@@ -55,7 +55,7 @@ function updateOpen(open: boolean) {
           <li>
             {{ t("searchHelp.help4.prepend") }}
             <NuxtLink
-              class="tw:font-bold tw:no-underline tw:hover:opacity-70"
+              class="font-bold no-underline hover:opacity-70"
               :to="{
                 path: 'search',
                 query: { q: 'stratigraphy:Burtnieki*' },

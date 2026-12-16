@@ -73,51 +73,51 @@ const logos = [
 
 <template>
   <footer
-    class="tw:relative tw:overflow-hidden tw:bg-home-hero tw:text-home-hero-muted"
+    class="relative overflow-hidden bg-home-hero text-home-hero-muted"
   >
     <div
-      class="tw:pointer-events-none tw:absolute tw:inset-x-0 tw:top-0 tw:h-px tw:bg-gradient-to-r tw:from-transparent tw:via-home-accent/70 tw:to-transparent"
+      class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-home-accent/70 to-transparent"
       aria-hidden="true"
     />
 
     <div
-      class="tw:mx-auto tw:max-w-7xl tw:px-4 tw:pt-6 tw:pb-5 tw:sm:px-6 tw:md:pt-14 tw:md:pb-8 tw:lg:px-8"
+      class="mx-auto max-w-7xl px-4 pt-6 pb-5 sm:px-6 md:pt-14 md:pb-8 lg:px-8"
     >
       <section
-        class="tw:relative tw:hidden tw:overflow-hidden tw:rounded-3xl tw:md:block tw:border tw:border-white/10 tw:bg-[radial-gradient(ellipse_at_85%_0%,rgb(198_148_216/0.18),transparent_42%),linear-gradient(125deg,#203c34,#182c29_72%)] tw:px-6 tw:py-7 tw:shadow-[0_24px_60px_rgb(0_0_0/0.18)] tw:sm:px-9 tw:sm:py-8"
+        class="relative hidden overflow-hidden rounded-3xl md:block border border-white/10 bg-[radial-gradient(ellipse_at_85%_0%,rgb(198_148_216/0.18),transparent_42%),linear-gradient(125deg,#203c34,#182c29_72%)] px-6 py-7 shadow-[0_24px_60px_rgb(0_0_0/0.18)] sm:px-9 sm:py-8"
         :aria-label="t('footer.explore')"
       >
         <div
-          class="tw:relative tw:flex tw:flex-col tw:items-start tw:justify-between tw:gap-6 tw:md:flex-row tw:md:items-center"
+          class="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"
         >
-          <div class="tw:max-w-2xl">
+          <div class="max-w-2xl">
             <p
-              class="tw:mb-2 tw:text-xs tw:font-extrabold tw:tracking-[0.16em] tw:text-home-accent tw:uppercase"
+              class="mb-2 text-xs font-extrabold tracking-[0.16em] text-home-accent uppercase"
             >
               {{ t("frontPage.heroEyebrow") }}
             </p>
             <h2
-              class="tw:text-2xl tw:font-bold tw:leading-tight tw:tracking-[-0.03em] tw:text-white tw:sm:text-3xl"
+              class="text-2xl font-bold leading-tight tracking-[-0.03em] text-white sm:text-3xl"
             >
               {{ t("footer.ctaTitle") }}
             </h2>
             <p
-              class="tw:mt-2 tw:max-w-xl tw:text-sm tw:leading-relaxed tw:text-home-hero-muted tw:sm:text-base"
+              class="mt-2 max-w-xl text-sm leading-relaxed text-home-hero-muted sm:text-base"
             >
               {{ t("footer.ctaDescription") }}
             </p>
           </div>
-          <div class="tw:flex tw:flex-wrap tw:gap-3">
+          <div class="flex flex-wrap gap-3">
             <NuxtLink
               :to="localePath('/search')"
-              class="tw:inline-flex tw:min-h-11 tw:items-center tw:gap-2 tw:rounded-xl tw:bg-home-accent tw:px-4 tw:py-2.5 tw:text-sm tw:font-extrabold tw:text-home-hero tw:no-underline tw:transition-colors tw:hover:bg-[#d6b4e5] tw:focus-visible:outline-2 tw:focus-visible:outline-white tw:focus-visible:outline-offset-3"
+              class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-home-accent px-4 py-2.5 text-sm font-extrabold text-home-hero no-underline transition-colors hover:bg-[#d6b4e5] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-3"
             >
               {{ t("footer.browseCollections") }}
               <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
             </NuxtLink>
             <NuxtLink
               :to="localePath('/dataset')"
-              class="tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-xl tw:border tw:border-white/20 tw:px-4 tw:py-2.5 tw:text-sm tw:font-bold tw:text-white tw:no-underline tw:transition-colors tw:hover:border-white/50 tw:hover:bg-white/8 tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent tw:focus-visible:outline-offset-3"
+              class="inline-flex min-h-11 items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white no-underline transition-colors hover:border-white/50 hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-home-accent focus-visible:outline-offset-3"
             >
               {{ t("datasetsPage.title") }}
             </NuxtLink>
@@ -125,68 +125,68 @@ const logos = [
         </div>
       </section>
 
-      <div class="tw:md:hidden">
+      <div class="md:hidden">
         <NuxtLink
           :to="localePath('/')"
           aria-label="GeoCASe"
-          class="tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-lg tw:font-serif tw:text-3xl tw:font-bold tw:tracking-[-0.055em] tw:no-underline tw:focus-visible:outline-home-accent"
+          class="inline-flex min-h-11 items-center rounded-lg font-serif text-3xl font-bold tracking-[-0.055em] no-underline focus-visible:outline-home-accent"
         >
           <AppLogo size="large" />
         </NuxtLink>
-        <p class="tw:mt-1 tw:text-base tw:leading-6 tw:text-home-hero-muted">
+        <p class="mt-1 text-base leading-6 text-home-hero-muted">
           {{ t("footer.title") }}
         </p>
         <nav
           :aria-label="t('a11y.siteNavigation')"
-          class="tw:mt-5 tw:border-t tw:border-white/15"
+          class="mt-5 border-t border-white/15"
         >
           <details
             v-for="group in linkGroups"
             :key="group.title"
-            class="tw:group tw:border-b tw:border-white/15"
+            class="group border-b border-white/15"
           >
             <summary
-              class="tw:flex tw:min-h-13 tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-3 tw:py-3 tw:text-base tw:font-bold tw:text-white tw:marker:hidden tw:focus-visible:outline-home-accent"
+              class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold text-white marker:hidden focus-visible:outline-home-accent"
             >
               {{ group.title }}
               <UIcon
                 name="i-lucide-chevron-down"
-                class="tw:size-5 tw:shrink-0 tw:transition-transform tw:group-open:rotate-180"
+                class="size-5 shrink-0 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <ul class="tw:m-0 tw:list-none tw:pb-3 tw:pl-3">
+            <ul class="m-0 list-none pb-3 pl-3">
               <li v-for="link in group.links" :key="link.path">
                 <NuxtLink
                   :to="localePath(link.path)"
-                  class="tw:flex tw:min-h-11 tw:items-center tw:rounded-lg tw:px-2 tw:py-2 tw:text-base tw:leading-6 tw:text-home-hero-muted tw:no-underline tw:hover:text-home-accent tw:focus-visible:outline-home-accent"
+                  class="flex min-h-11 items-center rounded-lg px-2 py-2 text-base leading-6 text-home-hero-muted no-underline hover:text-home-accent focus-visible:outline-home-accent"
                   >{{ link.label }}</NuxtLink
                 >
               </li>
             </ul>
           </details>
-          <details class="tw:group tw:border-b tw:border-white/15">
+          <details class="group border-b border-white/15">
             <summary
-              class="tw:flex tw:min-h-13 tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-3 tw:py-3 tw:text-base tw:font-bold tw:text-white tw:marker:hidden tw:focus-visible:outline-home-accent"
+              class="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold text-white marker:hidden focus-visible:outline-home-accent"
             >
               {{ t("footer.resources") }}
               <UIcon
                 name="i-lucide-chevron-down"
-                class="tw:size-5 tw:shrink-0 tw:transition-transform tw:group-open:rotate-180"
+                class="size-5 shrink-0 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <ul class="tw:m-0 tw:list-none tw:pb-3 tw:pl-3">
+            <ul class="m-0 list-none pb-3 pl-3">
               <li v-for="resource in resources" :key="resource.href">
                 <a
                   :href="resource.href"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="tw:flex tw:min-h-11 tw:items-center tw:gap-2 tw:rounded-lg tw:px-2 tw:py-2 tw:text-base tw:leading-6 tw:text-home-hero-muted tw:no-underline tw:hover:text-home-accent tw:focus-visible:outline-home-accent"
+                  class="flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-base leading-6 text-home-hero-muted no-underline hover:text-home-accent focus-visible:outline-home-accent"
                   >{{ resource.label
                   }}<UIcon
                     :name="resource.icon"
-                    class="tw:size-4"
+                    class="size-4"
                     aria-hidden="true"
                 /></a>
               </li>
@@ -196,22 +196,22 @@ const logos = [
       </div>
 
       <div
-        class="tw:hidden tw:gap-10 tw:py-12 tw:md:grid tw:md:grid-cols-2 tw:lg:grid-cols-[1.45fr_0.8fr_0.9fr_0.8fr] tw:lg:gap-12 tw:lg:py-14"
+        class="hidden gap-10 py-12 md:grid md:grid-cols-2 lg:grid-cols-[1.45fr_0.8fr_0.9fr_0.8fr] lg:gap-12 lg:py-14"
       >
-        <div class="tw:max-w-sm">
+        <div class="max-w-sm">
           <NuxtLink
             :to="localePath('/')"
-            class="tw:inline-flex tw:items-center tw:rounded-lg tw:text-white tw:no-underline tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent tw:focus-visible:outline-offset-4"
+            class="inline-flex items-center rounded-lg text-white no-underline focus-visible:outline-2 focus-visible:outline-home-accent focus-visible:outline-offset-4"
           >
           <AppLogo />
         </NuxtLink>
           <p
-            class="tw:mt-4 tw:text-sm tw:leading-relaxed tw:text-home-hero-muted"
+            class="mt-4 text-sm leading-relaxed text-home-hero-muted"
           >
             {{ t("footer.title") }}
           </p>
           <p
-            class="tw:mt-3 tw:text-sm tw:leading-relaxed tw:text-home-hero-muted/80"
+            class="mt-3 text-sm leading-relaxed text-home-hero-muted/80"
             v-html="t('footer.collab_html')"
           />
         </div>
@@ -222,21 +222,21 @@ const logos = [
           :aria-label="group.title"
         >
           <h2
-            class="tw:mb-4 tw:text-xs tw:font-extrabold tw:tracking-[0.15em] tw:text-home-accent tw:uppercase"
+            class="mb-4 text-xs font-extrabold tracking-[0.15em] text-home-accent uppercase"
           >
             {{ group.title }}
           </h2>
-          <ul class="tw:m-0 tw:grid tw:list-none tw:gap-3 tw:p-0">
+          <ul class="m-0 grid list-none gap-3 p-0">
             <li v-for="link in group.links" :key="link.path">
               <NuxtLink
                 :to="localePath(link.path)"
-                class="tw:inline-flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:text-home-hero-muted tw:no-underline tw:transition-colors tw:hover:text-home-accent tw:focus-visible:rounded-sm tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent tw:focus-visible:outline-offset-4"
+                class="inline-flex items-center gap-2 text-sm font-semibold text-home-hero-muted no-underline transition-colors hover:text-home-accent focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-home-accent focus-visible:outline-offset-4"
               >
                 {{ link.label }}
                 <UIcon
                   v-if="link.path === '/search'"
                   name="i-lucide-arrow-up-right"
-                  class="tw:size-3.5 tw:opacity-60"
+                  class="size-3.5 opacity-60"
                   aria-hidden="true"
                 />
               </NuxtLink>
@@ -246,22 +246,22 @@ const logos = [
 
         <nav :aria-label="t('footer.resources')">
           <h2
-            class="tw:mb-4 tw:text-xs tw:font-extrabold tw:tracking-[0.15em] tw:text-home-accent tw:uppercase"
+            class="mb-4 text-xs font-extrabold tracking-[0.15em] text-home-accent uppercase"
           >
             {{ t("footer.resources") }}
           </h2>
-          <ul class="tw:m-0 tw:grid tw:list-none tw:gap-3 tw:p-0">
+          <ul class="m-0 grid list-none gap-3 p-0">
             <li v-for="resource in resources" :key="resource.href">
               <a
                 :href="resource.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:text-home-hero-muted tw:no-underline tw:transition-colors tw:hover:text-home-accent tw:focus-visible:rounded-sm tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent tw:focus-visible:outline-offset-4"
+                class="inline-flex items-center gap-2 text-sm font-semibold text-home-hero-muted no-underline transition-colors hover:text-home-accent focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-home-accent focus-visible:outline-offset-4"
               >
                 {{ resource.label }}
                 <UIcon
                   :name="resource.icon"
-                  class="tw:size-3.5 tw:opacity-65"
+                  class="size-3.5 opacity-65"
                   aria-hidden="true"
                 />
               </a>
@@ -271,42 +271,42 @@ const logos = [
       </div>
 
       <section
-        class="tw:flex tw:flex-col tw:gap-3 tw:border-t tw:border-white/12 tw:py-4 tw:md:gap-5 tw:md:py-7 tw:lg:flex-row tw:lg:items-center tw:lg:justify-between"
+        class="flex flex-col gap-3 border-t border-white/12 py-4 md:gap-5 md:py-7 lg:flex-row lg:items-center lg:justify-between"
         :aria-label="t('footer.partners')"
       >
         <div>
           <h2
-            class="tw:text-base tw:font-bold tw:text-home-accent tw:md:text-xs tw:md:font-extrabold tw:md:tracking-[0.15em] tw:md:uppercase"
+            class="text-base font-bold text-home-accent md:text-xs md:font-extrabold md:tracking-[0.15em] md:uppercase"
           >
             {{ t("footer.partners") }}
           </h2>
           <p
-            class="tw:mt-1.5 tw:hidden tw:text-sm tw:text-home-hero-muted/80 tw:md:block"
+            class="mt-1.5 hidden text-sm text-home-hero-muted/80 md:block"
           >
             {{ t("footer.dataBy") }}
             <NuxtLink
               :to="localePath('/institution')"
-              class="tw:font-bold tw:text-white tw:underline tw:decoration-white/35 tw:underline-offset-4 tw:hover:text-home-accent tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent"
+              class="font-bold text-white underline decoration-white/35 underline-offset-4 hover:text-home-accent focus-visible:outline-2 focus-visible:outline-home-accent"
             >
               {{ t("footer.partnerInstitutions") }}
             </NuxtLink>
           </p>
         </div>
         <div
-          class="tw:grid tw:grid-cols-2 tw:items-center tw:gap-x-5 tw:gap-y-2 tw:md:grid-cols-3 tw:md:gap-x-7"
+          class="grid grid-cols-2 items-center gap-x-5 gap-y-2 md:grid-cols-3 md:gap-x-7"
         >
           <a
             v-for="(logo, index) in logos"
             :key="logo.image"
             :class="
               index === logos.length - 1
-                ? 'tw:col-span-2 tw:w-1/2 tw:justify-self-center tw:md:col-span-1 tw:md:w-auto tw:md:justify-self-auto'
+                ? 'col-span-2 w-1/2 justify-self-center md:col-span-1 md:w-auto md:justify-self-auto'
                 : undefined
             "
             :href="logo.href"
             target="_blank"
             rel="noopener noreferrer"
-            class="tw:flex tw:min-h-16 tw:items-center tw:justify-center tw:rounded-md tw:opacity-80 tw:transition-opacity tw:hover:opacity-100 tw:focus-visible:outline-2 tw:focus-visible:outline-home-accent tw:focus-visible:outline-offset-3"
+            class="flex min-h-16 items-center justify-center rounded-md opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-home-accent focus-visible:outline-offset-3"
           >
             <img
               :src="`https://geocase.eu/thumbnails/${logo.image}`"
@@ -314,18 +314,18 @@ const logos = [
               width="175"
               height="90"
               loading="lazy"
-              class="tw:h-16 tw:w-full tw:max-w-40 tw:object-contain tw:md:max-w-44 tw:lg:h-20 tw:lg:max-w-48"
+              class="h-16 w-full max-w-40 object-contain md:max-w-44 lg:h-20 lg:max-w-48"
             />
           </a>
         </div>
       </section>
 
       <div
-        class="tw:flex tw:flex-col tw:gap-2 tw:border-t tw:border-white/12 tw:pt-4 tw:pb-1 tw:text-sm tw:leading-6 tw:text-home-hero-muted/90 tw:md:pt-5 tw:md:pb-2 tw:md:text-xs tw:md:leading-relaxed tw:md:text-home-hero-muted/75 tw:md:flex-row tw:md:items-center tw:md:justify-between"
+        class="flex flex-col gap-2 border-t border-white/12 pt-4 pb-1 text-sm leading-6 text-home-hero-muted/90 md:pt-5 md:pb-2 md:text-xs md:leading-relaxed md:text-home-hero-muted/75 md:flex-row md:items-center md:justify-between"
       >
         <p>© {{ year }} GeoCASe. {{ t("footer.rights") }}</p>
         <p
-          class="tw:max-w-2xl tw:md:text-right"
+          class="max-w-2xl md:text-right"
           v-html="t('footer.created_html')"
         />
       </div>

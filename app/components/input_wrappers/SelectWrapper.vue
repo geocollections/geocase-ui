@@ -1,18 +1,18 @@
 <template>
   <v-select
-    class="select-wrapper"
+    class="[&.chips-select_.v-select\_\_selections]:py-2 [&.chips-select_.v-chip]:m-[3px]! [&.chips-select_.v-label]:font-bold"
     v-bind="$attrs"
     hide-details
     density="compact"
     item-title="text"
     item-value="value"
-    :style="style"
+    :class="isPagination ? 'z-2005' : 'z-2020'"
   >
     <template
       v-slot:prepend-inner
       v-if="useCustomPrependInner && useCustomPrependInner.length > 0"
     >
-      <div class="custom-prepend-inner">{{ useCustomPrependInner }}</div>
+      <div class="mt-1.25 mr-1 mb-0.75 font-bold whitespace-nowrap text-black">{{ useCustomPrependInner }}</div>
     </template>
   </v-select>
 </template>
@@ -26,13 +26,6 @@ export default {
       default: "",
     },
     isPagination: Boolean,
-  },
-  computed: {
-    style() {
-      let style = "z-index: 2020;";
-      if (this.isPagination) style = "z-index: 2005";
-      return style;
-    },
   },
 };
 </script>

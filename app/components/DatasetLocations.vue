@@ -51,35 +51,35 @@ onMounted(async () => {
 onBeforeUnmount(() => { disposed = true; });
 </script>
 <template>
-  <section :aria-label="t('datasetDetail.map')" class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-default">
-    <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:bg-muted/30 tw:px-4 tw:py-3">
+  <section :aria-label="t('datasetDetail.map')" class="overflow-hidden rounded-xl border border-default">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-muted/30 px-4 py-3">
       <div>
-        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-          <h2 class="tw:flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold"><UIcon name="i-lucide-map" aria-hidden="true" />{{ t("datasetDetail.map") }}</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="flex items-center gap-2 text-sm font-semibold"><UIcon name="i-lucide-map" aria-hidden="true" />{{ t("datasetDetail.map") }}</h2>
           <UPopover v-if="!loading && !failed && coordinateRecords > 0">
             <UButton color="primary" variant="soft" size="sm" icon="i-lucide-info" :label="t('datasetDetail.mapHelp')" />
             <template #content>
-              <div class="tw:w-80 tw:max-w-[calc(100vw-2rem)] tw:space-y-2 tw:p-4 tw:text-sm tw:leading-6">
+              <div class="w-80 max-w-[calc(100vw-2rem)] space-y-2 p-4 text-sm leading-6">
                 <p>{{ t("datasetDetail.mapRecordLimit") }}</p>
                 <p>{{ t("datasetDetail.mapNote") }}</p>
               </div>
             </template>
           </UPopover>
         </div>
-        <div v-if="!loading && !failed && coordinateRecords !== null" role="status" class="tw:mt-3 tw:flex tw:flex-wrap tw:gap-x-6 tw:gap-y-2 tw:text-sm tw:font-semibold">
+        <div v-if="!loading && !failed && coordinateRecords !== null" role="status" class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
           <p>{{ t("datasetDetail.mapLoadedLocations", { count: n(points.length) }) }}</p>
         </div>
-        <p v-if="!loading && !failed && coordinateRecords === 0" role="status" class="tw:mt-2 tw:text-sm tw:text-muted">{{ t("datasetDetail.mapNoLocations") }}</p>
+        <p v-if="!loading && !failed && coordinateRecords === 0" role="status" class="mt-2 text-sm text-muted">{{ t("datasetDetail.mapNoLocations") }}</p>
       </div>
-      <div class="tw:flex tw:gap-1">
+      <div class="flex gap-1">
         <UButton v-if="open" color="neutral" variant="ghost" size="sm" :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" :aria-label="t(expanded ? 'search.layout.reduceMap' : 'search.layout.expandMap')" :aria-pressed="expanded" @click="expanded = !expanded" />
         <UButton color="neutral" variant="ghost" size="sm" :icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'" :label="t(open ? 'search.layout.hideMap' : 'search.layout.showMap')" :aria-expanded="open" aria-controls="dataset-map-content" @click="open = !open" />
       </div>
     </div>
-    <p v-if="failed" role="status" class="tw:p-4">{{ t("datasetDetail.mapError") }}</p>
-    <div id="dataset-map-content" v-show="open" class="tw:relative">
-      <UProgress v-if="loading" class="tw:absolute tw:inset-x-0 tw:top-0 tw:z-1000" size="xs" />
-      <DatasetMap selectable-locations @select-location="selectLocation" map-id="dataset-map" :open="open" :height="expanded ? '65vh' : '450px'" :response-results="points" :response-results-count="points.length" />
+    <p v-if="failed" role="status" class="p-4">{{ t("datasetDetail.mapError") }}</p>
+    <div id="dataset-map-content" v-show="open" class="relative">
+      <UProgress v-if="loading" class="absolute inset-x-0 top-0 z-1000" size="xs" />
+      <DatasetMap selectable-locations @select-location="selectLocation" map-id="dataset-map" :open="open" :height-class="expanded ? 'h-[65vh]' : 'h-112.5'" :response-results="points" :response-results-count="points.length" />
     </div>
   </section>
 </template>

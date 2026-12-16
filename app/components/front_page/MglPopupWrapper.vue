@@ -24,14 +24,10 @@ type MapResult = {
   docs: Specimen[];
 };
 
-const props = withDefaults(
-  defineProps<{
-    activePopupData: PopupData;
-    mapResults: Record<string | number, MapResult>;
-    popupMaxWidth?: string;
-  }>(),
-  { popupMaxWidth: "400px" },
-);
+const props = defineProps<{
+  activePopupData: PopupData;
+  mapResults: Record<string | number, MapResult>;
+}>();
 
 defineEmits<{ "clicked:searchButton": [] }>();
 
@@ -75,37 +71,36 @@ function openMindat(url?: string) {
 
 <template>
   <UCard
-    class="tw:text-home-ink tw:overflow-hidden tw:rounded-2xl"
-    :style="{ width: popupMaxWidth, maxWidth: 'calc(100vw - 48px)' }"
-    :ui="{ body: 'tw:p-0 tw:sm:p-0' }"
+    class="w-62.5 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl text-home-ink min-[960px]:w-100"
+    :ui="{ body: 'p-0 sm:p-0' }"
   >
-    <div class="tw:border-b tw:border-slate-200 tw:p-4">
-      <h3 class="tw:text-lg tw:font-extrabold">
+    <div class="border-b border-slate-200 p-4">
+      <h3 class="text-lg font-extrabold">
         {{ activePopupData.locality }}
       </h3>
-      <p class="tw:mt-1 tw:text-xs tw:text-slate-600">
+      <p class="mt-1 text-xs text-slate-600">
         Lat: {{ activePopupData.lat }} · Long: {{ activePopupData.lng }}
       </p>
     </div>
 
     <template v-if="activeNumFound">
-      <div class="tw:flex tw:items-center tw:justify-between tw:px-4 tw:py-3">
-        <span class="tw:text-sm tw:font-semibold">
+      <div class="flex items-center justify-between px-4 py-3">
+        <span class="text-sm font-semibold">
           {{ t("frontPage.map.numFound") }}
         </span>
         <UBadge color="neutral" variant="soft">{{ activeNumFound }}</UBadge>
       </div>
-      <div class="tw:max-h-56 tw:overflow-auto tw:border-y tw:border-slate-200">
-        <table class="tw:w-full tw:border-collapse tw:text-left tw:text-xs">
-          <thead class="tw:sticky tw:top-0 tw:bg-white">
-            <tr class="tw:border-b tw:border-slate-200">
-              <th class="tw:w-8 tw:p-2">
-                <span class="tw:sr-only">Type</span>
+      <div class="max-h-56 overflow-auto border-y border-slate-200">
+        <table class="w-full border-collapse text-left text-xs">
+          <thead class="sticky top-0 bg-white">
+            <tr class="border-b border-slate-200">
+              <th class="w-8 p-2">
+                <span class="sr-only">Type</span>
               </th>
-              <th class="tw:p-2 tw:font-bold">
+              <th class="p-2 font-bold">
                 {{ t("search.table.unitid") }}
               </th>
-              <th class="tw:p-2 tw:font-bold">
+              <th class="p-2 font-bold">
                 {{ t("search.table.fullscientificname") }}
               </th>
             </tr>
@@ -114,9 +109,9 @@ function openMindat(url?: string) {
             <tr
               v-for="item in visibleDocs"
               :key="item.geocase_id"
-              class="tw:border-b tw:border-slate-100 tw:last:border-0"
+              class="border-b border-slate-100 last:border-0"
             >
-              <td class="tw:p-2">
+              <td class="p-2">
                 <NuxtLink
                   :to="
                     localePath(
@@ -124,7 +119,7 @@ function openMindat(url?: string) {
                     )
                   "
                   :title="t('search.goToDetailView')"
-                  class="tw:text-primary"
+                  class="text-primary"
                 >
                   <UIcon
                     :name="specimenIcon(item.recordbasis)"
@@ -132,7 +127,7 @@ function openMindat(url?: string) {
                   />
                 </NuxtLink>
               </td>
-              <td class="tw:p-2">
+              <td class="p-2">
                 <NuxtLink
                   :to="
                     localePath(
@@ -140,16 +135,16 @@ function openMindat(url?: string) {
                     )
                   "
                   :title="t('search.goToDetailView')"
-                  class="tw:font-semibold tw:text-primary tw:no-underline tw:hover:underline"
+                  class="font-semibold text-primary no-underline hover:underline"
                 >
                   {{ item.unitid }}
                 </NuxtLink>
               </td>
-              <td class="tw:p-2">
+              <td class="p-2">
                 <button
                   v-if="item.mindat_id"
                   type="button"
-                  class="tw:inline-flex tw:items-center tw:gap-1 tw:text-left tw:text-primary tw:hover:underline"
+                  class="inline-flex items-center gap-1 text-left text-primary hover:underline"
                   :title="t('search.mindatLink')"
                   @click="openMindat(item.mindat_url)"
                 >
@@ -164,7 +159,7 @@ function openMindat(url?: string) {
       </div>
       <div
         v-if="activeNumFound > pageSize"
-        class="tw:flex tw:justify-center tw:p-2"
+        class="flex justify-center p-2"
       >
         <UPagination
           v-model:page="page"
@@ -175,7 +170,7 @@ function openMindat(url?: string) {
       </div>
     </template>
 
-    <div v-else class="tw:flex tw:justify-end tw:p-3">
+    <div v-else class="flex justify-end p-3">
       <UButton
         size="sm"
         variant="ghost"

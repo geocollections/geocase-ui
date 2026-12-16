@@ -12,9 +12,9 @@ function clear(){
 <template>
   <UInput
     v-model="model"
-    class="tw:w-full"
+    class="w-full"
     :ui="{
-        base: 'tw:rounded-full tw:px-4 tw:focus-visible:outline-0 tw:focus-visible:ring-accented'
+        base: 'rounded-full px-4 focus-visible:outline-0 focus-visible:ring-accented'
     }"
     @update:model-value="emit('update')"
   >

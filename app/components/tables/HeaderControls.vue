@@ -45,7 +45,7 @@ const displayedHeaders = computed(() => {
 <template>
   <UPopover
     :content="{ align: 'start', side: 'bottom', sideOffset: 8 }"
-    :ui="{ content: 'tw:z-[5000] tw:w-80 tw:p-0' }"
+    :ui="{ content: 'z-[5000] w-80 p-0' }"
   >
     <UButton
       icon="i-lucide-table-properties"
@@ -57,9 +57,9 @@ const displayedHeaders = computed(() => {
     />
 
     <template #content>
-      <section class="tw:w-80 tw:text-slate-900">
-        <div class="tw:flex tw:items-center tw:gap-1 tw:border-b tw:border-slate-200 tw:p-2">
-          <h2 class="tw:mr-auto tw:font-semibold">
+      <section class="w-80 text-slate-900">
+        <div class="flex items-center gap-1 border-b border-slate-200 p-2">
+          <h2 class="mr-auto font-semibold">
             {{ t("search.table.headers") }}
           </h2>
           <UButton
@@ -116,25 +116,25 @@ const displayedHeaders = computed(() => {
           />
         </div>
 
-        <p class="tw:border-b tw:border-slate-200 tw:px-3 tw:py-2 tw:text-xs tw:text-slate-600">
+        <p class="border-b border-slate-200 px-3 py-2 text-xs text-slate-600">
           {{ t("search.table.responsiveColumns") }}
         </p>
 
-        <div class="tw:p-2">
+        <div class="p-2">
           <UInput
             v-model="filter"
             icon="i-lucide-search"
             :placeholder="t('search.table.filter')"
             :aria-label="t('search.table.filter')"
-            class="tw:w-full"
+            class="w-full"
           />
         </div>
 
-        <div class="tw:max-h-[500px] tw:overflow-y-auto tw:border-t tw:border-slate-200">
+        <div class="max-h-[500px] overflow-y-auto border-t border-slate-200">
           <div
             v-for="header in displayedHeaders"
             :key="header.value"
-            class="tw:px-3 tw:py-2 tw:hover:bg-slate-100"
+            class="px-3 py-2 hover:bg-slate-100"
             :title="
               sortBy.includes(header.value)
                 ? t('search.table.headerSelectDisabled')
@@ -145,7 +145,7 @@ const displayedHeaders = computed(() => {
               :model-value="header.show === true"
               :disabled="sortBy.includes(header.value)"
               :label="header.text || 'Icon'"
-              class="tw:min-h-5 tw:w-full tw:text-sm"
+              class="min-h-5 w-full text-sm"
               @update:model-value="emit('change', header)"
             />
           </div>

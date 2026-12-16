@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { countryCountClass, institutionDotClass } from "@/utils/uiClasses";
 import DatasetCard from "@/components/DatasetCard.vue";
 import ProviderDataPanel from "@/components/ProviderDataPanel.vue";
 import { useAsyncData, createError } from "#imports";
@@ -92,42 +93,42 @@ useHead(() => ({
 <template>
   <article
     v-if="institution"
-    class="tw:mx-auto tw:w-full tw:max-w-6xl tw:px-4 tw:py-8 tw:text-home-ink tw:sm:px-6 tw:sm:py-12"
+    class="mx-auto w-full max-w-6xl px-4 py-8 text-home-ink sm:px-6 sm:py-12"
   >
     <NuxtLink
       :to="localePath('/institution')"
-      class="tw:inline-flex tw:items-center tw:gap-2 tw:font-semibold tw:text-home-link"
+      class="inline-flex items-center gap-2 font-semibold text-home-link"
     >
       <UIcon name="i-lucide-arrow-left" aria-hidden="true" />
       {{ t("partnersPage.backToInstitutions") }}
     </NuxtLink>
 
     <header
-      class="tw:mt-8 tw:grid tw:gap-8 tw:rounded-3xl tw:bg-home-banner tw:p-6 tw:sm:p-10 tw:lg:p-12"
-      :class="heroImage ? 'tw:lg:grid-cols-2' : undefined"
+      class="mt-8 grid gap-8 rounded-3xl bg-home-banner p-6 sm:p-10 lg:p-12"
+      :class="heroImage ? 'lg:grid-cols-2' : undefined"
     >
-      <div class="tw:min-w-0">
+      <div class="min-w-0">
       <p
-        class="tw:text-xs tw:font-extrabold tw:tracking-[0.16em] tw:text-home-link tw:uppercase"
+        class="text-xs font-extrabold tracking-[0.16em] text-home-link uppercase"
       >
         {{ t("partnersPage.institutionsTitle") }}
       </p>
       <h1
-        class="tw:mt-4 tw:max-w-4xl tw:text-[clamp(2.4rem,5vw,4.5rem)] tw:leading-[1.08] tw:font-bold tw:tracking-[-0.04em]"
+        class="mt-4 max-w-4xl text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.08] font-bold tracking-[-0.04em]"
       >
         {{ institution.name }}
       </h1>
-      <p class="tw:mt-5 tw:text-lg tw:text-home-muted">
+      <p class="mt-5 text-lg text-home-muted">
         {{ institution.countryKey ? t(`partnersPage.countries.${institution.countryKey}`) : institution.country }}
       </p>
-      <p v-if="institution.address" class="tw:mt-3 tw:text-home-muted">{{ institution.address }}</p>
-      <img v-if="institution.logoUrl" :src="institution.logoUrl" :alt="institution.name" class="tw:mt-5 tw:max-h-24 tw:max-w-64 tw:object-contain" />
-      <div class="tw:mt-7 tw:flex tw:flex-wrap tw:gap-3">
+      <p v-if="institution.address" class="mt-3 text-home-muted">{{ institution.address }}</p>
+      <img v-if="institution.logoUrl" :src="institution.logoUrl" :alt="institution.name" class="mt-5 max-h-24 max-w-64 object-contain" />
+      <div class="mt-7 flex flex-wrap gap-3">
         <UButton
           v-if="sourceUrls.length"
           :to="searchLink"
           icon="i-lucide-search"
-          class="tw:bg-home-link tw:text-white"
+          class="bg-home-link text-white"
           >{{ t("partnersPage.exploreCollection") }}</UButton
         >
         <UButton
@@ -143,37 +144,37 @@ useHead(() => ({
       </div>
       <div
         v-if="collection && !error && sourceUrls.length"
-        class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-4 tw:text-sm"
+        class="mt-8 flex flex-wrap gap-4 text-sm"
       >
         <span
           v-if="!collection.locationsUnavailable"
-          class="tw:rounded-xl tw:bg-white/70 tw:px-4 tw:py-3"
-          ><strong class="tw:text-xl">{{
+          class="rounded-xl bg-white/70 px-4 py-3"
+          ><strong class="text-xl">{{
             collection.total.toLocaleString()
           }}</strong>
           {{ t("partnersPage.specimens") }}</span
         >
         <span
           v-if="!collection.coordinatesUnavailable"
-          class="tw:rounded-xl tw:bg-white/70 tw:px-4 tw:py-3"
-          ><strong class="tw:text-xl">{{
+          class="rounded-xl bg-white/70 px-4 py-3"
+          ><strong class="text-xl">{{
             collectionPoints.length.toLocaleString()
           }}</strong>
           {{ t("partnersPage.mappedLocations") }}</span
         >
       </div>
       </div>
-      <figure v-if="heroImage" class="tw:relative tw:aspect-[4/3] tw:min-w-0 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-home-border tw:bg-home-surface tw:lg:aspect-auto tw:lg:min-h-80">
-        <img :src="heroImage" :alt="institution.name" @error="failedHeroImage = heroImage ?? null" fetchpriority="high" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+      <figure v-if="heroImage" class="relative aspect-[4/3] min-w-0 overflow-hidden rounded-2xl border border-home-border bg-home-surface lg:aspect-auto lg:min-h-80">
+        <img :src="heroImage" :alt="institution.name" @error="failedHeroImage = heroImage ?? null" fetchpriority="high" class="absolute inset-0 size-full object-cover" />
       </figure>
     </header>
 
     <section
-      class="tw:mt-8 tw:rounded-3xl tw:border tw:border-home-border tw:p-6 tw:sm:p-8"
+      class="mt-8 rounded-3xl border border-home-border p-6 sm:p-8"
     >
-      <h2 class="tw:text-2xl tw:font-bold">{{ t("partnersPage.overview") }}</h2>
+      <h2 class="text-2xl font-bold">{{ t("partnersPage.overview") }}</h2>
       <p
-        class="tw:mt-4 tw:max-w-3xl tw:text-lg tw:leading-relaxed tw:text-home-muted"
+        class="mt-4 max-w-3xl text-lg leading-relaxed text-home-muted"
       >
         {{ institution.description }}
       </p>
@@ -186,7 +187,7 @@ useHead(() => ({
         collection?.imagesUnavailable
       "
       role="alert"
-      class="tw:mt-8 tw:flex tw:flex-wrap tw:items-center tw:gap-4 tw:rounded-2xl tw:bg-home-surface tw:p-5"
+      class="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-home-surface p-5"
     >
       <p>{{ t("partnersPage.collectionLoadError") }}</p>
       <UButton
@@ -198,26 +199,26 @@ useHead(() => ({
         >{{ t("partnersPage.retry") }}</UButton
       >
     </div>
-    <section v-if="institution.coordinates" class="tw:mt-8" aria-labelledby="collection-map-title">
-      <h2 id="collection-map-title" class="tw:text-2xl tw:font-bold">
+    <section v-if="institution.coordinates" class="mt-8" aria-labelledby="collection-map-title">
+      <h2 id="collection-map-title" class="text-2xl font-bold">
         {{ t("partnersPage.collectionMap") }}
       </h2>
-      <p class="tw:mt-2 tw:text-home-muted">
+      <p class="mt-2 text-home-muted">
         {{ t("partnersPage.mapDescription") }}
       </p>
-      <div class="tw:mt-3 tw:flex tw:flex-wrap tw:gap-5 tw:text-sm">
-        <span class="tw:flex tw:items-center tw:gap-2"
-          ><span class="institution-location-dot tw:size-7" aria-hidden="true"
+      <div class="mt-3 flex flex-wrap gap-5 text-sm">
+        <span class="flex items-center gap-2"
+          ><span :class="institutionDotClass" class="size-7" aria-hidden="true"
             >●</span
           >{{ t("partnersPage.institutionLocation") }}</span
         >
-        <span class="tw:flex tw:items-center tw:gap-2"
-          ><span class="map-country-count tw:size-8" aria-hidden="true">#</span
+        <span class="flex items-center gap-2"
+          ><span :class="countryCountClass" class="size-8" aria-hidden="true">#</span
           >{{ t("partnersPage.countryRecords") }}</span
         >
       </div>
       <div
-        class="tw:mt-4 tw:overflow-hidden tw:rounded-3xl tw:border tw:border-home-border"
+        class="mt-4 overflow-hidden rounded-3xl border border-home-border"
       >
         <ClientOnly
           ><InstitutionCollectionMap
@@ -236,7 +237,7 @@ useHead(() => ({
     <p
       v-if="status === 'pending'"
       role="status"
-      class="tw:mt-3 tw:text-home-muted"
+      class="mt-3 text-home-muted"
     >
       {{ t("partnersPage.loadingCollection") }}
     </p>
@@ -250,7 +251,7 @@ useHead(() => ({
         !collection?.locationsUnavailable &&
         !collection?.coordinatesUnavailable
       "
-      class="tw:mt-3 tw:text-home-muted"
+      class="mt-3 text-home-muted"
     >
       {{
         t(
@@ -260,32 +261,32 @@ useHead(() => ({
         )
       }}
     </p>
-    <section class="tw:mt-8" aria-labelledby="institution-datasets-title">
-      <h2 id="institution-datasets-title" class="tw:text-2xl tw:font-bold">
+    <section class="mt-8" aria-labelledby="institution-datasets-title">
+      <h2 id="institution-datasets-title" class="text-2xl font-bold">
         {{ t("partnersPage.linkedDatasets")
         }}<span
           v-if="datasetsStatus === 'success'"
-          class="tw:ml-2 tw:text-home-muted"
+          class="ml-2 text-home-muted"
           >({{ linkedCatalog.length }})</span
         >
       </h2>
-      <p class="tw:mt-2 tw:max-w-3xl tw:text-home-muted">
+      <p class="mt-2 max-w-3xl text-home-muted">
         {{ t("partnersPage.datasetsDescription") }}
       </p>
-      <ul v-if="linkedCatalog.length" class="tw:mt-5 tw:grid tw:list-none tw:gap-4 tw:p-0 tw:md:grid-cols-2">
+      <ul v-if="linkedCatalog.length" class="mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
         <DatasetCard v-for="(item, index) in linkedCatalog" :key="item.dataset_guid" :item="item" :number="index + 1" />
       </ul>
-      <p v-if="datasetsStatus === 'pending'" role="status" class="tw:mt-5">
+      <p v-if="datasetsStatus === 'pending'" role="status" class="mt-5">
         {{ t("datasetsPage.loading") }}
       </p>
       <div
         v-else-if="datasetsError"
         role="alert"
-        class="tw:mt-5 tw:rounded-2xl tw:bg-home-surface tw:p-5"
+        class="mt-5 rounded-2xl bg-home-surface p-5"
       >
         <p>{{ t("datasetsPage.error") }}</p>
         <UButton
-          class="tw:mt-3"
+          class="mt-3"
           color="neutral"
           variant="outline"
           @click="refreshDatasets()"
@@ -294,7 +295,7 @@ useHead(() => ({
       </div>
       <p
         v-else-if="datasetsStatus === 'success' && !linkedCatalog.length"
-        class="tw:mt-5 tw:text-home-muted"
+        class="mt-5 text-home-muted"
       >
         {{ t("partnersPage.noLinkedDatasets") }}
       </p>
@@ -302,13 +303,13 @@ useHead(() => ({
 
     <section
       v-if="topCountries.length"
-      class="tw:mt-8 tw:rounded-3xl tw:border tw:border-home-border tw:p-6 tw:sm:p-8"
+      class="mt-8 rounded-3xl border border-home-border p-6 sm:p-8"
       aria-labelledby="institution-coverage-title"
     >
-      <h2 id="institution-coverage-title" class="tw:text-2xl tw:font-bold">
+      <h2 id="institution-coverage-title" class="text-2xl font-bold">
         {{ t("partnersPage.geographicCoverage") }}
       </h2>
-      <p class="tw:mt-2 tw:text-home-muted">
+      <p class="mt-2 text-home-muted">
         {{
           t("partnersPage.coverageDescription", {
             count: collection?.countries.length ?? 0,
@@ -316,7 +317,7 @@ useHead(() => ({
         }}
       </p>
       <ul
-        class="tw:mt-5 tw:grid tw:list-none tw:gap-3 tw:p-0 tw:sm:grid-cols-2 tw:lg:grid-cols-4"
+        class="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4"
       >
         <li v-for="country in topCountries" :key="country.country">
           <NuxtLink
@@ -328,7 +329,7 @@ useHead(() => ({
                 collection?.owners ?? [],
               ),
             }"
-            class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-xl tw:bg-home-surface tw:p-4 tw:text-home-link tw:hover:underline"
+            class="flex items-center justify-between gap-3 rounded-xl bg-home-surface p-4 text-home-link hover:underline"
             ><span>{{ country.country }}</span
             ><strong>{{ country.count.toLocaleString() }}</strong></NuxtLink
           >
@@ -336,14 +337,14 @@ useHead(() => ({
       </ul>
     </section>
 
-    <section class="tw:mt-8" aria-labelledby="collection-images-title">
-      <h2 id="collection-images-title" class="tw:text-2xl tw:font-bold">
+    <section class="mt-8" aria-labelledby="collection-images-title">
+      <h2 id="collection-images-title" class="text-2xl font-bold">
         {{ t("partnersPage.collectionImages") }}
       </h2>
       <p
         v-if="status === 'pending'"
         role="status"
-        class="tw:mt-4 tw:text-home-muted"
+        class="mt-4 text-home-muted"
       >
         {{ t("partnersPage.loadingCollection") }}
       </p>
@@ -351,18 +352,18 @@ useHead(() => ({
         v-else-if="
           !galleryImages.length && !error && !collection?.imagesUnavailable
         "
-        class="tw:mt-4 tw:text-home-muted"
+        class="mt-4 text-home-muted"
       >
         {{ t("partnersPage.noCollectionImages") }}
       </p>
       <div
-        class="tw:mt-5 tw:grid tw:grid-cols-1 tw:gap-6 tw:sm:grid-cols-2 tw:lg:grid-cols-3"
+        class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         <NuxtLink
           v-for="image in galleryImages"
           :key="image.id"
           :to="localePath(`/specimen/${encodeURIComponent(image.id)}`)"
-          class="tw:group tw:flex tw:flex-col tw:overflow-hidden tw:rounded-2xl tw:border tw:border-home-border tw:bg-home-surface tw:shadow-sm tw:transition tw:hover:-translate-y-1 tw:hover:shadow-lg tw:focus-visible:outline-2 tw:focus-visible:outline-home-link"
+          class="group flex flex-col overflow-hidden rounded-2xl border border-home-border bg-home-surface shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-home-link"
         >
           <img
             :src="image.previewUrl"
@@ -371,21 +372,21 @@ useHead(() => ({
             width="640"
             height="480"
             @error="imageError($event, image)"
-            class="tw:aspect-[4/3] tw:w-full tw:bg-white tw:object-contain tw:p-4 tw:transition-transform tw:duration-300 tw:group-hover:scale-[1.03]"
+            class="aspect-[4/3] w-full bg-white object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <div class="tw:flex-1 tw:border-t tw:border-home-border tw:p-5">
-            <p class="tw:text-lg tw:leading-snug tw:font-semibold">
+          <div class="flex-1 border-t border-home-border p-5">
+            <p class="text-lg leading-snug font-semibold">
               {{ image.title }}
             </p>
             <p
               v-if="image.locality"
-              class="tw:mt-1 tw:text-sm tw:text-home-muted"
+              class="mt-1 text-sm text-home-muted"
             >
               {{ image.locality }}
             </p>
             <p
               v-if="image.author || image.license"
-              class="tw:mt-2 tw:text-xs tw:text-home-muted"
+              class="mt-2 text-xs text-home-muted"
             >
               {{ [image.author, image.license].filter(Boolean).join(" · ") }}
             </p>
@@ -395,9 +396,9 @@ useHead(() => ({
     </section>
     <ProviderDataPanel :data="providerData" />
   </article>
-  <article v-else-if="legacyInstitution" class="tw:mx-auto tw:max-w-6xl tw:px-4 tw:py-12 tw:text-home-ink">
-    <h1 class="tw:text-3xl tw:font-bold">{{ legacyInstitution.name }}</h1>
-    <p role="status" class="tw:mt-5 tw:max-w-2xl tw:leading-7 tw:text-home-muted">{{ t("catalogImprovements.legacyInstitution") }}</p>
-    <UButton :to="localePath('/institution')" class="tw:mt-6" icon="i-lucide-arrow-left">{{ t("partnersPage.backToInstitutions") }}</UButton>
+  <article v-else-if="legacyInstitution" class="mx-auto max-w-6xl px-4 py-12 text-home-ink">
+    <h1 class="text-3xl font-bold">{{ legacyInstitution.name }}</h1>
+    <p role="status" class="mt-5 max-w-2xl leading-7 text-home-muted">{{ t("catalogImprovements.legacyInstitution") }}</p>
+    <UButton :to="localePath('/institution')" class="mt-6" icon="i-lucide-arrow-left">{{ t("partnersPage.backToInstitutions") }}</UButton>
   </article>
 </template>

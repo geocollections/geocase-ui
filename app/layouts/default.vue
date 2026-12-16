@@ -1,20 +1,20 @@
 <template>
-  <v-app>
-    <a href="#main-content" class="skip-link" @click.prevent="skipToContent">{{
+  <v-app class="font-sans! antialiased">
+    <a href="#main-content" :class="skipLinkClass" @click.prevent="skipToContent">{{
       $t("a11y.skipToContent")
     }}</a>
     <AppHeader />
     <main
-      class="tw:flex tw:flex-1"
+      class="flex flex-1"
       :class="{
-        'tw:pt-16': route.name !== 'FrontPage',
+        'pt-16': route.name !== 'FrontPage',
       }"
     >
       <SearchDrawer
         v-if="route.name === 'Search'"
         v-model:drawer="settings.searchDrawer"
       />
-      <div id="main-content" tabindex="-1" class="tw:min-w-0 tw:flex-1">
+      <div id="main-content" tabindex="-1" class="min-w-0 flex-1 scroll-mt-20">
         <LandingImage v-if="route.name === 'FrontPage'" /><slot />
       </div>
     </main>
@@ -23,6 +23,7 @@
   </v-app>
 </template>
 <script setup>
+import { skipLinkClass } from "@/utils/uiClasses";
 import { useCookieStore } from "@/stores/cookie";
 import { useFrontpageStore } from "@/stores/frontpage";
 import { useSearchStore } from "@/stores/search";

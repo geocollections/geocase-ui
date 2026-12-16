@@ -17,7 +17,7 @@ const filterCount = computed(
 
 <template>
   <div
-    class="tw:sticky tw:top-16 tw:z-20 tw:-mx-3 tw:mb-3 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-default tw:bg-default/95 tw:px-3 tw:py-2 tw:backdrop-blur tw:sm:-mx-5 tw:sm:px-5"
+    class="sticky top-16 z-20 -mx-3 mb-3 flex items-center gap-3 border-b border-default bg-default/95 px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5"
   >
     <UButton
       id="search-filters-toggle"
@@ -28,7 +28,7 @@ const filterCount = computed(
       color="primary"
       variant="solid"
       size="lg"
-      class="tw:min-h-11 tw:flex-1 tw:justify-center tw:sm:flex-none"
+      class="min-h-11 flex-1 justify-center sm:flex-none"
       :aria-label="t('search.openFilters')"
       :aria-expanded="settings.searchDrawer"
       aria-controls="search-filters-panel"
@@ -39,12 +39,12 @@ const filterCount = computed(
       <span
         v-if="filterCount"
         id="search-filter-count"
-        class="tw:inline-flex tw:min-w-6 tw:items-center tw:justify-center tw:rounded-full tw:bg-white/20 tw:px-1.5 tw:text-sm"
+        class="inline-flex min-w-6 items-center justify-center rounded-full bg-white/20 px-1.5 text-sm"
         :aria-label="t('search.activeFilterCount', { count: filterCount })"
         >{{ filterCount }}</span
       >
     </UButton>
-    <span class="tw:hidden tw:text-sm tw:text-muted tw:sm:block">{{
+    <span class="hidden text-sm text-muted sm:block">{{
       t("search.filtersHint")
     }}</span>
   </div>

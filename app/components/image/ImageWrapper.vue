@@ -61,12 +61,12 @@ watch([() => props.imageSrc, () => props.fallbackSrc], () => {
 <template>
   <div
     v-if="computedImageSrc"
-    class="tw:relative tw:flex tw:min-h-0 tw:min-w-18 tw:max-w-full tw:items-center tw:justify-center tw:overflow-hidden"
+    class="relative flex min-h-0 min-w-18 max-w-full items-center justify-center overflow-hidden"
     :style="wrapperStyle"
   >
     <USkeleton
       v-if="isLoading && !hasError"
-      class="tw:absolute tw:inset-0 tw:h-full tw:w-full tw:rounded-none"
+      class="absolute inset-0 h-full w-full rounded-none"
     />
     <NuxtImg
       v-if="!hasError"
@@ -74,23 +74,23 @@ watch([() => props.imageSrc, () => props.fallbackSrc], () => {
       :provider="imageProvider"
       :alt="altText"
       loading="lazy"
-      class="tw:block tw:h-full tw:max-h-full tw:w-full tw:max-w-full tw:transition-opacity tw:duration-200"
+      class="block h-full max-h-full w-full max-w-full transition-opacity duration-200"
       :class="[
         backgroundSizeUnset
-          ? 'tw:object-none'
+          ? 'object-none'
           : contain
-            ? 'tw:object-contain'
-            : 'tw:object-cover',
-        { 'tw:opacity-0': isLoading },
+            ? 'object-contain'
+            : 'object-cover',
+        { 'opacity-0': isLoading },
       ]"
       @load="isLoading = false"
       @error="handleImageError"
     />
     <span
       v-else
-      class="tw:bg-muted tw:text-muted tw:flex tw:h-full tw:min-h-24 tw:w-full tw:items-center tw:justify-center"
+      class="bg-muted text-muted flex h-full min-h-24 w-full items-center justify-center"
     >
-      <UIcon name="i-lucide-image-off" class="tw:size-10" />
+      <UIcon name="i-lucide-image-off" class="size-10" />
     </span>
   </div>
 </template>

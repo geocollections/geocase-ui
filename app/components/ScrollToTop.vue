@@ -10,7 +10,7 @@
       color="primary"
       theme="dark"
       @click="toTop"
-      :style="style"
+      class="fixed bottom-6 right-6 z-51600"
     >
       <v-icon size="large">fa:fas fa-angle-up</v-icon>
     </v-btn>
@@ -24,12 +24,6 @@ export default {
   data: () => ({
     showFab: false,
   }),
-
-  computed: {
-    style() {
-      return "position: fixed; bottom: 24px; right: 24px; z-index: 51600;";
-    },
-  },
 
   methods: {
     onScroll(event) {

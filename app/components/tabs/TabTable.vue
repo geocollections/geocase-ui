@@ -153,17 +153,17 @@ const tableColumns = computed(() => {
     meta: {
       class: {
         th: [
-          header.align === "center" ? "tw:text-center" : "",
+          header.align === "center" ? "text-center" : "",
           header.value === "unitid"
-            ? "tw:sticky tw:left-0 tw:z-20 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
+            ? "sticky left-0 z-20 bg-default shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
             : "",
         ].join(" "),
         td: [
-          header.align === "center" ? "tw:text-center" : "",
+          header.align === "center" ? "text-center" : "",
           header.value === "unitid"
-            ? "tw:sticky tw:left-0 tw:z-10 tw:bg-default tw:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
+            ? "sticky left-0 z-10 bg-default shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
             : "",
-          "tw:whitespace-normal tw:break-words",
+          "whitespace-normal break-words",
         ].join(" "),
       },
     },
@@ -178,8 +178,8 @@ const tableColumns = computed(() => {
             enableSorting: false,
             meta: {
               class: {
-                th: hasPageImages.value ? "tw:w-20" : "tw:w-20 tw:invisible",
-                td: hasPageImages.value ? "" : "tw:invisible",
+                th: hasPageImages.value ? "w-20" : "w-20 invisible",
+                td: hasPageImages.value ? "" : "invisible",
               },
             },
           },
@@ -243,13 +243,13 @@ function updateTableOptions(options: typeof tableOptions.value) {
 <template>
   <section>
     <div
-      class="table-top tw:border-default tw:bg-default tw:flex tw:flex-col tw:gap-3 tw:border-b tw:p-3 tw:lg:flex-row tw:lg:items-center"
+      class="table-top border-default bg-default flex flex-col gap-3 border-b p-3 lg:flex-row lg:items-center"
     >
-      <div class="tw:flex tw:items-center tw:gap-2 tw:lg:shrink-0">
+      <div class="flex items-center gap-2 lg:shrink-0">
         <ExportControls />
         <MobileSearchSort />
         <HeaderControls
-          class="tw:hidden tw:lg:inline-flex"
+          class="hidden lg:inline-flex"
           :headers="translatedTableHeaders"
           :visible-headers="getAllShownTableHeaders"
           :sort-by="sortBy"
@@ -261,7 +261,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
       </div>
 
       <PaginationControls
-        class="tw:flex-1"
+        class="flex-1"
         :options="tableOptions"
         :pagination="tablePagination"
         :items-per-page-options="[10, 25, 50, 100, 250, 500, 1000]"
@@ -280,22 +280,22 @@ function updateTableOptions(options: typeof tableOptions.value) {
     </div>
 
     <div
-      class="tw:border-default tw:overflow-hidden tw:rounded-lg tw:border tw:shadow-sm"
+      class="border-default overflow-hidden rounded-lg border shadow-sm"
     >
       <div
         v-if="responseResults.length"
-        class="tw:space-y-3 tw:p-3 tw:lg:hidden"
+        class="space-y-3 p-3 lg:hidden"
       >
         <article
           v-for="item in responseResults"
           :key="item.geocase_id || item.id"
-          class="tw:flex tw:gap-3 tw:rounded-xl tw:border tw:border-default tw:bg-default tw:p-3 tw:shadow-sm"
+          class="flex gap-3 rounded-xl border border-default bg-default p-3 shadow-sm"
         >
           <UButton
             v-if="item.images?.[0]"
             color="neutral"
             variant="ghost"
-            class="tw:size-16 tw:shrink-0 tw:overflow-hidden tw:rounded-lg tw:p-0"
+            class="size-16 shrink-0 overflow-hidden rounded-lg p-0"
             :aria-label="`${$t('search.openGallery')}: ${item.unitid || item.id}`"
             @click="$emit('open:gallery', item.images[0])"
           >
@@ -309,22 +309,22 @@ function updateTableOptions(options: typeof tableOptions.value) {
           </UButton>
           <span
             v-else
-            class="tw:flex tw:size-16 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:bg-muted/40 tw:text-dimmed"
+            class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted/40 text-dimmed"
             aria-hidden="true"
           >
-            <UIcon name="i-lucide-image-off" class="tw:size-5" />
+            <UIcon name="i-lucide-image-off" class="size-5" />
           </span>
 
-          <div class="tw:min-w-0 tw:flex-1">
+          <div class="min-w-0 flex-1">
             <div
-              class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-2 tw:gap-y-1"
+              class="flex flex-wrap items-center gap-x-2 gap-y-1"
             >
               <NuxtLink
                 :to="{
                   path: `specimen/${encodeURIComponent(item.geocase_id)}`,
                 }"
                 :title="$t('search.goToDetailView')"
-                class="tw:text-primary tw:font-semibold tw:break-words tw:no-underline tw:hover:underline"
+                class="text-primary font-semibold break-words no-underline hover:underline"
               >
                 {{ item.unitid || item.id }}
               </NuxtLink>
@@ -339,13 +339,13 @@ function updateTableOptions(options: typeof tableOptions.value) {
             </div>
             <p
               v-if="item.fullscientificname"
-              class="tw:mt-1 tw:break-words tw:text-sm tw:font-medium"
+              class="mt-1 break-words text-sm font-medium"
             >
               {{ item.fullscientificname }}
             </p>
             <p
               v-if="item.country || item.locality"
-              class="tw:mt-1 tw:break-words tw:text-sm tw:text-muted"
+              class="mt-1 break-words text-sm text-muted"
             >
               {{ [item.locality, item.country].filter(Boolean).join(", ") }}
             </p>
@@ -354,27 +354,27 @@ function updateTableOptions(options: typeof tableOptions.value) {
       </div>
       <div
         v-else-if="isLoading"
-        class="tw:space-y-3 tw:p-3 tw:lg:hidden"
+        class="space-y-3 p-3 lg:hidden"
         aria-live="polite"
         aria-busy="true"
       >
         <USkeleton
           v-for="index in 3"
           :key="index"
-          class="tw:h-24 tw:w-full tw:rounded-xl"
+          class="h-24 w-full rounded-xl"
         />
       </div>
-      <div v-else class="tw:p-3 tw:lg:hidden">
+      <div v-else class="p-3 lg:hidden">
         <SearchEmptyState />
       </div>
 
-      <div class="tw:hidden tw:overflow-x-auto tw:lg:block">
+      <div class="hidden overflow-x-auto lg:block">
         <UTable
           id="table"
-          class="table tw:w-full tw:[&_td_a]:[font-size:inherit]"
+          class="w-full [&_td_a]:[font-size:inherit]"
           :class="
             isTableHeaderFixed
-              ? 'tw:min-h-80 tw:max-h-[calc(100vh-22rem)]'
+              ? 'min-h-80 max-h-[calc(100vh-22rem)]'
               : undefined
           "
           :data="responseResults"
@@ -388,14 +388,14 @@ function updateTableOptions(options: typeof tableOptions.value) {
           :ui="{
             base:
               tableDensity === 0
-                ? 'tw:w-full tw:min-w-[32rem] tw:table-fixed'
+                ? 'w-full min-w-[32rem] table-fixed'
                 : tableDensity === 1
-                  ? 'tw:w-full tw:min-w-[48rem] tw:table-fixed'
-                  : 'tw:w-full tw:min-w-[52rem] tw:table-fixed',
-            th: 'tw:px-3 tw:py-2',
-            td: 'tw:px-3 tw:py-2 tw:align-top',
-            tbody: 'tw:[&>tr:nth-child(even)]:bg-muted/40',
-            empty: 'tw:p-0',
+                  ? 'w-full min-w-[48rem] table-fixed'
+                  : 'w-full min-w-[52rem] table-fixed',
+            th: 'px-3 py-2',
+            td: 'px-3 py-2 align-top',
+            tbody: '[&>tr:nth-child(even)]:bg-muted/40',
+            empty: 'p-0',
           }"
           @update:sorting="updateTableSort"
         >
@@ -418,11 +418,11 @@ function updateTableOptions(options: typeof tableOptions.value) {
               size="sm"
               :title="header.header"
               :aria-label="header.header"
-              class="tw:-mx-2 tw:w-full tw:min-w-0 tw:justify-between tw:whitespace-nowrap tw:text-left tw:font-semibold"
+              class="-mx-2 w-full min-w-0 justify-between whitespace-nowrap text-left font-semibold"
               @click="column.toggleSorting(undefined, true)"
             >
               <span
-                class="tw:min-w-0 tw:flex-1 tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap"
+                class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
               >
                 {{ header.header }}
               </span>
@@ -430,7 +430,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
             <span
               v-else
               :title="header.header"
-              class="tw:block tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap"
+              class="block overflow-hidden text-ellipsis whitespace-nowrap"
             >
               {{ header.header }}
             </span>
@@ -441,7 +441,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
               v-if="item.images?.[0]"
               color="neutral"
               variant="ghost"
-              class="tw:size-14 tw:overflow-hidden tw:rounded-lg tw:p-0"
+              class="size-14 overflow-hidden rounded-lg p-0"
               :aria-label="`${$t('search.openGallery')}: ${item.unitid || item.id}`"
               @click="$emit('open:gallery', item.images[0])"
             >
@@ -455,7 +455,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
             </UButton>
             <span
               v-else
-              class="tw:flex tw:size-14 tw:items-center tw:justify-center tw:rounded-lg tw:bg-muted/40 tw:text-dimmed"
+              class="flex size-14 items-center justify-center rounded-lg bg-muted/40 text-dimmed"
               :aria-label="$t('search.imageNoResults')"
               ><UIcon name="i-lucide-image-off" aria-hidden="true"
             /></span>
@@ -465,7 +465,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
             <NuxtLink
               :to="{ path: `specimen/${encodeURIComponent(item.geocase_id)}` }"
               :title="$t('search.goToDetailView')"
-              class="tw:text-primary tw:font-semibold tw:no-underline tw:hover:underline"
+              class="text-primary font-semibold no-underline hover:underline"
             >
               {{ item.unitid }}
             </NuxtLink>
@@ -480,7 +480,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
               variant="link"
               size="sm"
               trailing-icon="i-lucide-external-link"
-              class="tw:max-w-56 tw:p-0 tw:whitespace-normal tw:break-words"
+              class="max-w-56 p-0 whitespace-normal break-words"
               :title="$t('search.mindatLink')"
             >
               {{ item.fullscientificname }}
@@ -493,7 +493,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
               variant="link"
               size="sm"
               trailing-icon="i-lucide-external-link"
-              class="tw:max-w-56 tw:p-0 tw:whitespace-normal tw:break-words"
+              class="max-w-56 p-0 whitespace-normal break-words"
               :title="$t('search.mindatLink')"
             >
               {{ item.fullscientificname }}
@@ -518,7 +518,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
           <template #stratigraphy-cell="{ row: { original: item } }">
             <ul
               v-if="item.stratigraphies"
-              class="tw:list-disc tw:space-y-1 tw:pl-4"
+              class="list-disc space-y-1 pl-4"
             >
               <li v-for="value in item.stratigraphies.split(';')" :key="value">
                 {{ value }}
@@ -540,17 +540,17 @@ function updateTableOptions(options: typeof tableOptions.value) {
           </template>
 
           <template #loading>
-            <div class="tw:space-y-2 tw:p-4">
+            <div class="space-y-2 p-4">
               <USkeleton
                 v-for="index in 3"
                 :key="index"
-                class="tw:h-8 tw:w-full"
+                class="h-8 w-full"
               />
             </div>
           </template>
 
           <template #empty>
-            <div class="tw:mx-auto tw:max-w-2xl tw:p-6">
+            <div class="mx-auto max-w-2xl p-6">
               <SearchEmptyState />
             </div>
           </template>
@@ -558,7 +558,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
       </div>
     </div>
 
-    <div class="table-footer tw:border-default tw:border-t tw:py-3">
+    <div class="table-footer border-default border-t py-3">
       <PaginationControls
         :options="tableOptions"
         :pagination="tablePagination"

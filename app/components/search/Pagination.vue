@@ -35,7 +35,7 @@ function updatePaginateBy(value: unknown) {
   <nav
     v-if="numberOfResults >= 0"
     :aria-label="$t('a11y.pagination')"
-    class="tw:flex tw:flex-col tw:items-center tw:justify-between tw:gap-3 tw:p-2 tw:lg:flex-row"
+    class="flex flex-col items-center justify-between gap-3 p-2 lg:flex-row"
   >
     <USelect
       :model-value="props.paginateBy"
@@ -43,8 +43,8 @@ function updatePaginateBy(value: unknown) {
       value-key="value"
       label-key="text"
       color="neutral"
-      class="tw:w-44"
-      :ui="{ content: 'tw:z-[2005]' }"
+      class="w-44"
+      :ui="{ content: 'z-[2005]' }"
       @update:model-value="updatePaginateBy"
     />
 

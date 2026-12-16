@@ -19,23 +19,23 @@ const entries = computed(() =>
 
 <template>
   <ul
-    class="tw:space-y-1 tw:pl-3 tw:text-sm tw:leading-relaxed tw:text-highlighted"
+    class="space-y-1 pl-3 text-sm leading-relaxed text-highlighted"
   >
-    <li v-for="[key, value] in entries" :key="key" class="tw:min-w-0">
+    <li v-for="[key, value] in entries" :key="key" class="min-w-0">
       <details
         v-if="value !== null && typeof value === 'object'"
         :open="true"
-        class="tw:group"
+        class="group"
       >
         <summary
-          class="tw:cursor-pointer tw:rounded-md tw:px-2 tw:py-1 tw:font-semibold tw:hover:bg-muted tw:focus-visible:outline-2 tw:focus-visible:outline-primary"
+          class="cursor-pointer rounded-md px-2 py-1 font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
         >
           {{ key }}
         </summary>
         <ProviderDataTree :data="value" :depth="depth + 1" />
       </details>
-      <div v-else class="tw:rounded-md tw:px-2 tw:py-1 tw:wrap-anywhere">
-        <span class="tw:font-semibold">{{ key }}:</span>
+      <div v-else class="rounded-md px-2 py-1 wrap-anywhere">
+        <span class="font-semibold">{{ key }}:</span>
         {{ value }}
       </div>
     </li>

@@ -7,17 +7,17 @@ const { localePath } = useAppNavigation();
 </script>
 
 <template>
-  <li class="dataset-card tw:relative tw:flex tw:min-h-48 tw:min-w-0 tw:flex-col tw:rounded-2xl tw:border tw:border-home-border tw:bg-white tw:p-6 tw:shadow-sm tw:transition-colors tw:duration-200 tw:hover:bg-[#eaf0e9] tw:focus-within:bg-[#eaf0e9]">
-    <div class="tw:flex tw:items-baseline tw:justify-between tw:gap-2">
-      <span class="tw:text-xs tw:font-extrabold tw:tracking-widest tw:text-home-link tw:uppercase">{{ t("datasetDetail.title") }}</span>
-      <span class="tw:text-xl tw:font-bold tw:text-slate-300">{{ String(number).padStart(2, "0") }}</span>
+  <li class="dataset-card relative flex min-h-48 min-w-0 flex-col rounded-2xl border border-home-border bg-white p-6 shadow-sm transition-colors duration-200 hover:bg-[#eaf0e9] focus-within:bg-[#eaf0e9]">
+    <div class="flex items-baseline justify-between gap-2">
+      <span class="text-xs font-extrabold tracking-widest text-home-link uppercase">{{ t("datasetDetail.title") }}</span>
+      <span class="text-xl font-bold text-slate-300">{{ String(number).padStart(2, "0") }}</span>
     </div>
-    <h3 class="tw:mt-4 tw:break-words tw:text-lg tw:leading-snug tw:font-bold">
-      <NuxtLink :to="localePath('/dataset/' + item.dataset_guid)" class="tw:hover:text-home-link tw:after:absolute tw:after:inset-0 tw:after:rounded-2xl tw:focus-visible:outline-none tw:focus-visible:after:ring-2 tw:focus-visible:after:ring-home-link">
+    <h3 class="mt-4 break-words text-lg leading-snug font-bold">
+      <NuxtLink :to="localePath('/dataset/' + item.dataset_guid)" class="hover:text-home-link after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-home-link">
         {{ item.title }}
       </NuxtLink>
     </h3>
-    <p v-if="item.organisation_name" class="tw:mt-2 tw:break-words tw:text-sm tw:text-home-muted">{{ item.organisation_name }}</p>
-    <p v-if="item.description" class="tw:mt-3 tw:line-clamp-3 tw:break-words tw:text-sm tw:leading-6 tw:text-home-muted">{{ item.description }}</p>
+    <p v-if="item.organisation_name" class="mt-2 break-words text-sm text-home-muted">{{ item.organisation_name }}</p>
+    <p v-if="item.description" class="mt-3 line-clamp-3 break-words text-sm leading-6 text-home-muted">{{ item.description }}</p>
   </li>
 </template>

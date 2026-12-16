@@ -60,7 +60,7 @@ English, Estonian and German text has been updated, with localised URLs preserve
 
 - Nuxt 4 tooling and file-based routing replace Vue CLI.
 - The application uses Vue 3, Pinia state management, Nuxt UI and Tailwind CSS.
-- Tailwind classes use the `tw:` prefix; Vuetify remains installed for compatibility.
+- Tailwind classes are unprefixed. Vuetify remains installed for compatibility.
 - The Nuxt/Nitro server provides same-origin API proxies, catalogue routes and a dynamic sitemap.
 - Docker runs the Nuxt Node server instead of serving the previous static Vue CLI output.
 - The application continues to render in the browser (`ssr: false`).

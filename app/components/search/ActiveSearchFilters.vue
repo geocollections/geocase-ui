@@ -91,34 +91,34 @@ async function removeFilter(id) {
   <section
     v-if="activeFilters.length"
     :aria-label="t('search.activeFilters.title')"
-    class="tw:border-default tw:mx-3 tw:mb-2 tw:border-t tw:pt-2 tw:sm:mx-6 tw:sm:mb-5 tw:sm:pt-4"
+    class="border-default mx-3 mb-2 border-t pt-2 sm:mx-6 sm:mb-5 sm:pt-4"
   >
-    <div class="tw:mb-2.5 tw:hidden tw:items-center tw:sm:flex tw:gap-2 tw:text-muted">
-      <UIcon name="i-lucide-list-filter" class="tw:size-4" aria-hidden="true" />
-      <span class="tw:text-xs tw:font-semibold tw:tracking-wide">
+    <div class="mb-2.5 hidden items-center sm:flex gap-2 text-muted">
+      <UIcon name="i-lucide-list-filter" class="size-4" aria-hidden="true" />
+      <span class="text-xs font-semibold tracking-wide">
         {{ t("search.activeFilters.title") }}
       </span>
       <UBadge color="neutral" variant="soft" size="sm">{{
         activeFilters.length
       }}</UBadge>
     </div>
-    <ul class="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:gap-2 tw:p-0">
+    <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
       <li
         v-for="filter in activeFilters"
         :key="filter.id"
-        class="tw:flex tw:max-w-full tw:items-center tw:gap-1 tw:rounded-xl tw:border tw:border-[#ddc4eb] tw:bg-[#f8f2fb] tw:py-1 tw:pr-1 tw:pl-3 tw:text-sm tw:text-slate-800"
+        class="flex max-w-full items-center gap-1 rounded-xl border border-[#ddc4eb] bg-[#f8f2fb] py-1 pr-1 pl-3 text-sm text-slate-800"
       >
-        <span class="tw:min-w-0 tw:break-words tw:[overflow-wrap:anywhere]">
-          <span class="tw:text-slate-600"
+        <span class="min-w-0 break-words [overflow-wrap:anywhere]">
+          <span class="text-slate-600"
             >{{ filter.label
-            }}<span v-if="filter.operator" class="tw:ml-1">{{
+            }}<span v-if="filter.operator" class="ml-1">{{
               filter.operator
             }}</span
             >:</span
           >
-          <span class="tw:ml-1 tw:font-semibold">{{ filter.value }}</span>
-          <span v-for="link in filter.sourceLinks" :key="link.href ?? link.source" class="tw:mt-1 tw:block tw:text-xs">
-            <NuxtLink v-if="link.href" :to="link.href" :title="link.source" class="tw:text-home-link tw:underline tw:underline-offset-2 tw:hover:text-geocase-700">{{ t("datasetDetail.view") }} →</NuxtLink>
+          <span class="ml-1 font-semibold">{{ filter.value }}</span>
+          <span v-for="link in filter.sourceLinks" :key="link.href ?? link.source" class="mt-1 block text-xs">
+            <NuxtLink v-if="link.href" :to="link.href" :title="link.source" class="text-home-link underline underline-offset-2 hover:text-geocase-700">{{ t("datasetDetail.view") }} →</NuxtLink>
 
           </span>
         </span>
@@ -127,7 +127,7 @@ async function removeFilter(id) {
           color="neutral"
           variant="ghost"
           size="xs"
-          class="tw:shrink-0 tw:rounded-lg tw:text-slate-500 tw:hover:bg-[#efe2f6] tw:hover:text-slate-900"
+          class="shrink-0 rounded-lg text-slate-500 hover:bg-[#efe2f6] hover:text-slate-900"
           :aria-label="
             t('search.activeFilters.remove', { field: filter.label })
           "

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { skipLinkClass } from "@/utils/uiClasses";
 import AppLogo from "@/components/AppLogo.vue";
 import { computed } from "vue";
 import type { NuxtError } from "#app";
@@ -62,41 +63,41 @@ useHead(() => ({
 <template>
   <UApp :locale="uiLocale">
     <div
-      class="tw:flex tw:min-h-dvh tw:flex-col tw:bg-home-surface tw:font-[Nunito,sans-serif] tw:text-home-ink"
+      class="flex min-h-dvh flex-col bg-home-surface font-sans text-home-ink"
     >
       <a
         href="#main-content"
-        class="skip-link"
+        :class="skipLinkClass"
         @click.prevent="skipToContent"
         >{{ t("skipToContent") }}</a
       >
       <header
-        class="tw:border-b tw:border-home-accent/20 tw:bg-home-hero tw:text-white"
+        class="border-b border-home-accent/20 bg-home-hero text-white"
       >
         <div
-          class="tw:mx-auto tw:flex tw:min-h-18 tw:max-w-6xl tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3 tw:sm:px-8"
+          class="mx-auto flex min-h-18 max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8"
         >
           <a
             :href="localePath('/')"
             aria-label="GeoCASe"
-            class="tw:rounded-lg tw:font-serif tw:text-[1.75rem] tw:font-bold tw:tracking-[-0.055em] tw:no-underline tw:focus-visible:outline-home-accent"
+            class="rounded-lg font-serif text-[1.75rem] font-bold tracking-[-0.055em] no-underline focus-visible:outline-home-accent"
             @click.prevent="recover('/')"
           >
             <AppLogo />
           </a>
           <nav
             :aria-label="t('navigation')"
-            class="tw:flex tw:items-center tw:gap-1 tw:text-sm tw:font-bold"
+            class="flex items-center gap-1 text-sm font-bold"
           >
             <a
               :href="localePath('/')"
-              class="tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-xl tw:px-3 tw:text-home-hero-muted tw:no-underline tw:hover:bg-white/10 tw:hover:text-white tw:focus-visible:outline-home-accent"
+              class="inline-flex min-h-11 items-center rounded-xl px-3 text-home-hero-muted no-underline hover:bg-white/10 hover:text-white focus-visible:outline-home-accent"
               @click.prevent="recover('/')"
               >{{ t("home") }}</a
             >
             <a
               :href="localePath('/search')"
-              class="tw:inline-flex tw:min-h-11 tw:items-center tw:gap-2 tw:rounded-xl tw:bg-home-accent/15 tw:px-3 tw:text-home-accent tw:no-underline tw:hover:bg-home-accent/25 tw:focus-visible:outline-home-accent"
+              class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-home-accent/15 px-3 text-home-accent no-underline hover:bg-home-accent/25 focus-visible:outline-home-accent"
               @click.prevent="recover('/search')"
               ><UIcon name="i-lucide-search" aria-hidden="true" />{{
                 t("search")
@@ -109,35 +110,35 @@ useHead(() => ({
       <main
         id="main-content"
         tabindex="-1"
-        class="tw:mx-auto tw:w-full tw:max-w-6xl tw:flex-1 tw:px-5 tw:py-10 tw:sm:px-8 tw:sm:py-16"
+        class="mx-auto w-full max-w-6xl flex-1 scroll-mt-20 px-5 py-10 sm:px-8 sm:py-16"
       >
         <section
-          class="tw:grid tw:items-center tw:gap-10 tw:lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] tw:lg:gap-16"
+          class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16"
         >
           <div>
             <p
-              class="tw:mb-5 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:border tw:border-home-border tw:bg-white tw:px-3 tw:py-1.5 tw:text-xs tw:font-extrabold tw:tracking-widest tw:text-home-muted tw:uppercase"
+              class="mb-5 inline-flex items-center gap-2 rounded-full border border-home-border bg-white px-3 py-1.5 text-xs font-extrabold tracking-widest text-home-muted uppercase"
             >
               <span
-                class="tw:size-2 tw:rounded-full tw:bg-geocase"
+                class="size-2 rounded-full bg-geocase"
                 aria-hidden="true"
               />{{ t("error") }} {{ statusCode }}
             </p>
             <h1
-              class="tw:max-w-xl tw:text-[clamp(2.25rem,5vw,4rem)] tw:leading-[1.08] tw:font-bold tw:tracking-[-0.045em] tw:wrap-anywhere"
+              class="max-w-xl text-[clamp(2.25rem,5vw,4rem)] leading-[1.08] font-bold tracking-[-0.045em] wrap-anywhere"
             >
               {{ t(notFound ? "notFoundTitle" : "errorTitle") }}
             </h1>
             <p
-              class="tw:mt-5 tw:max-w-lg tw:text-base tw:leading-7 tw:text-home-muted tw:sm:text-lg tw:sm:leading-8"
+              class="mt-5 max-w-lg text-base leading-7 text-home-muted sm:text-lg sm:leading-8"
             >
               {{ t(notFound ? "notFoundDescription" : "errorDescription") }}
             </p>
-            <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+            <div class="mt-8 flex flex-wrap gap-3">
               <button
                 v-if="!notFound"
                 type="button"
-                class="tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:rounded-xl tw:bg-home-hero tw:px-5 tw:py-3 tw:font-bold tw:text-white tw:hover:bg-home-link"
+                class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-home-hero px-5 py-3 font-bold text-white hover:bg-home-link"
                 @click="reloadNuxtApp({ force: true })"
               >
                 <UIcon name="i-lucide-rotate-ccw" aria-hidden="true" />{{
@@ -146,7 +147,7 @@ useHead(() => ({
               </button>
               <a
                 :href="localePath('/search')"
-                class="tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:rounded-xl tw:bg-home-hero tw:px-5 tw:py-3 tw:font-bold tw:text-white tw:no-underline tw:hover:bg-home-link"
+                class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-home-hero px-5 py-3 font-bold text-white no-underline hover:bg-home-link"
                 @click.prevent="recover('/search')"
                 ><UIcon name="i-lucide-search" aria-hidden="true" />{{
                   t("search")
@@ -154,7 +155,7 @@ useHead(() => ({
               >
               <a
                 :href="localePath('/')"
-                class="tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-home-border tw:bg-white tw:px-5 tw:py-3 tw:font-bold tw:text-home-link tw:no-underline tw:hover:bg-home-hover"
+                class="inline-flex min-h-12 items-center gap-2 rounded-xl border border-home-border bg-white px-5 py-3 font-bold text-home-link no-underline hover:bg-home-hover"
                 @click.prevent="recover('/')"
                 ><UIcon name="i-lucide-house" aria-hidden="true" />{{
                   t("backHome")
@@ -163,68 +164,68 @@ useHead(() => ({
             </div>
           </div>
           <div
-            class="tw:relative tw:mx-auto tw:grid tw:aspect-square tw:w-full tw:max-w-80 tw:place-items-center tw:overflow-hidden tw:rounded-[2.5rem] tw:bg-home-banner tw:sm:max-w-96"
+            class="relative mx-auto grid aspect-square w-full max-w-80 place-items-center overflow-hidden rounded-[2.5rem] bg-home-banner sm:max-w-96"
             aria-hidden="true"
           >
             <div
-              class="tw:absolute tw:size-[85%] tw:rotate-[-20deg] tw:rounded-[42%] tw:border tw:border-home-link/15"
+              class="absolute size-[85%] rotate-[-20deg] rounded-[42%] border border-home-link/15"
             />
             <div
-              class="tw:absolute tw:size-[65%] tw:rotate-[15deg] tw:rounded-[45%] tw:border tw:border-home-link/20"
+              class="absolute size-[65%] rotate-[15deg] rounded-[45%] border border-home-link/20"
             />
             <div
-              class="tw:absolute tw:size-[45%] tw:rounded-full tw:bg-white/50"
+              class="absolute size-[45%] rounded-full bg-white/50"
             />
             <div
-              class="tw:relative tw:flex tw:flex-col tw:items-center tw:gap-2"
+              class="relative flex flex-col items-center gap-2"
             >
               <UIcon
                 :name="notFound ? 'i-lucide-compass' : 'i-lucide-unplug'"
-                class="tw:size-12 tw:text-home-link"
+                class="size-12 text-home-link"
               />
               <span
-                class="tw:font-serif tw:text-[clamp(5.5rem,16vw,9rem)] tw:leading-none tw:font-bold tw:tracking-[-0.07em] tw:text-home-ink"
+                class="font-serif text-[clamp(5.5rem,16vw,9rem)] leading-none font-bold tracking-[-0.07em] text-home-ink"
                 >{{ statusCode }}</span
               >
             </div>
             <span
-              class="tw:absolute tw:top-8 tw:right-10 tw:size-3 tw:rounded-full tw:bg-home-accent"
+              class="absolute top-8 right-10 size-3 rounded-full bg-home-accent"
             />
             <span
-              class="tw:absolute tw:bottom-10 tw:left-10 tw:size-2 tw:rounded-full tw:bg-home-link/40"
+              class="absolute bottom-10 left-10 size-2 rounded-full bg-home-link/40"
             />
           </div>
         </section>
 
         <section
-          class="tw:mt-12 tw:border-t tw:border-home-border tw:pt-8 tw:sm:mt-16"
+          class="mt-12 border-t border-home-border pt-8 sm:mt-16"
           :aria-label="t('continueExploring')"
         >
-          <h2 class="tw:mb-5 tw:text-lg tw:font-bold">
+          <h2 class="mb-5 text-lg font-bold">
             {{ t("continueExploring") }}
           </h2>
-          <div class="tw:grid tw:gap-3 tw:sm:grid-cols-3">
+          <div class="grid gap-3 sm:grid-cols-3">
             <a
               v-for="destination in destinations"
               :key="destination.path"
               :href="localePath(destination.path)"
-              class="tw:group tw:flex tw:items-start tw:gap-3 tw:rounded-2xl tw:border tw:border-home-border tw:bg-white tw:p-5 tw:text-home-ink tw:no-underline tw:transition-colors tw:hover:border-home-link/30 tw:hover:bg-home-hover"
+              class="group flex items-start gap-3 rounded-2xl border border-home-border bg-white p-5 text-home-ink no-underline transition-colors hover:border-home-link/30 hover:bg-home-hover"
               @click.prevent="recover(destination.path)"
             >
               <UIcon
                 :name="destination.icon"
-                class="tw:mt-0.5 tw:size-5 tw:shrink-0 tw:text-home-link"
+                class="mt-0.5 size-5 shrink-0 text-home-link"
                 aria-hidden="true"
               />
-              <div class="tw:min-w-0">
-                <h3 class="tw:font-bold">{{ t(destination.title) }}</h3>
-                <p class="tw:mt-1 tw:text-sm tw:leading-6 tw:text-home-muted">
+              <div class="min-w-0">
+                <h3 class="font-bold">{{ t(destination.title) }}</h3>
+                <p class="mt-1 text-sm leading-6 text-home-muted">
                   {{ t(destination.description) }}
                 </p>
               </div>
               <UIcon
                 name="i-lucide-arrow-up-right"
-                class="tw:ml-auto tw:mt-0.5 tw:size-4 tw:shrink-0 tw:text-home-muted"
+                class="ml-auto mt-0.5 size-4 shrink-0 text-home-muted"
                 aria-hidden="true"
               />
             </a>
@@ -232,7 +233,7 @@ useHead(() => ({
         </section>
       </main>
       <footer
-        class="tw:border-t tw:border-home-border tw:px-5 tw:py-5 tw:text-center tw:text-sm tw:text-home-muted"
+        class="border-t border-home-border px-5 py-5 text-center text-sm text-home-muted"
       >
         GeoCASe · {{ t("footer") }}
       </footer>

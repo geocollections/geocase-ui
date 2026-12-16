@@ -2,15 +2,14 @@
   <div ref="root">
     <div
       :id="mapId"
-      :style="{
-        height: `${height}`,
-      }"
+      :class="heightClass"
+      class="[&_.leaflet-popup-close-button]:min-h-6 [&_.leaflet-popup-close-button]:min-w-6"
     ></div>
-    <details v-if="markers.length" class="tw:bg-default tw:p-3">
-      <summary class="tw:cursor-pointer tw:py-2 tw:font-semibold">
+    <details v-if="markers.length" class="bg-default p-3">
+      <summary class="cursor-pointer py-2 font-semibold">
         {{ $t("a11y.mapLocations") }}
       </summary>
-      <p role="status" class="tw:my-2 tw:text-sm">
+      <p role="status" class="my-2 text-sm">
         {{
           $t("a11y.locationRange", {
             start: locationPage * 20 + 1,
@@ -19,7 +18,7 @@
           })
         }}
       </p>
-      <ul class="tw:space-y-1">
+      <ul class="space-y-1">
         <li
           v-for="(marker, index) in markers.slice(
             locationPage * 20,
@@ -29,14 +28,14 @@
         >
           <button
             type="button"
-            class="tw:min-h-11 tw:w-full tw:rounded tw:px-3 tw:py-2 tw:text-left tw:text-primary tw:underline"
+            class="min-h-11 w-full rounded px-3 py-2 text-left text-primary underline"
             @click="activateLocation(marker, $event)"
           >
             {{ $t("a11y.openLocation", { name: marker.options.title }) }}
           </button>
         </li>
       </ul>
-      <div v-if="markers.length > 20" class="tw:mt-3 tw:flex tw:gap-3">
+      <div v-if="markers.length > 20" class="mt-3 flex gap-3">
         <UButton
           :label="$t('a11y.previousLocations')"
           :disabled="locationPage === 0"
@@ -53,6 +52,7 @@
 </template>
 
 <script setup>
+import { countryCountClass } from "@/utils/uiClasses";
 import * as L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
 import "leaflet/dist/leaflet.css";
@@ -74,9 +74,9 @@ const props = defineProps({
     type: String,
     default: "map",
   },
-  height: {
+  heightClass: {
     type: String,
-    default: "500px",
+    default: "h-125",
   },
   open: {
     type: Boolean,
@@ -124,8 +124,8 @@ let popupTrigger = null;
 let markerLayer = null;
 let locationCountMarkers = [];
 const markerIcon = L.divIcon({
-  html: "<i class='v-icon notranslate fas fa-circle theme--light text-primary searchMap-marker-icon' style='font-size: 0.75rem; opacity: 0.5;'/>",
-  className: "map-marker",
+  html: "<i class='v-icon notranslate fas fa-circle theme--light text-primary searchMap-marker-icon text-xs! opacity-50'/>",
+  className: "flex! items-center justify-center focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!",
   iconSize: [24, 24],
   iconAnchor: [12, 12],
 });
@@ -405,7 +405,7 @@ function locationMarkerIcon(count) {
   if (!map || map.getZoom() < 7) return markerIcon;
   return L.divIcon({
     html: `<span>${Number(count).toLocaleString()}</span>`,
-    className: "map-count-icon map-country-count",
+    className: "map-count-icon " + countryCountClass,
     iconSize: [40, 40],
     iconAnchor: [20, 20],
   });
@@ -451,19 +451,18 @@ function handleGroupedMarkerClick(item) {
 
 function bindLocationPopup(marker, item) {
   const container = document.createElement("div");
-  container.style.cssText = "min-width:240px;max-width:320px";
+  container.className = "min-w-60 max-w-80";
   const heading = document.createElement("strong");
   heading.textContent = `${item.locality || `${item.latitude}, ${item.longitude}`} (${item.mapCount})`;
   container.append(heading);
   const list = document.createElement("div");
-  list.style.cssText = "max-height:240px;overflow:auto;margin-top:8px";
+  list.className = "mt-2 max-h-60 overflow-auto";
   list.setAttribute("aria-live", "polite");
   container.append(list);
   const next = document.createElement("button");
   next.type = "button";
   next.textContent = t("detail.showMore");
-  next.style.cssText =
-    "margin-top:8px;text-decoration:underline;cursor:pointer";
+  next.className = "mt-2 cursor-pointer underline";
   container.append(next);
   // Dataset popups use their loaded records and do not need search state.
 
@@ -509,8 +508,7 @@ function bindLocationPopup(marker, item) {
             ...(route.params.locale ? { locale: route.params.locale } : {}),
           },
         }).href;
-        link.style.cssText =
-          "display:block;padding:8px 0;border-bottom:1px solid #ddd";
+        link.className = "block border-b border-[#ddd] py-2";
         list.append(link);
       }
       loaded = true;
@@ -562,8 +560,8 @@ function setMarkers(localities) {
             [Number(item.latitude), Number(item.longitude)],
             {
               icon: L.divIcon({
-                html: `<span class="tw:leading-none tw:whitespace-nowrap">${formatMapCount(item.mapCount)}</span>`,
-                className: "map-count-icon map-country-count",
+                html: `<span class="leading-none whitespace-nowrap">${formatMapCount(item.mapCount)}</span>`,
+                className: "map-count-icon " + countryCountClass,
                 iconSize: [radius * 2, radius * 2],
                 iconAnchor: [radius, radius],
               }),

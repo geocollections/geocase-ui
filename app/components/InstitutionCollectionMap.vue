@@ -1,4 +1,5 @@
 <script setup>
+import { countryCountClass, institutionDotClass } from "@/utils/uiClasses";
 import * as L from "leaflet";
 import { useRouter } from "#imports";
 import "leaflet/dist/leaflet.css";
@@ -68,7 +69,7 @@ function updatePoints() {
       }).addTo(collectionLayer);
     }
     const content = document.createElement("span");
-    content.className = "tw:leading-none tw:whitespace-nowrap";
+    content.className = "leading-none whitespace-nowrap";
     content.textContent =
       point.count >= 1_000_000
         ? `${(point.count / 1_000_000).toFixed(1)}M`
@@ -80,7 +81,7 @@ function updatePoints() {
     const countryMarker = L.marker(position, {
       title: `${point.country}: ${point.count}`,
       icon: L.divIcon({
-        className: "map-country-count",
+        className: countryCountClass,
         html: content.outerHTML,
         iconSize: [radius * 2, radius * 2],
         iconAnchor: [radius - offset.x, radius - offset.y],
@@ -122,8 +123,8 @@ onMounted(() => {
     title: props.institution.name,
     zIndexOffset: 1000,
     icon: L.divIcon({
-      className: "institution-location-marker",
-      html: '<span class="institution-location-dot tw:size-9">●</span>',
+      className: "focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!",
+      html: '<span class="' + institutionDotClass + ' size-9">●</span>',
       iconSize: [36, 36],
       iconAnchor: [18, 18],
       popupAnchor: [0, -18],
@@ -152,7 +153,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="detail-map">
-    <div class="tw:flex tw:flex-wrap tw:gap-2 tw:bg-home-surface tw:p-3">
+    <div class="flex flex-wrap gap-2 bg-home-surface p-3">
       <UButton
         color="neutral"
         variant="outline"
@@ -173,7 +174,13 @@ onBeforeUnmount(() => {
       role="region"
       :aria-label="label"
       :data-country-markers="pointCount"
-      class="tw:h-112 tw:w-full tw:sm:h-128"
+      class="
+        h-112 w-full sm:h-128
+        leaflet-control:overflow-hidden leaflet-control:rounded-lg! leaflet-control:border! leaflet-control:border-slate-300! leaflet-control:bg-white leaflet-control:shadow-lg!
+        leaflet-action:size-10! leaflet-action:bg-white! leaflet-action:leading-10! leaflet-action:text-slate-900! leaflet-action:hover:bg-slate-100!
+        leaflet-action:focus-visible:outline-2! leaflet-action:focus-visible:-outline-offset-3 leaflet-action:focus-visible:outline-slate-900!
+        [&_.leaflet-popup-close-button]:min-h-6 [&_.leaflet-popup-close-button]:min-w-6
+      "
     />
   </div>
 </template>

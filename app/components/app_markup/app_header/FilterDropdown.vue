@@ -26,16 +26,16 @@ function toggleFilter(filter: string){
         :trailing-icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
         color="neutral"
         variant="ghost"
-        :ui="{ label: 'tw:font-bold' }"
-        class="tw:text-highlighted tw:min-w-0 tw:flex-1 tw:justify-between tw:px-0 tw:font-bold tw:hover:bg-transparent tw:active:bg-transparent tw:w-full"
+        :ui="{ label: 'font-bold' }"
+        class="text-highlighted min-w-0 flex-1 justify-between px-0 font-bold hover:bg-transparent active:bg-transparent w-full"
         @click="open = !open"
         />
-        <div v-if="open" class="tw:space-y-2 tw:pt-3 tw:pb-1">
+        <div v-if="open" class="space-y-2 pt-3 pb-1">
             <UCheckbox v-for="{key, doc_count: count} in rows"
                 :key="key"
                 :model-value="filters.has(key)"
                 :label="`${key} (${count.toLocaleString(undefined)})`"
-                :ui="{ label: 'tw:text-highlighted' }"
+                :ui="{ label: 'text-highlighted' }"
                 @update:model-value="toggleFilter(key)"
             />
             <UButton
@@ -44,7 +44,7 @@ function toggleFilter(filter: string){
               :icon="showMore ? 'i-lucide-minus' : 'i-lucide-plus'"
               color="neutral"
               variant="link"
-              class="tw:text-highlighted tw:font-semibold"
+              class="text-highlighted font-semibold"
               @click="showMore = !showMore"
             />
         </div>

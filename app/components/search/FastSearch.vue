@@ -74,20 +74,20 @@ async function submitSearch() {
 
 <template>
   <div
-    class="tw:flex tw:w-full"
+    class="flex w-full"
     :class="[
-      inAppHeader ? 'tw:px-4' : 'tw:py-6',
-      hero ? 'tw:justify-start' : 'tw:justify-center',
+      inAppHeader ? 'px-4' : 'py-6',
+      hero ? 'justify-start' : 'justify-center',
     ]"
   >
     <form
-      class="tw:w-full"
+      class="w-full"
       :class="
         hero
-          ? 'tw:max-w-135 tw:overflow-hidden tw:rounded-2xl'
+          ? 'max-w-135 overflow-hidden rounded-2xl'
           : inAppHeader
-            ? 'tw:max-w-none'
-            : 'tw:px-2 tw:sm:max-w-3/4 tw:md:max-w-5/12 tw:lg:max-w-1/3'
+            ? 'max-w-none'
+            : 'px-2 sm:max-w-3/4 md:max-w-5/12 lg:max-w-1/3'
       "
       role="search"
       @submit.prevent="submitSearch"
@@ -102,18 +102,18 @@ async function submitSearch() {
         color="neutral"
         variant="outline"
         :size="inAppHeader ? 'md' : 'xl'"
-        class="tw:w-full tw:font-semibold"
+        class="w-full font-semibold"
         :ui="{
           base: hero
-            ? 'tw:min-h-14 tw:rounded-2xl tw:bg-white tw:text-base tw:text-slate-950 tw:ring-white/70'
+            ? 'min-h-14 rounded-2xl bg-white text-base text-slate-950 ring-white/70'
             : inAppHeader
-              ? 'tw:bg-white tw:text-base tw:text-slate-950'
-              : 'tw:min-h-15 tw:bg-white tw:text-xl tw:text-slate-950',
-          trailing: hero ? 'tw:pe-2' : 'tw:pe-1',
+              ? 'bg-white text-base text-slate-950'
+              : 'min-h-15 bg-white text-xl text-slate-950',
+          trailing: hero ? 'pe-2' : 'pe-1',
         }"
       >
         <template #trailing>
-          <div class="tw:flex tw:items-center tw:gap-1">
+          <div class="flex items-center gap-1">
             <UButton
               v-if="!inAppHeader"
               type="button"
@@ -121,7 +121,7 @@ async function submitSearch() {
               color="neutral"
               variant="ghost"
               size="lg"
-              :class="hero ? 'tw:rounded-2xl' : undefined"
+              :class="hero ? 'rounded-2xl' : undefined"
               :aria-label="t('searchHelp.title')"
               @click="showHelp = true"
             />
@@ -135,7 +135,7 @@ async function submitSearch() {
               :aria-label="t('frontPage.quickSearch')"
               :class="
                 hero
-                  ? 'tw:rounded-2xl tw:bg-black tw:text-white tw:hover:bg-neutral-800'
+                  ? 'rounded-2xl bg-black text-white hover:bg-neutral-800'
                   : undefined
               "
             />

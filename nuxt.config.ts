@@ -15,7 +15,7 @@ export default defineNuxtConfig({
       none: { provider: "none" },
     },
   },
-  ui: { theme: { prefix: "tw" }, colorMode: false, fonts: false },
+  ui: { colorMode: false, fonts: false },
   components: [{ path: "~/components", pathPrefix: false }],
   css: [
     "vuetify/styles",

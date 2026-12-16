@@ -9,28 +9,28 @@ export const navigationVisibility: Record<
 > = {
   "/": { header: "", drawer: "" },
   "/search": {
-    header: "tw:hidden tw:min-[600px]:inline-flex",
-    drawer: "tw:min-[600px]:hidden",
+    header: "hidden min-[600px]:inline-flex",
+    drawer: "min-[600px]:hidden",
   },
   "/help": {
-    header: "tw:hidden tw:min-[900px]:inline-flex",
-    drawer: "tw:min-[900px]:hidden",
+    header: "hidden min-[900px]:inline-flex",
+    drawer: "min-[900px]:hidden",
   },
   "/about": {
-    header: "tw:hidden tw:min-[900px]:inline-flex",
-    drawer: "tw:min-[900px]:hidden",
+    header: "hidden min-[900px]:inline-flex",
+    drawer: "min-[900px]:hidden",
   },
   "/access": {
-    header: "tw:hidden tw:min-[900px]:inline-flex",
-    drawer: "tw:min-[900px]:hidden",
+    header: "hidden min-[900px]:inline-flex",
+    drawer: "min-[900px]:hidden",
   },
   "/dataset": {
-    header: "tw:hidden tw:min-[1100px]:inline-flex",
-    drawer: "tw:min-[1100px]:hidden",
+    header: "hidden min-[1100px]:inline-flex",
+    drawer: "min-[1100px]:hidden",
   },
   "/institution": {
-    header: "tw:hidden tw:min-[900px]:inline-flex",
-    drawer: "tw:min-[900px]:hidden",
+    header: "hidden min-[900px]:inline-flex",
+    drawer: "min-[900px]:hidden",
   },
 };
 

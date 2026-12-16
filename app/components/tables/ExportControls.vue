@@ -107,11 +107,11 @@ const exportItems = computed(() => [
 </script>
 
 <template>
-  <div class="tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:gap-2">
+  <div class="flex max-w-full flex-wrap items-center gap-2">
     <UDropdownMenu
       :items="exportItems"
       :content="{ align: 'end', side: 'bottom', sideOffset: 8 }"
-      :ui="{ content: 'tw:z-[5000]' }"
+      :ui="{ content: 'z-[5000]' }"
     >
       <UButton
         icon="i-lucide-file-output"
@@ -124,7 +124,7 @@ const exportItems = computed(() => [
         :title="t('search.table.tooltipExport')"
       />
     </UDropdownMenu>
-    <span v-if="busy" role="status" class="tw:text-sm">
+    <span v-if="busy" role="status" class="text-sm">
       {{ t('search.export.progress', { loaded: loaded.toLocaleString(), total: total.toLocaleString() }) }}
     </span>
     <UButton
@@ -134,7 +134,7 @@ const exportItems = computed(() => [
       color="neutral"
       @click="controller?.abort()"
     />
-    <span v-if="error" role="alert" class="tw:text-sm tw:text-error">
+    <span v-if="error" role="alert" class="text-sm text-error">
       {{ t('search.export.downloadFailed') }}
     </span>
   </div>

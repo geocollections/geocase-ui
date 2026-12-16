@@ -1,19 +1,18 @@
 <template>
-  <div ref="wrapper" class="front-map" @keydown.esc="deactivateMap">
-    <div ref="container" class="map-canvas" :class="{ 'map-inactive': !active }" />
+  <div ref="wrapper" class="relative size-full min-h-80" @keydown.esc="deactivateMap">
+    <div ref="container" class="map-canvas size-full min-h-80 popup-panel:p-0!" :class="{ 'map-inactive pointer-events-none': !active }" />
     <button
       v-if="!active"
       type="button"
-      class="map-activate"
+      class="absolute inset-0 z-2 flex cursor-pointer touch-pan-y items-end justify-center p-6 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-geocase-600"
       @click="activateMap"
     >
-      <span>{{ $t("frontPage.map.activate") }}</span>
+      <span class="rounded-full bg-white px-4 py-2.5 font-semibold text-home-ink shadow-[0_2px_12px_#0002]">{{ $t("frontPage.map.activate") }}</span>
     </button>
     <Teleport v-if="popupTarget && activePopupData.id" :to="popupTarget">
       <MglPopupWrapper
         :active-popup-data="activePopupData"
         :map-results="frontpage.mapResults"
-        :popup-max-width="popupMaxWidth"
         @clicked:searchButton="loadSpecimens"
       />
     </Teleport>
@@ -31,9 +30,8 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { shallowRef, ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { shallowRef, ref, onMounted, onBeforeUnmount } from "vue";
 import { useFrontpageStore } from "@/stores/frontpage";
-import { useDesktopLayout } from "@/composables/useDesktopLayout";
 import MglPopupWrapper from "./MglPopupWrapper.vue";
 const frontpage = useFrontpageStore();
 const container = ref(null);
@@ -54,8 +52,6 @@ const handleOutsidePointer = (event) => {
 };
 const popupTarget = shallowRef(null);
 const activePopupData = ref({ id: null, locality: "", lat: null, lng: null });
-const { isDesktop } = useDesktopLayout();
-const popupMaxWidth = computed(() => (isDesktop.value ? "400px" : "250px"));
 let map, popup, resizeObserver, resizeFrame;
 const showLocality = (event) => {
   if (!active.value) return;
@@ -71,7 +67,7 @@ const showLocality = (event) => {
     lat: data.latitude,
     lng: data.longitude,
   };
-  popup.setLngLat(coordinates).setMaxWidth(popupMaxWidth.value).addTo(map);
+  popup.setLngLat(coordinates).addTo(map);
 };
 const loadSpecimens = () =>
   frontpage.getLocalitySpecimens(activePopupData.value);
@@ -92,6 +88,7 @@ onMounted(() => {
   map.addControl(new ScaleControl(), "bottom-left");
   popupTarget.value = document.createElement("div");
   popup = new Popup({
+    maxWidth: "none",
     closeOnClick: false,
     focusAfterOpen: false,
   }).setDOMContent(popupTarget.value);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mobileTouchClass } from "@/utils/uiClasses";
 import { computed, ref, watch } from "vue";
 import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -231,38 +232,38 @@ defineExpose({ updateSearchParamDebounced });
 </script>
 
 <template>
-  <div class="mobile-touch-controls tw:bg-muted/30 tw:min-h-full tw:p-3 tw:sm:p-5">
+  <div :class="mobileTouchClass" class="bg-muted/30 min-h-full p-3 sm:p-5">
     <ScrollToTop />
     <SearchFiltersToolbar />
 
     <UCard
       variant="outline"
-      class="tw:overflow-hidden"
-      :ui="{ body: 'tw:p-0 tw:sm:p-0' }"
+      class="overflow-hidden"
+      :ui="{ body: 'p-0 sm:p-0' }"
     >
       <header
-        class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-3 tw:sm:gap-4 tw:sm:px-6 tw:sm:py-5"
+        class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5"
       >
         <div aria-live="polite">
           <h1
-            class="tw:text-highlighted tw:text-lg tw:font-bold tw:tracking-tight tw:sm:text-3xl"
+            class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl"
           >
             {{ responseResultsCount.toLocaleString() }}
             {{ $t("search.recordsFound", responseResultsCount) }}
           </h1>
           <p
             v-if="tab === 1"
-            class="tw:mt-2 tw:flex tw:items-center tw:gap-2 tw:text-sm tw:text-muted"
+            class="mt-2 flex items-center gap-2 text-sm text-muted"
           >
             <UIcon
               name="i-lucide-images"
-              class="tw:size-4 tw:shrink-0"
+              class="size-4 shrink-0"
               aria-hidden="true"
             />
             {{ $t("search.imagesOnlyNotice") }}
           </p>
         </div>
-        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <div>
             <UButton
               icon="i-lucide-link"
@@ -271,12 +272,12 @@ defineExpose({ updateSearchParamDebounced });
               :aria-label="t('search.copySearchLink')"
               :loading="copyingLink"
               @click="copySearchLink"
-            ><span class="tw:hidden tw:sm:inline">{{ t("search.copySearchLink") }}</span></UButton>
+            ><span class="hidden sm:inline">{{ t("search.copySearchLink") }}</span></UButton>
             <p
               v-if="copyLinkStatus"
               role="status"
               aria-live="polite"
-              class="tw:mt-1 tw:text-xs tw:text-muted"
+              class="mt-1 text-xs text-muted"
             >
               {{ copyLinkStatus ? t(copyLinkStatus) : "" }}
             </p>
@@ -290,9 +291,9 @@ defineExpose({ updateSearchParamDebounced });
       <SearchMapWrapper />
 
       <div
-        class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:border-default tw:px-4 tw:py-3 tw:sm:px-6"
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-default px-4 py-3 sm:px-6"
       >
-        <h2 class="tw:sr-only tw:text-base tw:font-semibold tw:sm:not-sr-only">
+        <h2 class="sr-only text-base font-semibold sm:not-sr-only">
           {{ $t("search.layout.results") }}
         </h2>
         <UTabs
@@ -302,7 +303,7 @@ defineExpose({ updateSearchParamDebounced });
           size="sm"
           color="neutral"
           variant="pill"
-          :ui="{ trigger: 'tw:min-h-11 tw:data-[state=active]:text-white! tw:lg:min-h-0' }"
+          :ui="{ trigger: 'min-h-11 data-[state=active]:text-white! lg:min-h-0' }"
         />
       </div>
 
@@ -312,7 +313,7 @@ defineExpose({ updateSearchParamDebounced });
         color="error"
         variant="soft"
         icon="i-lucide-circle-alert"
-        class="tw:mx-4 tw:mb-4 tw:sm:mx-6"
+        class="mx-4 mb-4 sm:mx-6"
         :title="$t('search.loadError')"
         :description="
           responseResults.length ? $t('search.staleResults') : undefined
@@ -378,7 +379,7 @@ defineExpose({ updateSearchParamDebounced });
         :results="responseResults"
         :page="page"
         :number-of-results="responseResultsCount"
-        class="tw:border-t tw:border-default tw:px-4 tw:py-3"
+        class="border-t border-default px-4 py-3"
         @update:paginate-by="updatePaginateBy($event)"
         @update:page="updatePage($event)"
       />

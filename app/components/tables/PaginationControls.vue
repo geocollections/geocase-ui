@@ -82,24 +82,24 @@ function changeRowsPerPage(value: unknown) {
 <template>
   <nav
     :aria-label="$t('a11y.pagination')"
-    class="tw:flex tw:min-h-full tw:flex-wrap tw:items-center tw:justify-around tw:gap-2 tw:sm:mr-3"
+    class="flex min-h-full flex-wrap items-center justify-around gap-2 sm:mr-3"
   >
-    <div class="tw:flex tw:items-center tw:gap-3 tw:sm:ml-auto tw:sm:mr-7">
-      <span class="tw:hidden tw:whitespace-nowrap tw:text-xs tw:sm:inline">
+    <div class="flex items-center gap-3 sm:ml-auto sm:mr-7">
+      <span class="hidden whitespace-nowrap text-xs sm:inline">
         {{ itemsPerPageText }}
       </span>
       <USelect
         :model-value="options.itemsPerPage"
         :items="itemsPerPageOptions"
         size="sm"
-        class="tw:w-24 tw:text-xs"
-        :ui="{ content: 'tw:z-[5000]' }"
+        class="w-24 text-xs"
+        :ui="{ content: 'z-[5000]' }"
         :aria-label="itemsPerPageText"
         @update:model-value="changeRowsPerPage"
       />
     </div>
 
-    <div class="tw:my-1 tw:flex tw:items-center tw:justify-end">
+    <div class="my-1 flex items-center justify-end">
       <UButton
         icon="i-lucide-chevrons-left"
         color="neutral"
@@ -120,7 +120,7 @@ function changeRowsPerPage(value: unknown) {
       <UPopover
         v-model:open="isPagePickerOpen"
         :content="{ side: 'bottom', sideOffset: 8 }"
-        :ui="{ content: 'tw:z-[5000] tw:p-2' }"
+        :ui="{ content: 'z-[5000] p-2' }"
       >
         <UButton
           :id="selectPageId"
@@ -128,15 +128,15 @@ function changeRowsPerPage(value: unknown) {
           color="neutral"
           variant="ghost"
           size="sm"
-          class="tw:whitespace-nowrap tw:text-xs"
+          class="whitespace-nowrap text-xs"
         />
 
         <template #content>
           <form
-            class="tw:flex tw:items-center tw:gap-2"
+            class="flex items-center gap-2"
             @submit.prevent="selectPage"
           >
-            <label :for="`${selectPageId}-input`" class="tw:whitespace-nowrap tw:text-xs">
+            <label :for="`${selectPageId}-input`" class="whitespace-nowrap text-xs">
               {{ goToText }}
             </label>
             <UInput
@@ -146,7 +146,7 @@ function changeRowsPerPage(value: unknown) {
               :min="1"
               :max="pagination.pageCount"
               size="sm"
-              class="tw:w-20 tw:text-xs"
+              class="w-20 text-xs"
               autofocus
             />
             <UButton
