@@ -504,21 +504,6 @@ describe("material subtype and geological age", () => {
     ).toBe(false);
   });
 
-  it("exports only records with age when the flag is active", async () => {
-    const store = useSearchStore();
-    store.updateSearchField({ id: "has_age", value: "true" });
-    axios.get.mockResolvedValueOnce({ data: { response: { docs: [], numFound: 0 } } });
-    const batches = SearchService.exportRecords({
-      page: 1, paginateBy: 25, sortBy: [], sortDesc: [],
-      search: store.search, searchIds: store.searchIds,
-    }, ["unitid"]);
-    await batches.next();
-    const url = new URL(axios.get.mock.calls[0][0], "http://localhost");
-    expect(url.searchParams.getAll("fq")).toEqual(["lower_value:[* TO *] OR upper_value:[* TO *]"]);
-    store.resetSearch();
-    expect(store.search.has_age.value).toBeNull();
-  });
-
   it("defaults to My, accepts zero, and resets age fields", async () => {
     const store = useSearchStore();
     store.updateSearchField({ id: "age_min", value: "0" });

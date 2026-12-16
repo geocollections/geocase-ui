@@ -444,13 +444,11 @@ function buildSearchFieldsQuery(
     encodedData.push(
       ...filters.map((filter) => `fq=${encodeURIComponent(filter)}`),
     );
-  } else if (search.has_age?.value === "true") {
-    encodedData.push(`fq=${encodeURIComponent("lower_value:[* TO *] OR upper_value:[* TO *]")}`);
   }
 
   searchIds.forEach((id) => {
     const searchField = search[id];
-    if (!searchField || searchField.type === "age" || id === "has_age") return;
+    if (!searchField || searchField.type === "age") return;
     let name = searchField.id;
     const type = searchField.type;
     const lookUpType = searchField.lookUpType;

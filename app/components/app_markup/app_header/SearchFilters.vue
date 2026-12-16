@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { buildSearchQuery } from "#shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields } from "#shared/utils/searchQuery";
 import { useI18n } from "vue-i18n";
-import { useSearchFilters } from "@/composables/useSearchFilters";
 import { opensearchSearch } from "@/services/SearchService";
 import { inputFilters, useQueryStore, filters, type FilterField, type ageFilters } from "@/stores/query";
 import { debounce }  from "lodash";
 
 const { t } = useI18n();
-const {
-  store,
-  fields,
-  updateValue,
-} = useSearchFilters();
 
 const queryStore = useQueryStore();
 const { resetFilters } = queryStore;
@@ -214,9 +208,9 @@ watch(() => route.query, async (query) => {
 
 
       <UCheckbox
-        v-for="id in store.searchSingleCheckboxIds"
+        v-for="id in checkboxFields"
         :key="id"
-        :model-value="fields[id]?.value === 'true'"
+        :model-value="route.query[id] === 'true'"
         :label="t(`search.drawer.${id}`)"
         :description="
           id === 'has_image' ? t('search.drawer.imageFilterHint') : undefined
@@ -224,7 +218,7 @@ watch(() => route.query, async (query) => {
         color="neutral"
         class="search-filter-checkbox"
         :ui="{ label: 'tw:text-highlighted tw:font-semibold' }"
-        @update:model-value="updateValue(id, $event === true ? 'true' : null)"
+        @update:model-value="updateQuery({ [id]: $event === true ? 'true' : null })"
       />
     </div>
   </div>

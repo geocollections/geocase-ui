@@ -67,7 +67,11 @@ const activeFilters = computed(() =>
         })
       : [];
     return [{ id, label, value: displayValue, operator, sourceLinks }];
-  }),
+  }).concat(route.query.has_age === "true" ? [{
+    id: "has_age",
+    label: t("search.table.has_age"),
+    value: t("search.activeFilters.yes"),
+  }] : []),
 );
 
 async function removeFilter(id) {
