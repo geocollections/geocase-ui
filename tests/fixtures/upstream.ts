@@ -12,8 +12,8 @@ const server = createServer((request, response) => {
         "content-type": "application/json",
       });
       const group = data.aggs?.grouped;
-      if (group?.geohex_grid || group?.terms?.field === "country_code") {
-        const key = group.geohex_grid ? latLngToCell(59, 24, group.geohex_grid.precision) : "EE";
+      if (group?.geohex_grid || group?.terms?.field === "country.keyword") {
+        const key = group.geohex_grid ? latLngToCell(59, 24, group.geohex_grid.precision) : "Estonia";
         response.end(JSON.stringify({
           timed_out: false,
           _shards: { failed: 0 },
