@@ -94,7 +94,9 @@ test.beforeEach(async ({ page }) => {
   await page.route(searchEndpoint, (route) => {
     const { aggs } = route.request().postDataJSON();
     const aggregations = Object.fromEntries(Object.entries(aggs).map(([field, aggregation]) => {
-      const key = specimen[field as keyof typeof specimen];
+      // OpenSearch returns the aggregation name, but _source contains only the base field.
+      const sourceField = field.replace(/\.keyword$/, "");
+      const key = specimen[sourceField as keyof typeof specimen];
       const buckets = typeof key === "string" ? [{ key, doc_count: 75 }] : [];
       return [field, Object.hasOwn(aggregation as object, "filter") ? { records: { buckets } } : { buckets }];
     }));

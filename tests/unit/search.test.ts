@@ -5,7 +5,7 @@ import { $fetch } from "ofetch";
 import { useSearchStore } from "@/stores/search";
 import { useDetailStore } from "@/stores/detail";
 import { useFrontpageStore } from "@/stores/frontpage";
-import SearchService from "@/services/SearchService";
+import SearchService, { opensearchSearch } from "@/services/SearchService";
 import i18n from "@/i18n";
 import queryMixin from "@/mixins/queryMixin";
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
@@ -16,6 +16,21 @@ beforeEach(() => {
   i18n.locale.value = "en";
 });
 describe("migrated search state and API contract", () => {
+  it("maps OpenSearch aggregation keys to plain dropdown and URL fields", async () => {
+    const country = { buckets: [{ key: "Estonia", doc_count: 3 }] };
+    const datasetowner = { records: { buckets: [{ key: "Museum", doc_count: 1 }] } };
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({
+      hits: { total: { value: 3 }, hits: [] },
+      aggregations: { "country.keyword": country, "datasetowner.keyword": datasetowner },
+    }));
+    try {
+      const { aggs } = await opensearchSearch({ size: 0 });
+      expect(aggs).toEqual({ country, datasetowner });
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it("retains old results on failure and clears the persistent error after retry", async () => {
     const store = useSearchStore();
     store.responseResults = [{ unitid: "previous" }];

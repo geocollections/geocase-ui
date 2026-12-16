@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { searchAreaFilter } from "#shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields } from "#shared/utils/searchQuery";
 import { useI18n } from "vue-i18n";
-import { useSearchFilters } from "@/composables/useSearchFilters";
 import { opensearchSearch } from "@/services/SearchService";
 import { inputFilters, useQueryStore, filters, type FilterField, type ageFilters } from "@/stores/query";
 import { debounce }  from "lodash";
 
 const { t } = useI18n();
-const {
-  store,
-  fields,
-  updateValue,
-} = useSearchFilters();
 
 const queryStore = useQueryStore();
 const { resetFilters } = queryStore;
@@ -62,49 +56,13 @@ const onInputUpdate = debounce(
   300,
 );
 
-const ageUpdate = debounce((value: string | number, field: (typeof ageFilters)[number]) => {
-  const query = {...route.query};
+function ageUpdate(value: string | number, field: (typeof ageFilters)[number]) {
   if (field === "age_unit") {
     age.value.age_unit = String(value);
   } else {
     age.value[field] = value === "" ? undefined : Number(value);
-    query["age_unit"] = age.value.age_unit;
   }
-
-  if (value !== "") {
-    query[field] = String(value);
-  } else {
-    delete query[field];
-  }
-
-  return router.replace({ path: route.path, query, hash: route.hash });
-}, 300);
-
-/**
- * mpeedo: do not touch this magic spaghetti unless something is broken
- */
-function buildSharedFilters() {
-  const out: unknown[] = [];
-  for (const key of inputFilters) {
-    const value = selectedInputFilters.value[key];
-    if (!value){
-      continue;
-    } 
-
-    const field = key === "stratigraphy" ? "stratigraphies" : key;
-    out.push({ wildcard: { [field]: { value: `${value}`, case_insensitive: true } } });
-  }
-  const { age_min, age_max, age_unit } = age.value;
-  if (age_min != null){
-    out.push({ range: { upper_value: { gte: age_min } } });
-  } 
-  if (age_max != null){
-    out.push({ range: { lower_value: { lte: age_max } } });
-  } 
-  if (age_min != null || age_max != null){
-    out.push({ term: { unit_of_measurement: age_unit } });
-  } 
-  return out;
+  updateQuery({ ...age.value });
 }
 
 /**
@@ -114,26 +72,24 @@ function buildSharedFilters() {
  * but the countries count shouldn't be filtered by the selected country)
  */
 function buildAggs() {
-  const shared = buildSharedFilters();
   const aggs: Record<string, unknown> = {};
   for (const field of filters) {
     const others = filters
       .filter((f) => f !== field && selectedFilters.value[f].size)
-      .map((f) => ({ terms: { [f]: [...selectedFilters.value[f]] } }));
-    const records = { terms: { field, min_doc_count: 0, size: 1000 } };
-    const conditions = [...others, ...shared];
-    aggs[field] = conditions.length
-      ? { filter: { bool: { filter: conditions } }, aggs: { records } }
+      .map((f) => ({ terms: { [`${f}.keyword`]: [...selectedFilters.value[f]] } }));
+    const records = { terms: { field: `${field}.keyword`, min_doc_count: 0, size: 1000 } };
+    aggs[`${field}.keyword`] = others.length
+      ? { filter: { bool: { filter: others } }, aggs: { records } }
       : records;
   }
   return aggs;
 }
 
 watch(() => route.query, async (query) => {
-  const area = searchAreaFilter(query.wkt);
   const results = await opensearchSearch({
     size: 0,
-    query: area ? { bool: { filter: [area] } } : undefined,
+    // Apply shared filters once. Each aggregation handles the other dropdowns.
+    query: buildSearchQuery({}, selectedInputFilters.value, query.wkt, query),
     aggs: buildAggs(),
   });
   if (route.query === query) aggs.value = results.aggs;
@@ -230,9 +186,9 @@ watch(() => route.query, async (query) => {
 
 
       <UCheckbox
-        v-for="id in store.searchSingleCheckboxIds"
+        v-for="id in checkboxFields"
         :key="id"
-        :model-value="fields[id]?.value === 'true'"
+        :model-value="route.query[id] === 'true'"
         :label="t(`search.drawer.${id}`)"
         :description="
           id === 'has_image' ? t('search.drawer.imageFilterHint') : undefined
@@ -240,7 +196,7 @@ watch(() => route.query, async (query) => {
         color="neutral"
         class="search-filter-checkbox"
         :ui="{ label: 'tw:text-highlighted tw:font-semibold' }"
-        @update:model-value="updateValue(id, $event === true ? 'true' : null)"
+        @update:model-value="updateQuery({ [id]: $event === true ? 'true' : null })"
       />
     </div>
   </div>

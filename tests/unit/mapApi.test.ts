@@ -42,34 +42,26 @@ function result(buckets: unknown[], after_key?: unknown) {
 }
 
 describe("map filters", () => {
-  it("uses exact terms, literal substrings, overlapping age ranges and scored free text", () => {
+  it("uses exact terms, literal substrings, checkboxes and scored free text", () => {
     const query = buildMapQuery({
       highertaxon: ['"A" "B"', "C"],
       locality: "x*?",
       q: '"rock"',
-      age_min: "0",
-      age_max: "20",
       has_map: "false",
     });
     expect(query.bool.must).toEqual([
-      { multi_match: { query: "rock", fields: ["*"], lenient: true } },
+      { query_string: { query: "*rock*", default_field: "*", analyze_wildcard: true, lenient: true } },
     ]);
     expect(query.bool.filter).toEqual([
       { terms: { "highertaxon.keyword": ["A", "B", "C"] } },
       { wildcard: { locality: { value: "*x\\*\\?*", case_insensitive: true } } },
-      { range: { upper_value: { gte: 0 } } },
-      { range: { lower_value: { lte: 20 } } },
-      { term: { unit_of_measurement: "My" } },
       { term: { has_map: false } },
     ]);
   });
 
-  it.each([{ age_min: "bad" }, { age_min: "3", age_max: "1" }, { has_image: "yes" }])(
-    "rejects invalid filters %j",
-    (params) => {
-      expect(() => buildMapQuery(params)).toThrow(expect.objectContaining({ statusCode: 400 }));
-    },
-  );
+  it("rejects invalid checkbox values", () => {
+    expect(() => buildMapQuery({ has_image: "yes" })).toThrow(expect.objectContaining({ statusCode: 400 }));
+  });
 });
 
 describe("vector tiles", () => {
@@ -80,13 +72,22 @@ describe("vector tiles", () => {
         { key: "EE", doc_count: 3 },
       ]),
     );
-    const bytes = await countries(request({ country: '"Estonia"' }));
+    const bytes = await countries(request({ country: '"Estonia"', has_map: "true" }));
     const { layers } = new VectorTile(new PbfReader(bytes));
     expect(layers.countries!.feature(0).properties).toMatchObject({ name: "Estonia", count: 5 });
     expect(fetchSearch.mock.calls[0]![1].body.query.bool.filter).toEqual([
-      { terms: { country: ["Estonia"] } },
+      { terms: { "country.keyword": ["Estonia"] } },
+      { term: { has_map: true } },
     ]);
     expect(setHeader).toHaveBeenCalledWith(expect.anything(), "Cache-Control", "no-store");
+  });
+
+  it("searches for partial terms when requesting filtered hex tiles", async () => {
+    fetchSearch.mockResolvedValue(result([]));
+    await hexes(request({ q: "ttu" }));
+    expect(fetchSearch.mock.calls[0]![1].body.query.bool.must).toEqual([
+      { query_string: { query: "*ttu*", default_field: "*", analyze_wildcard: true, lenient: true } },
+    ]);
   });
 
   it("encodes H3 counts and searches the whole world at zoom zero", async () => {

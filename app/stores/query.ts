@@ -1,4 +1,4 @@
-import { buildSearchQuery } from "../../shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields, checkboxFilterClauses } from "#shared/utils/searchQuery";
 import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
 
@@ -34,8 +34,7 @@ export const filterKeys: ReadonlySet<string> = new Set([
     ...inputFilters,
     ...ageFilters,
     "wkt",
-    "has_image",
-    "has_map",
+    ...checkboxFields,
 ]);
 
 export type FilterField = (typeof filters)[number];
@@ -70,8 +69,7 @@ export const useQueryStore = defineStore('query', () => {
     });
 
     const hasActiveFilters = computed(() => {
-        const hasAge = age.age_min != null || age.age_max != null
-
+        const hasRange = age.age_min != null || age.age_max != null
         const hasInput = Object.values(selectedInputFilters).some(
             value => value.trim() !== ''
         )
@@ -80,7 +78,7 @@ export const useQueryStore = defineStore('query', () => {
             values => values.size > 0
         )
 
-        return hasAge || hasInput || hasSelection
+        return hasRange || hasInput || hasSelection || checkboxFilterClauses(route.query).length > 0
     })
 
     const resetFilters = () => {
@@ -98,7 +96,7 @@ export const useQueryStore = defineStore('query', () => {
     };
 
     const searchQuery = computed(() =>
-        buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value)
+        buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value, route.query)
     );
 
     const readQueryParams = (urlQueryParams: LocationQuery) => {
@@ -134,7 +132,7 @@ export const useQueryStore = defineStore('query', () => {
 
             if (field === "age_unit") {
                 age[field] = queryParams;
-            } else if (Number.isFinite(Number(queryParams))) {
+            } else {
                 age[field] = Number(queryParams);
             }
         }

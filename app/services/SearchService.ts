@@ -1,4 +1,4 @@
-import type { FilterField } from "@/stores/query";
+import { filters, type FilterField } from "@/stores/query";
 import axios from "axios";
 import { parseSourceFilter, quoteFilterValue } from "@/utils/sourceFilters";
 import { cloneDeep } from "lodash";
@@ -61,6 +61,17 @@ type TermsClause = { terms: Record<string, string[]> };
 
 export type FilterBucket = { key: string; doc_count: number };
 type Buckets = { buckets: FilterBucket[] };
+type FilterAggregation = Buckets | { records: Buckets };
+type RawAggregations = Partial<Record<FilterField | `${FilterField}.keyword`, FilterAggregation>>;
+
+function filterAggregations(raw: RawAggregations) {
+  const aggs: Partial<Record<FilterField, FilterAggregation>> = {};
+  for (const field of filters) {
+    const aggregation = raw[`${field}.keyword`] ?? raw[field];
+    if (aggregation) aggs[field] = aggregation;
+  }
+  return aggs;
+}
 
 export async function opensearchSearch(
   body: {
@@ -82,7 +93,7 @@ export async function opensearchSearch(
 
   const result: {
     hits: { total: { value: number }; hits: { _source: Record<string, unknown> }[] };
-    aggregations?: Partial<Record<FilterField, Buckets | { records: Buckets }>>;
+    aggregations?: RawAggregations;
   } = await response.json();
   const hits = result.hits.hits;
 
@@ -98,7 +109,7 @@ export async function opensearchSearch(
         : [];
       return { ..._source, images };
     }),
-    aggs: result.aggregations,
+    aggs: result.aggregations && filterAggregations(result.aggregations),
   };
 }
 // TODO: Remove unused code

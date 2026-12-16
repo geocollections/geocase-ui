@@ -1,4 +1,4 @@
-import { buildSearchQuery, selectionFilters } from "../../shared/utils/searchQuery";
+import { ageFilterClauses, buildSearchQuery, checkboxFields, inputFilterClauses, selectionFilters } from "#shared/utils/searchQuery";
 
 type Params = Record<string, unknown>;
 type Clause = Record<string, unknown>;
@@ -62,7 +62,7 @@ export function buildCountryQuery(params: Params) {
     const raw = params[field];
     if (typeof raw === "string") inputs[field] = raw;
   }
-  return buildSearchQuery(selected, inputs, params.wkt);
+  return buildSearchQuery(selected, inputs, params.wkt, params);
 }
 
 function readText(value: unknown): string {
@@ -89,42 +89,10 @@ export function containsText(field: string, text: string) {
   return { wildcard: { [field]: { value, case_insensitive: true } } };
 }
 
-function readAge(params: Params, key: "age_min" | "age_max") {
-  const raw = readText(params[key]);
-  if (!raw) return;
-  const age = Number(raw);
-  if (!Number.isFinite(age)) {
-    throw createError({ statusCode: 400, statusMessage: `Invalid ${key}` });
-  }
-  return age;
-}
-
-function ageFilters(params: Params): Clause[] {
-  const min = readAge(params, "age_min");
-  const max = readAge(params, "age_max");
-  if (min === undefined && max === undefined) return [];
-  if (min !== undefined && max !== undefined && min > max) {
-    throw createError({ statusCode: 400, statusMessage: "age_min exceeds age_max" });
-  }
-
-  // Include any record whose age range overlaps the requested interval.
-  const filters: Clause[] = [];
-  if (min !== undefined) filters.push({ range: { upper_value: { gte: min } } });
-  if (max !== undefined) filters.push({ range: { lower_value: { lte: max } } });
-
-  // Only the default unit (millions of years) restricts the indexed unit.
-  const unit = readText(params.age_unit) || "My";
-  if (unit === "My") filters.push({ term: { unit_of_measurement: unit } });
-  return filters;
-}
-
-const keywordFields = new Set(["highertaxon", "datasetowner", "providername"]);
-
 export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) {
   const selected: Record<string, string[]> = {};
   for (const field of [...commonSelectionFields, "providername"]) {
-    const indexField = keywordFields.has(field) ? `${field}.keyword` : field;
-    selected[indexField] = readTerms(params[field]);
+    selected[field] = readTerms(params[field]);
   }
 
   const filter = [...extraFilters, ...selectionFilters(selected, params.wkt)];
@@ -133,9 +101,9 @@ export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) 
     const value = readText(params[field]);
     if (value) filter.push(containsText(field, value));
   }
-  filter.push(...ageFilters(params));
+  filter.push(...ageFilterClauses(params));
 
-  for (const field of ["has_image", "has_map"]) {
+  for (const field of checkboxFields) {
     const value = readText(params[field]);
     if (!value) continue;
     if (value !== "true" && value !== "false") {
@@ -144,8 +112,7 @@ export function buildMapQuery(params: Params = {}, extraFilters: Clause[] = []) 
     filter.push({ term: { [field]: value === "true" } });
   }
 
-  // Keep free text in the scoring context for point and hex searches.
-  const query = readText(params.q);
-  const must = query ? [{ multi_match: { query, fields: ["*"], lenient: true } }] : [];
+  // Match the table's quick search while retaining scoring for point records.
+  const must = inputFilterClauses({ q: readText(params.q) });
   return { bool: { must, filter } };
 }
