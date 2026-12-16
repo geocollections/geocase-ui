@@ -646,6 +646,7 @@
       "area_type": "Gebietstyp",
       "taxon_id_pbdb": "Taxon id PBDB",
       "has_map": "Hat Karte?",
+      "has_age": "Datensätze mit Altersangabe",
       "highertaxa": "Klasse",
       "datasourceurl": "URL der Datenquelle",
       "fullscientificname": "Name",

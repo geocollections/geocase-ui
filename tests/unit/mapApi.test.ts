@@ -3,7 +3,8 @@ import { createError, type H3Event } from "h3";
 import { latLngToCell } from "h3-js";
 import { PbfReader } from "pbf";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildMapQuery } from "../../server/utils/mapSearch";
+import { buildCountryQuery, buildMapQuery } from "../../server/utils/mapSearch";
+import { buildSearchQuery } from "../../shared/utils/searchQuery";
 
 // Run the actual route handlers and tile encoders without starting Nitro.
 const fetchSearch = vi.fn();
@@ -52,16 +53,30 @@ describe("map filters", () => {
       has_map: "false",
     });
     expect(query.bool.must).toEqual([
-      { multi_match: { query: "rock", fields: ["*"], lenient: true } },
+      { query_string: { query: "*rock*", default_field: "*", analyze_wildcard: true, lenient: true } },
     ]);
     expect(query.bool.filter).toEqual([
       { terms: { "highertaxon.keyword": ["A", "B", "C"] } },
       { wildcard: { locality: { value: "*x\\*\\?*", case_insensitive: true } } },
-      { range: { upper_value: { gte: 0 } } },
-      { range: { lower_value: { lte: 20 } } },
-      { term: { unit_of_measurement: "My" } },
+      { bool: { should: [{ range: { upper_value: { gte: 0 } } }, { range: { lower_value: { gte: 0 } } }], minimum_should_match: 1 } },
+      { bool: { should: [{ range: { upper_value: { lte: 20 } } }, { range: { lower_value: { lte: 20 } } }], minimum_should_match: 1 } },
+      { term: { "unit_of_measurement.keyword": "My" } },
       { term: { has_map: false } },
     ]);
+  });
+
+  it("applies has_age to all map layers without requiring a range", () => {
+    const params = { has_age: "true" };
+    const table = buildSearchQuery({}, {}, undefined, params);
+    expect(buildCountryQuery(params)).toEqual(table);
+    expect(buildMapQuery(params).bool.filter).toEqual(table?.bool.filter);
+  });
+
+  it.each(["My", "years"])("applies the same %s range to the table and all map layers", (age_unit) => {
+    const params = { has_age: "true", age_min: "400", age_max: "450", age_unit };
+    const table = buildSearchQuery({}, {}, undefined, params);
+    expect(buildCountryQuery(params)).toEqual(table);
+    expect(buildMapQuery(params).bool.filter).toEqual(table?.bool.filter);
   });
 
   it.each([{ age_min: "bad" }, { age_min: "3", age_max: "1" }, { has_image: "yes" }])(
@@ -80,13 +95,22 @@ describe("vector tiles", () => {
         { key: "EE", doc_count: 3 },
       ]),
     );
-    const bytes = await countries(request({ country: '"Estonia"' }));
+    const bytes = await countries(request({ country: '"Estonia"', has_map: "true" }));
     const { layers } = new VectorTile(new PbfReader(bytes));
     expect(layers.countries!.feature(0).properties).toMatchObject({ name: "Estonia", count: 5 });
     expect(fetchSearch.mock.calls[0]![1].body.query.bool.filter).toEqual([
-      { terms: { country: ["Estonia"] } },
+      { terms: { "country.keyword": ["Estonia"] } },
+      { term: { has_map: true } },
     ]);
     expect(setHeader).toHaveBeenCalledWith(expect.anything(), "Cache-Control", "no-store");
+  });
+
+  it("searches for partial terms when requesting filtered hex tiles", async () => {
+    fetchSearch.mockResolvedValue(result([]));
+    await hexes(request({ q: "ttu" }));
+    expect(fetchSearch.mock.calls[0]![1].body.query.bool.must).toEqual([
+      { query_string: { query: "*ttu*", default_field: "*", analyze_wildcard: true, lenient: true } },
+    ]);
   });
 
   it("encodes H3 counts and searches the whole world at zoom zero", async () => {

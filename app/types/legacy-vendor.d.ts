@@ -2,7 +2,10 @@ declare module "lodash" {
   export function debounce<Args extends unknown[], Result>(
     callback: (...args: Args) => Result,
     wait: number,
-  ): (...args: Args) => Result | undefined;
+  ): {
+    (...args: Args): Result | undefined;
+    cancel(): void;
+  };
   export function cloneDeep<T>(value: T): T;
   export function isEqual(value: unknown, other: unknown): boolean;
 }

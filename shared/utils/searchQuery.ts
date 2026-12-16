@@ -59,6 +59,56 @@ export function searchAreaFilter(wkt: unknown) {
 
 type Clause = Record<string, unknown>;
 
+export const checkboxFields = ["has_image", "has_map"] as const;
+
+function ageNumber(value: unknown) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+  if (typeof value !== "string" || !value.trim()) return;
+  const age = Number(value);
+  return Number.isFinite(age) ? age : undefined;
+}
+
+export function ageFilterClauses(params: Record<string, unknown>) {
+  const min = ageNumber(params.age_min);
+  const max = ageNumber(params.age_max);
+  if (min === undefined && max === undefined) {
+    if (params.has_age !== "true") return [];
+    return [{
+      bool: {
+        should: [{ exists: { field: "lower_value" } }, { exists: { field: "upper_value" } }],
+        minimum_should_match: 1,
+      },
+    }];
+  }
+
+  // Some records store the older endpoint in lower_value. For overlap, either
+  // endpoint can satisfy the minimum and either can satisfy the maximum.
+  const endpoint = (range: { gte: number } | { lte: number }) => ({
+    bool: {
+      should: [{ range: { upper_value: range } }, { range: { lower_value: range } }],
+      minimum_should_match: 1,
+    },
+  });
+  const clauses: Clause[] = [];
+  if (min !== undefined) clauses.push(endpoint({ gte: min }));
+  if (max !== undefined) clauses.push(endpoint({ lte: max }));
+  clauses.push(params.age_unit === "years"
+    ? { wildcard: { "unit_of_measurement.keyword": { value: "*years*", case_insensitive: true } } }
+    : { term: { "unit_of_measurement.keyword": "My" } });
+  return clauses;
+}
+
+export function checkboxFilterClauses(params: Record<string, unknown>) {
+  const clauses: Clause[] = [];
+  for (const field of checkboxFields) {
+    const value = params[field];
+    if (value === "true" || value === "false") {
+      clauses.push({ term: { [field]: value === "true" } });
+    }
+  }
+  return clauses;
+}
+
 /** Search results and map layers share the same selection and area filters. */
 export function selectionFilters(selected: Record<string, Iterable<string>>, wkt: unknown) {
   const filter: Clause[] = [];
@@ -68,7 +118,33 @@ export function selectionFilters(selected: Record<string, Iterable<string>>, wkt
   // Values within a field are alternatives. Different fields must all match.
   for (const [field, selection] of Object.entries(selected)) {
     const values = Array.from(selection);
-    if (values.length) filter.push({ terms: { [field]: values } });
+    if (values.length) filter.push({ terms: { [`${field}.keyword`]: values } });
+  }
+
+  return filter;
+}
+
+/** Use the same text matching for table rows and filter counts. */
+export function inputFilterClauses(inputs: Record<string, string>) {
+  const filter: Clause[] = [];
+  for (const [field, value] of Object.entries(inputs)) {
+    if (!value) continue;
+
+    if (field === "q") {
+      filter.push({
+        query_string: {
+          query: `*${value}*`,
+          default_field: "*",
+          analyze_wildcard: true,
+          lenient: true,
+        },
+      });
+    } else {
+      const indexField = field === "stratigraphy" ? "stratigraphies" : field;
+      // Match across word boundaries, preserving explicit patterns such as "Silur*".
+      const pattern = /[*?]/.test(value) ? value : `*${value}*`;
+      filter.push({ wildcard: { [`${indexField}.keyword`]: { value: pattern, case_insensitive: true } } });
+    }
   }
 
   return filter;
@@ -78,18 +154,13 @@ export function buildSearchQuery(
   selected: Record<string, Iterable<string>>,
   inputs: Record<string, string>,
   wkt: unknown,
+  params: Record<string, unknown> = {},
 ) {
-  const filter = selectionFilters(selected, wkt);
-  for (const [field, value] of Object.entries(inputs)) {
-    if (!value) continue;
-
-    if (field === "q") {
-      filter.push({ query_string: { default_field: "*", query: value, lenient: true } });
-    } else {
-      const indexField = field === "stratigraphy" ? "stratigraphies" : field;
-      filter.push({ wildcard: { [indexField]: { value, case_insensitive: true } } });
-    }
-  }
-
+  const filter = [
+    ...selectionFilters(selected, wkt),
+    ...inputFilterClauses(inputs),
+    ...ageFilterClauses(params),
+    ...checkboxFilterClauses(params),
+  ];
   return filter.length ? { bool: { filter } } : undefined;
 }

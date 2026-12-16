@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { searchAreaFilter } from "#shared/utils/searchQuery";
+import { buildSearchQuery } from "#shared/utils/searchQuery";
 import { useI18n } from "vue-i18n";
 import { useSearchFilters } from "@/composables/useSearchFilters";
 import { opensearchSearch } from "@/services/SearchService";
@@ -15,13 +15,14 @@ const {
 
 const queryStore = useQueryStore();
 const { resetFilters } = queryStore;
-const { selectedInputFilters, selectedFilters, age, hasActiveFilters } = storeToRefs(queryStore);
+const { selectedInputFilters, selectedFilters, age, hasAge, hasActiveFilters } = storeToRefs(queryStore);
 
 const route = useRoute();
 const router = useRouter();
 const aggs = ref<Awaited<ReturnType<typeof opensearchSearch>>["aggs"]>();
 
 function reset(){
+  commitAge.cancel();
   resetFilters();
   return router.replace({ path: route.path, query: {}, hash: route.hash });
 }
@@ -62,49 +63,33 @@ const onInputUpdate = debounce(
   300,
 );
 
-const ageUpdate = debounce((value: string | number, field: (typeof ageFilters)[number]) => {
-  const query = {...route.query};
+const commitAge = debounce(() => updateQuery({
+  ...age.value,
+  has_age: hasAge.value ? "true" : null,
+}), 300);
+onBeforeUnmount(() => commitAge.cancel());
+
+function toggleHasAge(checked: boolean) {
+  commitAge.cancel();
+  if (checked) return updateQuery({ has_age: "true" });
+  age.value.age_min = undefined;
+  age.value.age_max = undefined;
+  age.value.age_unit = "My";
+  return updateQuery({
+    has_age: null,
+    age_min: null,
+    age_max: null,
+    age_unit: null,
+  });
+}
+
+function ageUpdate(value: string | number, field: (typeof ageFilters)[number]) {
   if (field === "age_unit") {
     age.value.age_unit = String(value);
   } else {
     age.value[field] = value === "" ? undefined : Number(value);
-    query["age_unit"] = age.value.age_unit;
   }
-
-  if (value !== "") {
-    query[field] = String(value);
-  } else {
-    delete query[field];
-  }
-
-  return router.replace({ path: route.path, query, hash: route.hash });
-}, 300);
-
-/**
- * mpeedo: do not touch this magic spaghetti unless something is broken
- */
-function buildSharedFilters() {
-  const out: unknown[] = [];
-  for (const key of inputFilters) {
-    const value = selectedInputFilters.value[key];
-    if (!value){
-      continue;
-    } 
-
-    const field = key === "stratigraphy" ? "stratigraphies" : key;
-    out.push({ wildcard: { [field]: { value: `${value}`, case_insensitive: true } } });
-  }
-  const { age_min, age_max, age_unit } = age.value;
-  if (age_min != null){
-    out.push({ range: { upper_value: { gte: age_min } } });
-  } 
-  if (age_max != null){
-    out.push({ range: { lower_value: { lte: age_max } } });
-  } 
-  if (age_min != null || age_max != null){
-    out.push({ term: { unit_of_measurement: age_unit } });
-  } 
-  return out;
+  commitAge();
 }
 
 /**
@@ -114,26 +99,24 @@ function buildSharedFilters() {
  * but the countries count shouldn't be filtered by the selected country)
  */
 function buildAggs() {
-  const shared = buildSharedFilters();
   const aggs: Record<string, unknown> = {};
   for (const field of filters) {
     const others = filters
       .filter((f) => f !== field && selectedFilters.value[f].size)
-      .map((f) => ({ terms: { [f]: [...selectedFilters.value[f]] } }));
-    const records = { terms: { field, min_doc_count: 0, size: 1000 } };
-    const conditions = [...others, ...shared];
-    aggs[field] = conditions.length
-      ? { filter: { bool: { filter: conditions } }, aggs: { records } }
+      .map((f) => ({ terms: { [`${f}.keyword`]: [...selectedFilters.value[f]] } }));
+    const records = { terms: { field: `${field}.keyword`, min_doc_count: 0, size: 1000 } };
+    aggs[`${field}.keyword`] = others.length
+      ? { filter: { bool: { filter: others } }, aggs: { records } }
       : records;
   }
   return aggs;
 }
 
 watch(() => route.query, async (query) => {
-  const area = searchAreaFilter(query.wkt);
   const results = await opensearchSearch({
     size: 0,
-    query: area ? { bool: { filter: [area] } } : undefined,
+    // Apply shared filters once. Each aggregation handles the other dropdowns.
+    query: buildSearchQuery({}, selectedInputFilters.value, query.wkt, query),
     aggs: buildAggs(),
   });
   if (route.query === query) aggs.value = results.aggs;
@@ -178,6 +161,12 @@ watch(() => route.query, async (query) => {
       <!-- Age filter -->
       <section class="tw:space-y-3 tw:rounded-xl tw:bg-muted/50 tw:p-4">
         <h3 class="tw:font-bold">{{ t("search.table.geologicalAge") }}</h3>
+        <UCheckbox
+          :model-value="hasAge"
+          :label="t('search.table.has_age')"
+          color="neutral"
+          @update:model-value="toggleHasAge($event === true)"
+        />
         <div class="tw:grid tw:grid-cols-2 tw:gap-2">
           <UFormField :label="t('search.table.age_min')">
             <UInput

@@ -1,4 +1,4 @@
-import { buildSearchQuery } from "../../shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields, checkboxFilterClauses } from "../../shared/utils/searchQuery";
 import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
 
@@ -33,9 +33,9 @@ export const filterKeys: ReadonlySet<string> = new Set([
     ...filters,
     ...inputFilters,
     ...ageFilters,
+    "has_age",
     "wkt",
-    "has_image",
-    "has_map",
+    ...checkboxFields,
 ]);
 
 export type FilterField = (typeof filters)[number];
@@ -69,9 +69,11 @@ export const useQueryStore = defineStore('query', () => {
         providercountry: new Set<string>()
     });
 
-    const hasActiveFilters = computed(() => {
-        const hasAge = age.age_min != null || age.age_max != null
+    const hasAge = computed(() =>
+        route.query.has_age === "true" || age.age_min != null || age.age_max != null
+    );
 
+    const hasActiveFilters = computed(() => {
         const hasInput = Object.values(selectedInputFilters).some(
             value => value.trim() !== ''
         )
@@ -80,7 +82,7 @@ export const useQueryStore = defineStore('query', () => {
             values => values.size > 0
         )
 
-        return hasAge || hasInput || hasSelection
+        return hasAge.value || hasInput || hasSelection || checkboxFilterClauses(route.query).length > 0
     })
 
     const resetFilters = () => {
@@ -98,7 +100,7 @@ export const useQueryStore = defineStore('query', () => {
     };
 
     const searchQuery = computed(() =>
-        buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value)
+        buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value, route.query)
     );
 
     const readQueryParams = (urlQueryParams: LocationQuery) => {
@@ -141,5 +143,5 @@ export const useQueryStore = defineStore('query', () => {
 
     };
 
-  return { selectedInputFilters, selectedFilters, age, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
+  return { selectedInputFilters, selectedFilters, age, hasAge, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
 })

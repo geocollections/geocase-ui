@@ -520,15 +520,7 @@ function updateTableOptions(options: typeof tableOptions.value) {
               v-if="item.stratigraphies"
               class="tw:list-disc tw:space-y-1 tw:pl-4"
             >
-              <li v-for="value in item.stratigraphies" :key="value">
-                {{ value }}
-              </li>
-            </ul>
-            <ul
-              v-else-if="item.stratigraphytexts"
-              class="tw:list-disc tw:space-y-1 tw:pl-4"
-            >
-              <li v-for="value in item.stratigraphytexts" :key="value">
+              <li v-for="value in item.stratigraphies.split(';')" :key="value">
                 {{ value }}
               </li>
             </ul>

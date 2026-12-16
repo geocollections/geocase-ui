@@ -79,8 +79,75 @@ describe("search areas", () => {
 });
 
 describe("search query", () => {
+  it("includes records with either age endpoint across all units", () => {
+    const query = buildSearchQuery({}, {}, undefined, {
+      has_age: "true", age_unit: "My", has_map: "true",
+    });
+    expect(query?.bool.filter).toEqual([
+      { bool: {
+        should: [{ exists: { field: "lower_value" } }, { exists: { field: "upper_value" } }],
+        minimum_should_match: 1,
+      } },
+      { term: { has_map: true } },
+    ]);
+    expect(buildSearchQuery({}, {}, undefined, { has_age: "false" })).toBeUndefined();
+  });
+
+  it("does not filter by age unit alone", () => {
+    expect(buildSearchQuery({}, {}, undefined, { age_unit: "years" })).toBeUndefined();
+  });
+
+  it("matches an inclusive upper bound on either endpoint for year-based units", () => {
+    const query = buildSearchQuery({}, {}, undefined, { has_age: "true", age_max: "450.5", age_unit: "years" });
+    expect(query?.bool.filter).toEqual([
+      {
+        bool: {
+          should: [
+            { range: { upper_value: { lte: 450.5 } } },
+            { range: { lower_value: { lte: 450.5 } } },
+          ],
+          minimum_should_match: 1,
+        },
+      },
+      { wildcard: { "unit_of_measurement.keyword": { value: "*years*", case_insensitive: true } } },
+    ]);
+  });
+
+  it("restricts results to mapped records only while has_map is enabled", () => {
+    const selected = { country: ["Estonia"] };
+    const country = { terms: { "country.keyword": ["Estonia"] } };
+    expect(buildSearchQuery(selected, {}, undefined, { has_map: "true" })?.bool.filter).toEqual([
+      country,
+      { term: { has_map: true } },
+    ]);
+    expect(buildSearchQuery(selected, {}, undefined, {})?.bool.filter).toEqual([country]);
+  });
+
+  it("combines explicit checkbox values with the map area", () => {
+    const wkt = "POLYGON((0 0,1 0,0 1,0 0))";
+    const query = buildSearchQuery({}, {}, wkt, { has_map: "false", has_image: "true" });
+    expect(query?.bool.filter).toEqual([
+      searchAreaFilter(wkt),
+      { term: { has_image: true } },
+      { term: { has_map: false } },
+    ]);
+  });
+
   it("omits a query when all filters are empty", () => {
     expect(buildSearchQuery({ country: new Set() }, { q: "" }, undefined)).toBeUndefined();
+  });
+
+  it.each([
+    ["stratigraphy", "ordo", "stratigraphies.keyword"],
+    ["stratigraphy", "Late Ordo", "stratigraphies.keyword"],
+    ["fullscientificname", "Quar", "fullscientificname.keyword"],
+    ["locality", "tall", "locality.keyword"],
+    ["unitid", "123", "unitid.keyword"],
+  ] as const)("matches %s substrings for %s", (field, value, indexField) => {
+    const query = buildSearchQuery({}, { [field]: value }, undefined);
+    expect(query?.bool.filter).toEqual([
+      { wildcard: { [indexField]: { value: `*${value}*`, case_insensitive: true } } },
+    ]);
   });
 
   it("combines selections, query syntax and stratigraphy patterns", () => {
@@ -90,9 +157,9 @@ describe("search query", () => {
       undefined,
     );
     expect(query?.bool.filter).toEqual([
-      { terms: { country: ["Estonia", "Finland"] } },
-      { query_string: { default_field: "*", query: "rock AND fossil", lenient: true } },
-      { wildcard: { stratigraphies: { value: "Silur*", case_insensitive: true } } },
+      { terms: { "country.keyword": ["Estonia", "Finland"] } },
+      { query_string: { default_field: "*", query: "*rock AND fossil*", analyze_wildcard: true, lenient: true } },
+      { wildcard: { "stratigraphies.keyword": { value: "Silur*", case_insensitive: true } } },
     ]);
   });
 });

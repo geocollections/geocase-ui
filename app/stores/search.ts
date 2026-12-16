@@ -47,6 +47,7 @@ interface SearchFields extends Record<string, SearchField> {
   providercountry: SearchField;
   has_image: SearchField;
   has_map: SearchField;
+  has_age: SearchField;
 }
 
 interface TableHeader {
@@ -215,6 +216,13 @@ export const useSearchStore = defineStore("search", {
         value: null,
         label: "Age unit",
       },
+      has_age: {
+        id: "has_age",
+        type: "single_checkbox",
+        lookUpType: "",
+        value: null,
+        label: "Records with age",
+      },
       highertaxon_facet: {
         id: "highertaxon_facet",
         type: "checkbox",
@@ -298,6 +306,7 @@ export const useSearchStore = defineStore("search", {
       "age_min",
       "age_max",
       "age_unit",
+      "has_age",
       "highertaxon_facet",
       "type_status",
       "country",

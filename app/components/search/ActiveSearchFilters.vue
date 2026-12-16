@@ -79,6 +79,11 @@ async function removeFilter(id) {
     }
   }
   const query = { ...route.query };
+  if (id === "has_age") {
+    delete query.age_min;
+    delete query.age_max;
+    delete query.age_unit;
+  }
   for (const key of Object.keys(query)) {
     if (key.split("__")[0] === id) delete query[key];
   }
