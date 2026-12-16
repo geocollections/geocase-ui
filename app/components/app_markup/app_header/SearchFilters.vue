@@ -22,7 +22,6 @@ const router = useRouter();
 const aggs = ref<Awaited<ReturnType<typeof opensearchSearch>>["aggs"]>();
 
 function reset(){
-  commitAge.cancel();
   resetFilters();
   return router.replace({ path: route.path, query: {}, hash: route.hash });
 }
@@ -63,14 +62,7 @@ const onInputUpdate = debounce(
   300,
 );
 
-const commitAge = debounce(() => updateQuery({
-  ...age.value,
-  has_age: hasAge.value ? "true" : null,
-}), 300);
-onBeforeUnmount(() => commitAge.cancel());
-
 function toggleHasAge(checked: boolean) {
-  commitAge.cancel();
   if (checked) return updateQuery({ has_age: "true" });
   age.value.age_min = undefined;
   age.value.age_max = undefined;
@@ -89,7 +81,10 @@ function ageUpdate(value: string | number, field: (typeof ageFilters)[number]) {
   } else {
     age.value[field] = value === "" ? undefined : Number(value);
   }
-  commitAge();
+  updateQuery({
+    ...age.value,
+    has_age: hasAge.value ? "true" : null,
+  });
 }
 
 /**

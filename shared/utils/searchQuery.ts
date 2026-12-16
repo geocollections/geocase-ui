@@ -61,16 +61,9 @@ type Clause = Record<string, unknown>;
 
 export const checkboxFields = ["has_image", "has_map"] as const;
 
-function ageNumber(value: unknown) {
-  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
-  if (typeof value !== "string" || !value.trim()) return;
-  const age = Number(value);
-  return Number.isFinite(age) ? age : undefined;
-}
-
 export function ageFilterClauses(params: Record<string, unknown>) {
-  const min = ageNumber(params.age_min);
-  const max = ageNumber(params.age_max);
+  const min = params.age_min;
+  const max = params.age_max;
   if (min === undefined && max === undefined) {
     if (params.has_age !== "true") return [];
     return [{
@@ -90,8 +83,12 @@ export function ageFilterClauses(params: Record<string, unknown>) {
     },
   });
   const clauses: Clause[] = [];
-  if (min !== undefined) clauses.push(endpoint({ gte: min }));
-  if (max !== undefined) clauses.push(endpoint({ lte: max }));
+  if (min !== undefined) {
+    clauses.push(endpoint({ gte: min }));
+  }
+  if (max !== undefined){
+    clauses.push(endpoint({ lte: max }));
+  }
   clauses.push(params.age_unit === "years"
     ? { wildcard: { "unit_of_measurement.keyword": { value: "*years*", case_insensitive: true } } }
     : { term: { "unit_of_measurement.keyword": "My" } });
@@ -118,7 +115,9 @@ export function selectionFilters(selected: Record<string, Iterable<string>>, wkt
   // Values within a field are alternatives. Different fields must all match.
   for (const [field, selection] of Object.entries(selected)) {
     const values = Array.from(selection);
-    if (values.length) filter.push({ terms: { [`${field}.keyword`]: values } });
+    if (values.length) {
+      filter.push({ terms: { [`${field}.keyword`]: values } });
+    }
   }
 
   return filter;
