@@ -1,4 +1,4 @@
-import { ageFilterClauses, buildSearchQuery, checkboxFields, inputFilterClauses, selectionFilters } from "../../shared/utils/searchQuery";
+import { ageFilterClauses, buildSearchQuery, checkboxFields, inputFilterClauses, parseAgeBound, selectionFilters } from "../../shared/utils/searchQuery";
 
 type Params = Record<string, unknown>;
 type Clause = Record<string, unknown>;
@@ -90,10 +90,11 @@ export function containsText(field: string, text: string) {
 }
 
 function readAge(params: Params, key: "age_min" | "age_max") {
-  const raw = readText(params[key]);
-  if (!raw) return;
-  const age = Number(raw);
-  if (!Number.isFinite(age)) {
+  const value = params[key];
+  const raw = typeof value === "number" ? value : readText(value);
+  if (raw === "") return;
+  const age = parseAgeBound(raw);
+  if (age === undefined) {
     throw createError({ statusCode: 400, statusMessage: `Invalid ${key}` });
   }
   return age;
