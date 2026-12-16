@@ -68,24 +68,28 @@ export function parseAgeBound(value: unknown): number | undefined {
 }
 
 export function ageFilterClauses(params: Record<string, unknown>) {
-  const min = parseAgeBound(params.age_min);
-  const max = parseAgeBound(params.age_max);
-  if (min === undefined && max === undefined) return [];
+  if (params.age_min === undefined && params.age_max === undefined) {
+    return [];
+  }
 
   // Some records store the older endpoint in lower_value. For overlap, either
   // endpoint can satisfy the minimum and either can satisfy the maximum.
-  const endpoint = (range: { gte: number } | { lte: number }) => ({
-    bool: {
-      should: [{ range: { upper_value: range } }, { range: { lower_value: range } }],
-      minimum_should_match: 1,
-    },
-  });
   const clauses: Clause[] = [];
-  if (min !== undefined) {
-    clauses.push(endpoint({ gte: min }));
+  if (params.age_min !== undefined) {
+    clauses.push({
+      bool: {
+        should: { range: { lower_value: { gte: params.age_min } } },
+        minimum_should_match: 1,
+      },
+    });
   }
-  if (max !== undefined){
-    clauses.push(endpoint({ lte: max }));
+  if (params.age_max !== undefined){
+    clauses.push({
+      bool: {
+        should: { range: { lower_value: { lte: params.age_max } } },
+        minimum_should_match: 1,
+      },
+    });
   }
   clauses.push(params.age_unit === "years"
     ? { wildcard: { "unit_of_measurement.keyword": { value: "*years*", case_insensitive: true } } }
