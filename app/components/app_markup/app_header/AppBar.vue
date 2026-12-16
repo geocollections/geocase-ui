@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { headerButtonClass, mobileTouchClass } from "@/utils/uiClasses";
 import AppLogo from "@/components/AppLogo.vue";
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "#imports";
@@ -16,6 +15,12 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const { language, localePath, changeLanguage } = useAppNavigation();
+const headerButtonClass = [
+  "shrink-0 rounded-lg bg-transparent font-semibold text-home-hero-muted no-underline transition-colors",
+  "hover:bg-home-accent/10 hover:text-home-accent active:bg-home-accent/20",
+  "data-[state=open]:bg-home-accent/10 data-[state=open]:text-home-accent",
+  "focus-visible:bg-home-accent/10 focus-visible:text-home-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-accent",
+].join(" ");
 const quickSearch = ref("");
 const links = computed(() => [
   {
@@ -66,8 +71,7 @@ function submitSearch() {
 
 <template>
   <header
-    :class="mobileTouchClass"
-    class="fixed inset-x-0 top-0 z-2020 h-16 border-b border-home-accent/20 bg-home-hero text-home-hero-muted shadow-header-home"
+    class="max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11 fixed inset-x-0 top-0 z-2020 h-16 border-b border-home-accent/20 bg-home-hero text-home-hero-muted shadow-header-home"
   >
     <nav
       :aria-label="t('a11y.mainNavigation')"

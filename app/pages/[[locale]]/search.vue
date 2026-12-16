@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { mobileTouchClass } from "@/utils/uiClasses";
 import { computed, ref, watch } from "vue";
 import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -232,7 +231,7 @@ defineExpose({ updateSearchParamDebounced });
 </script>
 
 <template>
-  <div :class="mobileTouchClass" class="bg-muted/30 min-h-full p-3 sm:p-5">
+  <div class="max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11 bg-muted/30 min-h-full p-3 sm:p-5">
     <ScrollToTop />
     <SearchFiltersToolbar />
 

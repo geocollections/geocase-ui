@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { headerButtonClass } from "@/utils/uiClasses";
 import AppLogo from "@/components/AppLogo.vue";
 import { useRoute } from "#imports";
 import { useI18n } from "vue-i18n";
@@ -42,7 +41,7 @@ function isActive(path: string) {
       header:
         'relative min-h-36 items-center border-home-accent/20 bg-home-hero px-7 py-8',
       title: 'text-2xl font-semibold tracking-tight text-white',
-      close: [headerButtonClass, 'top-5 right-5'],
+      close: 'top-5 right-5 shrink-0 rounded-lg bg-transparent font-semibold text-home-hero-muted no-underline transition-colors hover:bg-home-accent/10 hover:text-home-accent active:bg-home-accent/20 data-[state=open]:bg-home-accent/10 data-[state=open]:text-home-accent focus-visible:bg-home-accent/10 focus-visible:text-home-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-accent',
       body: 'p-4 sm:p-5',
     }"
   >

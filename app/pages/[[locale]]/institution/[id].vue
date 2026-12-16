@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { countryCountClass, institutionDotClass } from "@/utils/uiClasses";
 import DatasetCard from "@/components/DatasetCard.vue";
 import ProviderDataPanel from "@/components/ProviderDataPanel.vue";
 import { useAsyncData, createError } from "#imports";
@@ -208,12 +207,12 @@ useHead(() => ({
       </p>
       <div class="mt-3 flex flex-wrap gap-5 text-sm">
         <span class="flex items-center gap-2"
-          ><span :class="institutionDotClass" class="size-7" aria-hidden="true"
+          ><span class="inline-grid shrink-0 place-items-center rounded-full border-3 border-white bg-home-link text-white shadow-lg size-7" aria-hidden="true"
             >●</span
           >{{ t("partnersPage.institutionLocation") }}</span
         >
         <span class="flex items-center gap-2"
-          ><span :class="countryCountClass" class="size-8" aria-hidden="true">#</span
+          ><span class="map-country-count grid! box-border place-items-center rounded-full border-2 border-geocase-600/85 bg-geocase-200/90 text-center text-xs leading-none font-bold whitespace-nowrap text-geocase-900 shadow-md focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus! size-8" aria-hidden="true">#</span
           >{{ t("partnersPage.countryRecords") }}</span
         >
       </div>

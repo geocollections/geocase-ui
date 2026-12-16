@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { skipLinkClass } from "@/utils/uiClasses";
 import AppLogo from "@/components/AppLogo.vue";
 import { computed } from "vue";
 import type { NuxtError } from "#app";
@@ -67,7 +66,7 @@ useHead(() => ({
     >
       <a
         href="#main-content"
-        :class="skipLinkClass"
+        class="skip-link fixed top-2 left-2 z-10000 -translate-y-[200%] rounded-lg border-2 border-home-focus bg-white px-4 py-3 text-geocase-900 focus:translate-y-0"
         @click.prevent="skipToContent"
         >{{ t("skipToContent") }}</a
       >

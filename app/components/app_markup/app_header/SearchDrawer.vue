@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { mobileTouchClass } from "@/utils/uiClasses";
 import { watch } from "vue";
 import { useSearchStore } from "@/stores/search";
 import { useI18n } from "vue-i18n";
@@ -43,7 +42,7 @@ function restoreFocus(event: Event) {
     :content="{ onCloseAutoFocus: restoreFocus }"
     :ui="{
       overlay: 'z-[3290]',
-      content: [mobileTouchClass, 'z-[3300] max-w-87.5'],
+      content: 'z-[3300] max-w-87.5 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11',
       header: 'bg-default/95 backdrop-blur',
       title:
         'text-highlighted text-xl font-extrabold tracking-tight',

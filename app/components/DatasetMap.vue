@@ -52,7 +52,6 @@
 </template>
 
 <script setup>
-import { countryCountClass } from "@/utils/uiClasses";
 import * as L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
 import "leaflet/dist/leaflet.css";
@@ -123,6 +122,8 @@ let resizeObserver = null;
 let popupTrigger = null;
 let markerLayer = null;
 let locationCountMarkers = [];
+const countMarkerClass =
+  "map-count-icon map-country-count grid! box-border place-items-center rounded-full border-2 border-geocase-600/85 bg-geocase-200/90 text-center text-xs leading-none font-bold whitespace-nowrap text-geocase-900 shadow-md focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!";
 const markerIcon = L.divIcon({
   html: "<i class='v-icon notranslate fas fa-circle theme--light text-primary searchMap-marker-icon text-xs! opacity-50'/>",
   className: "flex! items-center justify-center focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!",
@@ -405,7 +406,7 @@ function locationMarkerIcon(count) {
   if (!map || map.getZoom() < 7) return markerIcon;
   return L.divIcon({
     html: `<span>${Number(count).toLocaleString()}</span>`,
-    className: "map-count-icon " + countryCountClass,
+    className: countMarkerClass,
     iconSize: [40, 40],
     iconAnchor: [20, 20],
   });
@@ -561,7 +562,7 @@ function setMarkers(localities) {
             {
               icon: L.divIcon({
                 html: `<span class="leading-none whitespace-nowrap">${formatMapCount(item.mapCount)}</span>`,
-                className: "map-count-icon " + countryCountClass,
+                className: countMarkerClass,
                 iconSize: [radius * 2, radius * 2],
                 iconAnchor: [radius, radius],
               }),

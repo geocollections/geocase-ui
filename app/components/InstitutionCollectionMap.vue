@@ -1,5 +1,4 @@
 <script setup>
-import { countryCountClass, institutionDotClass } from "@/utils/uiClasses";
 import * as L from "leaflet";
 import { useRouter } from "#imports";
 import "leaflet/dist/leaflet.css";
@@ -81,7 +80,7 @@ function updatePoints() {
     const countryMarker = L.marker(position, {
       title: `${point.country}: ${point.count}`,
       icon: L.divIcon({
-        className: countryCountClass,
+        className: "map-country-count grid! box-border place-items-center rounded-full border-2 border-geocase-600/85 bg-geocase-200/90 text-center text-xs leading-none font-bold whitespace-nowrap text-geocase-900 shadow-md focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!",
         html: content.outerHTML,
         iconSize: [radius * 2, radius * 2],
         iconAnchor: [radius - offset.x, radius - offset.y],
@@ -124,7 +123,7 @@ onMounted(() => {
     zIndexOffset: 1000,
     icon: L.divIcon({
       className: "focus-visible:outline-3! focus-visible:outline-offset-3 focus-visible:outline-home-focus!",
-      html: '<span class="' + institutionDotClass + ' size-9">●</span>',
+      html: '<span class="inline-grid shrink-0 place-items-center rounded-full border-3 border-white bg-home-link text-white shadow-lg size-9">●</span>',
       iconSize: [36, 36],
       iconAnchor: [18, 18],
       popupAnchor: [0, -18],
