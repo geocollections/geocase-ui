@@ -787,7 +787,6 @@ function getCetafIdentifierUrl(country, identifier) {
           :key="item.geocase_id"
           map-id="specimen-map"
           :specimen-location="[Number(item.longitude), Number(item.latitude)]"
-          height-class="h-[50vh]"
           role="region"
           :aria-label="t('search.tab.map')"
           class="detail-map overflow-hidden rounded-[20px] border border-default bg-default shadow-sm"

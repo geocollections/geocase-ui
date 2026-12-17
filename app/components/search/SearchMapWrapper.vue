@@ -3,56 +3,33 @@ const { t } = useI18n();
 
 const view = ref("locations");
 const open = ref(!window.matchMedia("(max-width: 639px)").matches);
-const expanded = ref(false);
 
-function toggleMap() {
-  open.value = !open.value;
-}
+const toggleLabel = computed(() => t(open.value ? "search.layout.hideMap" : "search.layout.showMap"));
 </script>
 
 <template>
-  <section
-    :aria-label="t('search.tab.map')"
-    class="relative isolate mx-3 mb-2 sm:mb-5 overflow-hidden rounded-xl border border-default sm:mx-6"
-  >
-    <div
-      class="flex flex-wrap justify-between bg-muted/30 px-3 py-1 lg:px-4 lg:py-3"
-    >
-      <div class="flex items-center">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          :icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-          :label="t(open ? 'search.layout.hideMap' : 'search.layout.showMap')"
-          :aria-expanded="open"
-          aria-controls="search-map"
-          @click="toggleMap"
-        />
-
-        <UPopover v-if="open">
-          <UButton color="neutral" variant="ghost" icon="i-lucide-info" :aria-label="t('mobileSearch.mapHelp')" />
-          <template #content>
-            <p class="max-w-72 p-3 text-sm">{{ t("search.layout.mapNote") }}</p>
-          </template>
-        </UPopover>
-        <UButton
-          v-if="open"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
-          :aria-label="
-            t(expanded ? 'search.layout.reduceMap' : 'search.layout.expandMap')
-          "
-          :aria-pressed="expanded"
-          @click="expanded = !expanded"
-        />
-      </div>
-
+  <section :aria-label="t('search.tab.map')">
+    <div class="flex items-center border-y border-default bg-default">
+      <button
+        type="button"
+        aria-controls="search-map"
+        :aria-expanded="open"
+        :aria-label="toggleLabel"
+        :title="toggleLabel"
+        class="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 self-stretch text-geocase-700 transition-colors hover:bg-geocase-50 focus-visible:-outline-offset-3 lg:min-h-9"
+        @click="open = !open"
+      >
+        <template v-if="!open">
+          <UIcon name="i-lucide-map" class="size-5" />
+          <span class="text-sm font-semibold">{{ toggleLabel }}</span>
+        </template>
+        <UIcon :name="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'" class="size-5" />
+      </button>
       <USelect
         v-if="open"
         v-model="view"
+        class="mr-2"
+        variant="ghost"
         :aria-label="t('search.layout.mapView')"
         :items="[
           { label: t('search.layout.locationView'), value: 'locations' },
@@ -60,6 +37,6 @@ function toggleMap() {
         ]"
       />
     </div>
-    <GeocaseMap v-show="open" :show-countries="view === 'countries'" map-id="search-map" :height-class="expanded ? 'h-[65vh]' : 'h-112.5'" />
+    <GeocaseMap v-show="open" :show-countries="view === 'countries'" map-id="search-map" />
   </section>
 </template>
