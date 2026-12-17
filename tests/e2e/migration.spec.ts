@@ -583,14 +583,11 @@ test("images tab adds the image filter to the URL and preserves existing filters
   await expect(images.getByRole("button", { name: /add filter/i })).toHaveCount(
     0,
   );
-  await expect(
-    page.getByText(/This view applies the .* filter\./),
-  ).toBeVisible();
+  const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
+  await expect(chips).toHaveText(["quartz", "Estonia", "Show only records with images"]);
   await page.getByRole("tab", { name: /table/i }).click();
   await expect(page).not.toHaveURL(/has_image=/);
-  await expect(
-    page.getByText(/This view applies the .* filter\./),
-  ).toHaveCount(0);
+  await expect(chips).toHaveText(["quartz", "Estonia"]);
   expect(new URL(page.url()).searchParams.get("q")).toBe("quartz");
   expect(new URL(page.url()).searchParams.get("country")).toBe('"Estonia"');
 });
@@ -863,7 +860,7 @@ test("institution gallery falls back to thumbnails and links to specimens", asyn
     )
     .toBeGreaterThan(0);
   await expect(
-    page.locator('.leaflet-container[role="region"][data-country-markers]'),
+    page.locator('.leaflet-container[role="region"]'),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
@@ -944,12 +941,12 @@ test("institution country circles render after delayed data and open filtered se
   );
   await page.goto("/institution/tallinn-university-of-technology");
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  const map = page.locator(
-    '.leaflet-container[role="region"][data-country-markers]',
-  );
-  await expect(map).toHaveAttribute("data-country-markers", "0");
+  const map = page.locator('.leaflet-container[role="region"]');
+  const homeMarker = map.getByRole("button", { name: "Institution location: TalTech", exact: true });
+  await expect(homeMarker).toBeVisible();
+  await expect(map.locator(".map-country-count")).toHaveCount(0);
   releaseData();
-  await expect(map).toHaveAttribute("data-country-markers", "2");
+  await expect(map.getByTitle("Finland: 1", { exact: true })).toHaveText("1");
   await expect(map.locator(".map-country-count")).toHaveCount(2);
   const expectCenteredCounts = async () => {
     const offsets = await map.locator(".map-country-count").evaluateAll((markers) => markers.map((marker) => {
@@ -965,27 +962,22 @@ test("institution country circles render after delayed data and open filtered se
       "This institution has specimens in GeoCASE, but their locality coordinates are missing, so they cannot be shown on the map.",
     ),
   ).toBeHidden();
-  await expect(
-    page.getByRole("button", {
-      name: "Institution location: TalTech",
-      exact: true,
-    }),
-  ).toBeVisible();
-  // Both symbols must be clickable, including after recalculating zoom overlap.
-  const homeMarker = map.locator(".institution-location-marker");
-  const estoniaMarker = map.locator('.map-country-count[title="Estonia: 2"]');
+  const estoniaMarker = map.getByTitle("Estonia: 2", { exact: true });
+  await expect(estoniaMarker).toHaveText("2");
   await homeMarker.click({ trial: true });
   await estoniaMarker.click({ trial: true });
   await map.getByRole("button", { name: "Zoom in", exact: true }).click();
   await homeMarker.click({ trial: true });
   await expectCenteredCounts();
   await estoniaMarker.click();
-  await expect(page).toHaveURL(/search/);
+  await expect(page).toHaveURL(url => url.pathname === "/search");
   const searchUrl = new URL(page.url());
   expect(searchUrl.searchParams.get("datasourceurl__equals")).toBe("https://source.test/taltech");
   expect(searchUrl.searchParams.get("datasetowner")).toBe('"Department of Geology, TalTech"');
   expect(searchUrl.searchParams.has("q")).toBe(false);
   expect(searchUrl.searchParams.get("country")).toBe('"Estonia"');
+  const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
+  await expect(chips).toContainText(["Estonia", "Department of Geology, TalTech"]);
 });
 
 test("submitted quick search and name filters survive reload together", async ({
@@ -1405,38 +1397,57 @@ for (const width of [390, 768, 1024, 1440]) {
     await page.goto('/search?q=quartz');
     await page.getByRole("button", { name: "OK", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("75");
-    const toggle = page.locator("#search-filters-toggle");
-    await expect(toggle).toHaveAccessibleName("Search & filters");
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toContainText("Search & filters");
-    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Search & filters" })).toHaveCount(0);
+    const rail = page.locator("#search-filters-toggle");
+    const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
+    await expect(rail).toBeVisible();
+    await expect(rail).toHaveAttribute("aria-controls", "search-filters-panel");
+    await expect(chips).toHaveText(["quartz"]);
+    const expectCollapsedRail = async () => {
+      await expect(rail).toHaveAttribute("aria-expanded", "false");
+      await expect(rail).toHaveAccessibleName("Search & filters");
+      await expect(rail).toHaveText("Search & filters");
+    };
     if (width < 960) {
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      await toggle.click();
+      await expectCollapsedRail();
+      await rail.click();
       const dialog = page.getByRole("dialog", { name: "Search filters", exact: true });
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("checkbox", { name: /Estonia/ }).press("Space");
-      await expect(toggle.locator("#search-filter-count")).toHaveText("2");
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      const closeRail = dialog.getByRole("button", { name: "Hide filters", exact: true });
+      await expect(closeRail).toHaveAttribute("aria-expanded", "true");
+      const country = dialog.getByRole("checkbox", { name: /Estonia/ });
+      await country.press("Space");
+      await expect(country).toBeChecked();
       await dialog.getByRole("button", { name: "Show results (75)", exact: true }).click();
-      await expect(dialog).not.toBeVisible();
-      await expect(toggle).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(dialog).toBeVisible();
+      await expect(dialog).toBeHidden();
+      await expect(rail).toBeFocused();
+      await expect(chips).toHaveText(["quartz", "Estonia"]);
+      await rail.press("Enter");
+      await expect(country).toBeChecked();
+      await closeRail.click();
+      await expect(dialog).toBeHidden();
+      await expect(rail).toBeFocused();
+      await rail.press("Enter");
+      await expect(closeRail).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(dialog).not.toBeVisible();
-      await expect(toggle).toBeFocused();
+      await expect(dialog).toBeHidden();
+      await expect(rail).toBeFocused();
+      await expectCollapsedRail();
     } else {
       const panel = page.getByRole("complementary", { name: "Search filters", exact: true });
       await expect(panel).toBeVisible();
-      await panel.getByRole("checkbox", { name: /Estonia/ }).press("Space");
-      await expect(toggle.locator("#search-filter-count")).toHaveText("2");
-      await toggle.click();
-      await expect(panel).not.toBeVisible();
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      await toggle.press("Enter");
+      await expect(rail).toHaveAccessibleName("Hide filters");
+      await expect(rail).toHaveAttribute("aria-expanded", "true");
+      const country = panel.getByRole("checkbox", { name: /Estonia/ });
+      await country.press("Space");
+      await expect(chips).toHaveText(["quartz", "Estonia"]);
+      await rail.click();
+      await expect(panel).toBeHidden();
+      await expectCollapsedRail();
+      await expect(rail).toBeFocused();
+      await rail.press("Enter");
       await expect(panel).toBeVisible();
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(rail).toHaveAttribute("aria-expanded", "true");
+      await expect(country).toBeChecked();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath("search-filter-entry.png"), fullPage: true });
@@ -1545,20 +1556,23 @@ for (const width of [320, 390]) {
     await search.press("Enter");
     await expect(page.getByRole("link", { name: "DEMO-1", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Table configuration", exact: true })).toBeHidden();
-    for (const name of ["Search & filters", "Remove Search filter", "Copy search link"]) {
-      const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+    const map = page.getByRole("region", { name: "Map", exact: true });
+    for (const control of [
+      page.getByRole("button", { name: "Search & filters", exact: true }),
+      page.getByRole("region", { name: "Active filters" }).getByRole("button", { name: "Remove Search filter" }),
+      map.getByRole("button", { name: "Show map", exact: true }),
+      page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }),
+    ]) {
+      await expect(control).toBeVisible();
+      const box = await control.boundingBox();
       expect(box?.width).toBeGreaterThanOrEqual(44);
       expect(box?.height).toBeGreaterThanOrEqual(44);
     }
-    const next = await page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }).boundingBox();
-    expect(next?.width).toBeGreaterThanOrEqual(44);
-    expect(next?.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (width === 390) {
       const record = await page.getByRole("link", { name: "DEMO-1", exact: true }).boundingBox();
       expect(record?.y).toBeLessThan(700);
     }
-    const map = page.getByRole("region", { name: "Map", exact: true });
     await expect(page.getByText("Zoom in to see individual locations", { exact: false })).toBeHidden();
     await map.getByRole("button", { name: "Show map", exact: true }).click();
     await expect(map.locator("#search-map canvas")).toBeVisible();
@@ -1680,14 +1694,19 @@ test("collection source and owner filters survive refinement pagination and relo
   await expect(quick).toHaveValue("");
   await quick.fill("calcite");
   await expect(page).toHaveURL(/q=calcite/);
-  await expect(filters).toContainText("First dataset");
-  await expect(filters).toContainText("Second dataset");
-  await expect(filters).toContainText("Test Museum");
+  const chips = filters.getByRole("listitem");
+  await expect(chips).toHaveText(["calcite", "First dataset", "Second dataset", "Test Museum"]);
   expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
   await page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
+  await filters.getByRole("button", { name: "Remove Datasets filter · First dataset", exact: true }).click();
+  await expect(chips).toHaveText(["calcite", "Second dataset", "Test Museum"]);
+  await expect(page).toHaveURL(url => url.searchParams.get("page") === "1");
+  expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual([sources[1]]);
+  await page.reload();
+  await expect(chips).toHaveText(["calcite", "Second dataset", "Test Museum"]);
   await filters.getByRole("button", { name: "Remove Datasets filter", exact: true }).click();
-  await expect(filters.getByRole("button", { name: "Remove Datasets filter", exact: true })).toHaveCount(0);
+  await expect(chips).toHaveText(["calcite", "Test Museum"]);
   const finalQuery = new URL(page.url()).searchParams;
   expect(finalQuery.has("datasourceurl__equals")).toBe(false);
   expect(finalQuery.get("q")).toBe("calcite");

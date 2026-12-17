@@ -59,7 +59,9 @@ const activeFilters = computed(() =>
         id, value: url, values, removeLabel, sourceLinks: datasetLinks(url, owners),
       }));
     }
-    if (id === "map") value = t("search.activeFilters.mapArea");
+    if (id === "map") {
+      value = t("search.activeFilters.mapArea");
+    }
     else if (field.type === "single_checkbox") {
       value = value === "true" ? t(`search.drawer.${id}`) : `${label} ${t("search.activeFilters.no")}`;
     } else if (field.type === "checkbox" || id === "highertaxon") {
@@ -83,10 +85,18 @@ async function removeFilter({ id, value, values }) {
   const query = { ...route.query };
   const remaining = values?.filter((item) => item !== value);
   for (const key of Object.keys(query)) {
-    if (key.split("__")[0] !== id) continue;
-    if (!remaining?.length) delete query[key];
-    else if (id === "datasourceurl") query[key] = remaining.length === 1 ? remaining[0] : remaining;
-    else query[key] = remaining.map(quoteFilterValue).join(" ");
+    if (key.split("__")[0] !== id) {
+      continue;
+    }
+    if (!remaining?.length) {
+      delete query[key];
+    }
+    else if (id === "datasourceurl") {
+      query[key] = remaining.length === 1 ? remaining[0] : remaining;
+    }
+    else {
+      query[key] = remaining.map(quoteFilterValue).join(" ");
+    }
   }
   query.page = "1";
   await router.push({ path: route.path, query, hash: route.hash });

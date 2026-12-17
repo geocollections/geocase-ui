@@ -3,7 +3,6 @@ import { watch } from "vue";
 import { useSearchStore } from "@/stores/search";
 import { useI18n } from "vue-i18n";
 import SearchFilters from "./SearchFilters.vue";
-import SearchDrawerRail from "./SearchDrawerRail.vue";
 const drawer = defineModel<boolean>("drawer", { required: true });
 const { isDesktop } = defineProps<{ isDesktop: boolean }>();
 const { t } = useI18n();
@@ -20,6 +19,10 @@ function restoreFocus(event: Event) {
     : document.getElementById("search-filters-toggle");
   target?.focus();
 }
+
+function toggleDrawer(){
+  drawer.value = !drawer.value;
+}
 </script>
 
 <template>
@@ -27,7 +30,7 @@ function restoreFocus(event: Event) {
     <SearchDrawerRail
       id="search-filters-toggle"
       :expanded="drawer"
-      @click="drawer = !drawer"
+      @click="toggleDrawer"
     />
     <aside
       v-if="isDesktop"

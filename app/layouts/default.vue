@@ -1,6 +1,6 @@
 <template>
   <v-app class="font-sans! antialiased">
-    <a href="#main-content" class="skip-link fixed top-2 left-2 z-10000 -translate-y-[200%] rounded-lg border-2 border-home-focus bg-white px-4 py-3 text-geocase-900 focus:translate-y-0" @click.prevent="skipToContent">{{
+    <a href="#main-content" class="skip-link fixed top-2 left-2 z-10000 translate-y-[-200%] rounded-lg border-2 border-home-focus bg-white px-4 py-3 text-geocase-900 focus:translate-y-0" @click.prevent="skipToContent">{{
       $t("a11y.skipToContent")
     }}</a>
     <AppHeader />
@@ -48,7 +48,9 @@ watch(isDesktop, (desktop) => {
 watch(
   () => route.path,
   () => {
-    if (!isDesktop.value) searchDrawer.value = false;
+    if (!isDesktop.value) {
+      searchDrawer.value = false;
+    }
   },
 );
 provide("openSearchDrawer", async () => {
