@@ -5,6 +5,7 @@ import { $fetch } from "ofetch";
 import { useSearchStore } from "@/stores/search";
 import { useDetailStore } from "@/stores/detail";
 import { useFrontpageStore } from "@/stores/frontpage";
+import { buildOpenSearchSort } from "#shared/utils/openSearchSort";
 import SearchService, { opensearchSearch } from "@/services/SearchService";
 import i18n from "@/i18n";
 import queryMixin from "@/mixins/queryMixin";
@@ -16,6 +17,52 @@ beforeEach(() => {
   i18n.locale.value = "en";
 });
 describe("migrated search state and API contract", () => {
+  it("uses the mapped OpenSearch sort fields and a stable record ID for ties", () => {
+    expect(buildOpenSearchSort([], [])).toBeUndefined();
+    expect(buildOpenSearchSort(["unitid", "lower_value", "image_date", "has_image"], [false, true, true, false]))
+      .toEqual([
+        { "unitid.keyword": "asc" }, { lower_value: "desc" },
+        { image_date: "desc" }, { has_image: "asc" }, { "id.keyword": "asc" },
+      ]);
+    expect(buildOpenSearchSort(["coordinates"], [true])).toEqual([
+      { latitude: "desc" }, { longitude: "desc" }, { "id.keyword": "asc" },
+    ]);
+  });
+
+  it.each([
+    ["id", false, "asc"],
+    ["id", true, "desc"],
+    ["occurrenceid", false, "asc"],
+  ] as const)("sorts %s numerically in OpenSearch (descending=%s)", (field, descending, order) => {
+    expect(buildOpenSearchSort([field], [descending])).toEqual([{
+      _script: {
+        type: "number",
+        order,
+        script: { lang: "painless", source: "Long.parseLong(doc['id.keyword'].value)" },
+      },
+    }]);
+  });
+
+  it("loads top-level table fields from OpenSearch without subfields or search filters", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({
+      hits: { hits: [{ _source: {
+        unitid: "A1", country: null, "country.keyword": "Estonia",
+        "unitid.raw": "A1", coordinates: { lat: 59, lon: 25 }, has_image: false,
+      } }] },
+    }));
+    try {
+      const store = useSearchStore();
+      await store.getAllFieldNames();
+      expect(fetch).toHaveBeenCalledWith("/opensearch", expect.objectContaining({ method: "POST" }));
+      expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+        size: 1, track_total_hits: false, sort: [{ _doc: "asc" }],
+      });
+      expect(store.allFieldNames).toEqual(["unitid", "country", "coordinates", "has_image"]);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it("maps OpenSearch aggregation keys to plain dropdown and URL fields", async () => {
     const country = { buckets: [{ key: "Estonia", doc_count: 3 }] };
     const datasetowner = { records: { buckets: [{ key: "Museum", doc_count: 1 }] } };

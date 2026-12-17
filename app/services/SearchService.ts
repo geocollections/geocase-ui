@@ -1,3 +1,4 @@
+import type { OpenSearchSort } from "#shared/utils/openSearchSort";
 import { filters, type FilterField } from "@/stores/query";
 import axios from "axios";
 import { parseSourceFilter, quoteFilterValue } from "@/utils/sourceFilters";
@@ -57,12 +58,14 @@ export type MapBounds = {
 
 export type MapLevel = "country" | "locality" | "points";
 
-type TermsClause = { terms: Record<string, string[]> };
-
 export type FilterBucket = { key: string; doc_count: number };
 type Buckets = { buckets: FilterBucket[] };
 type FilterAggregation = Buckets | { records: Buckets };
 type RawAggregations = Partial<Record<FilterField | `${FilterField}.keyword`, FilterAggregation>>;
+
+export function sourceFieldNames(source: Record<string, unknown>) {
+  return Object.keys(source).filter(key => !key.includes("."));
+}
 
 function filterAggregations(raw: RawAggregations) {
   const aggs: Partial<Record<FilterField, FilterAggregation>> = {};
@@ -73,41 +76,45 @@ function filterAggregations(raw: RawAggregations) {
   return aggs;
 }
 
-export async function opensearchSearch(
-  body: {
-    query?: unknown;
-    size?: number;
-    aggs?: unknown;
-    from?: number;
-    track_total_hits?: boolean;
-    sort?: Record<string, "asc" | "desc">[];
-  },
-) {
+type OpenSearchRequest = {
+  query?: unknown;
+  size?: number;
+  aggs?: unknown;
+  from?: number;
+  track_total_hits?: boolean;
+  sort?: OpenSearchSort;
+};
+
+async function fetchOpenSearch(body: OpenSearchRequest, signal?: AbortSignal) {
   const response = await fetch("/opensearch", {
     method: "POST",
+    signal,
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
   });
 
-  const result: {
-    hits: { total: { value: number }; hits: { _source: Record<string, unknown> }[] };
+  if (!response.ok) throw new Error(`OpenSearch returned ${response.status}`);
+  return response.json() as Promise<{
+    hits: { total?: { value: number }; hits: { _id: string; _source: Record<string, unknown> }[] };
     aggregations?: RawAggregations;
-  } = await response.json();
+  }>;
+}
+
+export async function opensearchSearch(body: OpenSearchRequest, signal?: AbortSignal) {
+  const result = await fetchOpenSearch(body, signal);
   const hits = result.hits.hits;
-
-
   return {
-    count: result.hits.total.value,
-    hits: hits.map(({ _source }: { _source: Record<string, unknown> }) => {
+    count: result.hits.total?.value ?? hits.length,
+    hits: hits.map(({ _id, _source }) => {
       // The importer joins image URLs with "; ". Older or other indexes can return arrays.
       const raw = _source.images;
       const urls = typeof raw === "string" ? raw.split("; ") : raw;
       const images = Array.isArray(urls)
         ? urls.filter((url): url is string => typeof url === "string" && url.trim().length > 0)
         : [];
-      return { ..._source, images };
+      return { ..._source, id: _source.id ?? _id, images };
     }),
     aggs: result.aggregations && filterAggregations(result.aggregations),
   };
@@ -371,15 +378,13 @@ class SearchService {
   }
 
   static async getAllFieldNames() {
-    try {
-      const url = `${API_URL}?q=*:*&wt=csv&rows=0&facet=on`;
-
-      const res = await axios.get(url);
-      return res.data;
-    } catch (error) {
-      console.error(error);
-      throw new Error(error instanceof Error ? error.message : String(error));
-    }
+    // The importer writes a fixed set of source keys, including null columns.
+    const { hits } = await fetchOpenSearch({
+      size: 1,
+      track_total_hits: false,
+      sort: [{ _doc: "asc" }],
+    });
+    return sourceFieldNames(hits.hits[0]?._source ?? {});
   }
 
   static async getAllSpecimensInProximity(data: { lat: number; lng: number }) {
