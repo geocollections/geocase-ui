@@ -1,183 +1,50 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-
-interface TableOptions {
+withDefaults(defineProps<{
   page: number;
+  total: number;
   itemsPerPage: number;
-  [key: string]: unknown;
-}
-
-interface TablePagination {
-  pageCount: number;
-  itemsLength?: number;
-  itemsPerPage?: number;
-  page?: number;
-  pageStart?: number;
-  pageStop?: number;
-}
-
-const props = withDefaults(
-  defineProps<{
-    options?: TableOptions;
-    pagination?: TablePagination;
-    itemsPerPageOptions?: number[];
-    itemsPerPageText?: string;
-    pageSelectText?: string;
-    goToText?: string;
-    goToButtonText?: string;
-    selectPageId?: string;
-  }>(),
-  {
-    options: () => ({ page: 0, itemsPerPage: 0 }),
-    pagination: () => ({ pageCount: 1 }),
-    itemsPerPageOptions: () => [],
-    itemsPerPageText: "Rows per page",
-    pageSelectText: "Page 0 / 0",
-    goToText: "Go to page",
-    goToButtonText: "Go",
-    selectPageId: "page-select-btn",
-  },
-);
+  itemsPerPageOptions: number[];
+  compact: boolean;
+  showPageSize?: boolean;
+}>(), { showPageSize: true });
 
 const emit = defineEmits<{
-  "update:options": [options: TableOptions];
+  "update:options": [options: { page: number; itemsPerPage: number }];
 }>();
-const goToValue = ref<number>();
-const isPagePickerOpen = ref(false);
-const isFirstPage = computed(() => props.options.page <= 1);
-const isLastPage = computed(
-  () => props.options.page >= props.pagination.pageCount,
-);
-
-function updatePage(page: number) {
-  emit("update:options", { ...props.options, page });
-}
-
-function pageLimitRule(value: unknown) {
-  const page = Number(value);
-  return (
-    Number.isInteger(page) &&
-    page >= 1 &&
-    page <= props.pagination.pageCount
-  );
-}
-
-function selectPage() {
-  if (!pageLimitRule(goToValue.value)) return;
-  updatePage(Number(goToValue.value));
-  goToValue.value = undefined;
-  isPagePickerOpen.value = false;
-}
-
-function changeRowsPerPage(value: unknown) {
-  if (typeof value !== "number") return;
-  emit("update:options", {
-    ...props.options,
-    itemsPerPage: value,
-    page: 1,
-  });
-}
 </script>
 
 <template>
-  <nav
-    :aria-label="$t('a11y.pagination')"
-    class="flex min-h-full flex-wrap items-center justify-around gap-2 sm:mr-3"
-  >
-    <div class="flex items-center gap-3 sm:ml-auto sm:mr-7">
-      <span class="hidden whitespace-nowrap text-xs sm:inline">
-        {{ itemsPerPageText }}
+  <div class="flex items-center gap-2 tabular-nums @lg:gap-4">
+    <div v-if="showPageSize" class="flex items-center gap-2">
+      <span class="hidden text-sm whitespace-nowrap text-muted @4xl:inline">
+        {{ $t("frontPage.map.itemsPerPageText") }}
       </span>
       <USelect
-        :model-value="options.itemsPerPage"
+        :model-value="itemsPerPage"
         :items="itemsPerPageOptions"
-        size="sm"
-        class="w-24 text-xs"
-        :ui="{ content: 'z-[5000]' }"
-        :aria-label="itemsPerPageText"
-        @update:model-value="changeRowsPerPage"
+        :content="{ bodyLock: false }"
+        :aria-label="$t('frontPage.map.itemsPerPageText')"
+        :ui="{ content: 'z-[5000] min-w-24' }"
+        color="neutral"
+        class="w-22"
+        @update:model-value="emit('update:options', { page: 1, itemsPerPage: $event })"
       />
     </div>
-
-    <div class="my-1 flex items-center justify-end">
-      <UButton
-        icon="i-lucide-chevrons-left"
-        color="neutral"
-        variant="ghost"
-        :disabled="isFirstPage"
-        :aria-label="$t('a11y.firstPage')"
-        @click="updatePage(1)"
-      />
-      <UButton
-        icon="i-lucide-chevron-left"
-        color="neutral"
-        variant="ghost"
-        :disabled="isFirstPage"
-        :aria-label="$t('a11y.previousPage')"
-        @click="updatePage(options.page - 1)"
-      />
-
-      <UPopover
-        v-model:open="isPagePickerOpen"
-        :content="{ side: 'bottom', sideOffset: 8 }"
-        :ui="{ content: 'z-[5000] p-2' }"
-      >
-        <UButton
-          :id="selectPageId"
-          :label="pageSelectText"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          class="whitespace-nowrap text-xs"
-        />
-
-        <template #content>
-          <form
-            class="flex items-center gap-2"
-            @submit.prevent="selectPage"
-          >
-            <label :for="`${selectPageId}-input`" class="whitespace-nowrap text-xs">
-              {{ goToText }}
-            </label>
-            <UInput
-              :id="`${selectPageId}-input`"
-              v-model.number="goToValue"
-              type="number"
-              :min="1"
-              :max="pagination.pageCount"
-              size="sm"
-              class="w-20 text-xs"
-              autofocus
-            />
-            <UButton
-              type="submit"
-              :label="goToButtonText"
-              trailing-icon="i-lucide-chevron-right"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              :disabled="!pageLimitRule(goToValue)"
-            />
-          </form>
-        </template>
-      </UPopover>
-
-      <UButton
-        icon="i-lucide-chevron-right"
-        color="neutral"
-        variant="ghost"
-        :disabled="isLastPage"
-        :aria-label="$t('a11y.nextPage')"
-        @click="updatePage(options.page + 1)"
-      />
-      <UButton
-        icon="i-lucide-chevrons-right"
-        color="neutral"
-        variant="ghost"
-        :disabled="isLastPage"
-        :aria-label="$t('a11y.lastPage')"
-        @click="updatePage(pagination.pageCount)"
-      />
-    </div>
-  </nav>
+    <UPagination
+      :page="page"
+      :total="total"
+      :items-per-page="itemsPerPage"
+      :sibling-count="compact ? 0 : 1"
+      :aria-label="$t('a11y.pagination')"
+      variant="ghost"
+      :ui="{
+        first: 'hidden @md:inline-flex',
+        last: 'hidden @md:inline-flex',
+        item: 'hidden aria-[current=page]:inline-flex @2xl:inline-flex',
+        ellipsis: 'hidden @2xl:inline-flex',
+        list: 'gap-0 @md:gap-1',
+      }"
+      @update:page="emit('update:options', { page: $event, itemsPerPage })"
+    />
+  </div>
 </template>

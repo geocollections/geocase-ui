@@ -698,6 +698,7 @@
       "closeMap": "Sulge kaart",
       "goTo": "Leheküljele",
       "goToBtn": "Mine",
+      "pageSelect": "{current} / {count}",
       "clipboard": "Kopeeri lõikelauale",
       "kindofunit": "Materjali alamtüüp",
       "geologicalAge": "Geoloogiline vanus",

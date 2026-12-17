@@ -127,18 +127,13 @@ function nameLink(item: SearchResult) {
   if (item.meteorite_id) return "https://www.lpi.usra.edu/meteor/metbull.php?code=" + item.meteorite_id;
 }
 
-const paginationProps = computed(() => {
-  const pageCount = Math.max(1, Math.ceil(props.responseResultsCount / props.paginateBy));
-  return {
-    options: { page: props.page, itemsPerPage: props.paginateBy },
-    pagination: { pageCount },
-    itemsPerPageOptions: search.paginateByItems.map(item => item.value),
-    itemsPerPageText: t("frontPage.map.itemsPerPageText"),
-    pageSelectText: t("search.table.pageSelect", { current: props.page, count: pageCount }),
-    goToText: t("search.table.goTo"),
-    goToButtonText: t("search.table.goToBtn"),
-  };
-});
+const paginationProps = computed(() => ({
+  page: props.page,
+  total: props.responseResultsCount,
+  itemsPerPage: props.paginateBy,
+  itemsPerPageOptions: search.paginateByItems.map(item => item.value),
+  compact: width.value < 640,
+}));
 
 function updateTableOptions({ page, itemsPerPage }: { page: number; itemsPerPage: number }) {
   if (page !== props.page) emit("update:page", page);
@@ -161,7 +156,7 @@ function updateTableOptions({ page, itemsPerPage }: { page: number; itemsPerPage
       <PaginationControls
         v-bind="paginationProps"
         class="ms-auto"
-        select-page-id="header-select-btn"
+        :show-page-size="width >= 400"
         @update:options="updateTableOptions"
       />
     </div>
@@ -256,7 +251,6 @@ function updateTableOptions({ page, itemsPerPage }: { page: number; itemsPerPage
     <PaginationControls
       v-bind="paginationProps"
       class="table-footer justify-between border-t border-default p-2 @lg:justify-end @lg:px-3"
-      select-page-id="footer-select-btn"
       @update:options="updateTableOptions"
     />
   </section>

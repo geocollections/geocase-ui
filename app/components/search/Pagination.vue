@@ -40,6 +40,7 @@ function updatePaginateBy(value: unknown) {
     <USelect
       :model-value="props.paginateBy"
       :items="props.paginateByItems"
+      :content="{ bodyLock: false }"
       value-key="value"
       label-key="text"
       color="neutral"
