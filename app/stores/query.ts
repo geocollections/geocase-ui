@@ -78,7 +78,7 @@ export const useQueryStore = defineStore('query', () => {
             values => values.size > 0
         )
 
-        return hasRange || hasInput || hasSelection || checkboxFilterClauses(route.query).length > 0
+        return hasRange || hasInput || hasSelection || !!wkt.value || checkboxFilterClauses(route.query).length > 0
     })
 
     const resetFilters = () => {

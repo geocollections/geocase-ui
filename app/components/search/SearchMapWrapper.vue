@@ -1,17 +1,9 @@
 <script setup>
 const { t } = useI18n();
-const router = useRouter();
-const route = useRoute();
 
 const view = ref("locations");
 const open = ref(!window.matchMedia("(max-width: 639px)").matches);
 const expanded = ref(false);
-
-function clearArea() {
-  const query = { ...route.query, page: "1" };
-  delete query.wkt;
-  void router.push({ path: route.path, query, hash: route.hash });
-}
 
 function toggleMap() {
   open.value = !open.value;
@@ -58,24 +50,15 @@ function toggleMap() {
         />
       </div>
 
-      <div class="flex justify-center space-x-3">
-        <UButton
-          v-if="route.query.wkt"
-          color="error"
-          variant="ghost"
-          size="sm"
-          icon="i-lucide-x"
-          :label="t('search.layout.clearArea')"
-          @click="clearArea"
-        />
-
-        <USelect v-if="open" v-model="view" :aria-label="t('search.layout.mapView')"
-          :items="[
-            { label: t('search.layout.locationView'), value: 'locations' },
-            { label: t('search.layout.countryView'), value: 'countries' },
-          ]"
-          />
-      </div>
+      <USelect
+        v-if="open"
+        v-model="view"
+        :aria-label="t('search.layout.mapView')"
+        :items="[
+          { label: t('search.layout.locationView'), value: 'locations' },
+          { label: t('search.layout.countryView'), value: 'countries' },
+        ]"
+      />
     </div>
     <GeocaseMap v-show="open" :show-countries="view === 'countries'" map-id="search-map" :height-class="expanded ? 'h-[65vh]' : 'h-112.5'" />
   </section>

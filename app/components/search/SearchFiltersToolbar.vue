@@ -3,11 +3,13 @@ import { computed } from "vue";
 import { useSearchStore } from "@/stores/search";
 import ActiveSearchFilters from "./ActiveSearchFilters.vue";
 const search = useSearchStore();
+const route = useRoute();
 const filterIds = computed(() => {
   const ids = search.searchIds.filter((id) => {
     const value = search.search[id]?.value;
     return value != null && String(value).trim() !== "";
   });
+  if (route.query.wkt) ids.push("wkt");
   return ids;
 });
 </script>

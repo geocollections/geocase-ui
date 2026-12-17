@@ -43,6 +43,9 @@ function datasetLinks(url, owners) {
 
 const activeFilters = computed(() =>
   props.filterIds.flatMap((id) => {
+    if (id === "wkt") {
+      return { id, value: t("search.activeFilters.mapArea"), removeLabel: t("search.layout.clearArea") };
+    }
     const field = store.search[id];
     const label = id === "q"
       ? t("search.activeFilters.keyword")
