@@ -28,9 +28,9 @@ function restoreFocus(event: Event) {
     v-if="isDesktop"
     v-show="drawer"
     :aria-label="t('search.drawer.filters')"
-    class="tw:bg-default tw:sticky tw:top-16 tw:z-10 tw:flex tw:h-[calc(100dvh-4rem)] tw:w-87.5 tw:shrink-0 tw:flex-col tw:self-start tw:shadow-lg"
+    class="bg-default sticky top-16 z-10 flex h-[calc(100dvh-4rem)] w-87.5 shrink-0 flex-col self-start shadow-lg"
   >
-    <div class="tw:min-h-0 tw:flex-1 tw:overflow-x-hidden tw:overflow-y-auto tw:p-4">
+    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
       <SearchFilters />
     </div>
   </aside>
@@ -41,12 +41,12 @@ function restoreFocus(event: Event) {
     :title="t('search.drawer.filters')"
     :content="{ onCloseAutoFocus: restoreFocus }"
     :ui="{
-      overlay: 'tw:z-[3290]',
-      content: 'mobile-touch-controls tw:z-[3300] tw:max-w-87.5',
-      header: 'tw:bg-default/95 tw:backdrop-blur',
+      overlay: 'z-[3290]',
+      content: 'z-[3300] max-w-87.5 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11',
+      header: 'bg-default/95 backdrop-blur',
       title:
-        'tw:text-highlighted tw:text-xl tw:font-extrabold tw:tracking-tight',
-      body: 'tw:bg-default tw:p-4 tw:sm:p-4',
+        'text-highlighted text-xl font-extrabold tracking-tight',
+      body: 'bg-default p-4 sm:p-4',
     }"
   >
     <template #body
@@ -58,7 +58,7 @@ function restoreFocus(event: Event) {
         size="lg"
         color="primary"
         icon="i-lucide-search"
-        class="tw:min-h-11"
+        class="min-h-11"
         :label="
           search.isLoading
             ? t('search.backToResults')

@@ -52,7 +52,21 @@ onMounted(() => {
 
   const bounds = new LngLatBounds();
   const positionedInstitutions = getInstitutionMarkerCoordinates(props.institutions);
-  const popup = new Popup({ offset: [0, -12], closeOnClick: true, maxWidth: "300px", className: "institution-popup" });
+  const popup = new Popup({
+    offset: [0, -12],
+    closeOnClick: true,
+    maxWidth: "300px",
+    className: [
+      "z-2 popup-panel:rounded-2xl! popup-panel:border popup-panel:border-home-border popup-panel:bg-home-surface!",
+      "popup-panel:pt-6! popup-panel:pr-14! popup-panel:pb-5! popup-panel:pl-5! popup-panel:text-home-ink popup-panel:shadow-xl! popup-panel:shadow-home-ink/20 popup-panel:[font:inherit]",
+      "popup-close:absolute popup-close:top-2! popup-close:right-2! popup-close:grid popup-close:size-9 popup-close:place-items-center popup-close:rounded-full! popup-close:border! popup-close:border-home-border! popup-close:bg-home-hover! popup-close:p-0",
+      "popup-close:cursor-pointer popup-close:text-[28px] popup-close:leading-none popup-close:font-semibold popup-close:text-home-link popup-close:hover:border-home-link! popup-close:hover:bg-home-border! popup-close:focus-visible:outline-3 popup-close:focus-visible:outline-offset-3 popup-close:focus-visible:outline-home-link",
+      "[&:is(.maplibregl-popup-anchor-top,.maplibregl-popup-anchor-top-left,.maplibregl-popup-anchor-top-right)_.maplibregl-popup-tip]:border-b-home-surface!",
+      "[&:is(.maplibregl-popup-anchor-bottom,.maplibregl-popup-anchor-bottom-left,.maplibregl-popup-anchor-bottom-right)_.maplibregl-popup-tip]:border-t-home-surface!",
+      "[&.maplibregl-popup-anchor-left_.maplibregl-popup-tip]:border-r-home-surface!",
+      "[&.maplibregl-popup-anchor-right_.maplibregl-popup-tip]:border-l-home-surface!",
+    ].join(" "),
+  });
   popup.on("close", () => {
     for (const markerElement of markerMap.values()) {
       syncMarkerState(markerElement, false);
@@ -86,10 +100,10 @@ onMounted(() => {
     markerElement.setAttribute("role", "button");
     markerElement.setAttribute("aria-label", institution.name);
     markerElement.setAttribute("title", institution.name);
-    markerElement.className = "institution-marker tw:absolute tw:left-0 tw:top-0 tw:pointer-events-auto tw:block tw:size-[18px] tw:z-1 tw:-translate-x-1/2 tw:-translate-y-full tw:-rotate-45 tw:rounded-[50%_50%_50%_0] tw:border-2 tw:border-home-surface/90 tw:bg-linear-to-br tw:from-home-muted tw:to-home-ink tw:p-0 tw:overflow-visible tw:shadow-lg tw:shadow-home-ink/20 tw:ring-1 tw:ring-home-surface/60 tw:cursor-pointer tw:transition-all tw:duration-150 tw:ease-in-out tw:hover:ring-2 tw:hover:ring-home-surface/90 tw:hover:shadow-xl tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-home-link tw:[&.is-active]:size-[22px] tw:[&.is-active]:z-3 tw:[&.is-active]:scale-[1.14] tw:[&.is-active]:from-home-accent tw:[&.is-active]:to-geocase tw:[&.is-active]:ring-3 tw:[&.is-active]:ring-home-surface/90 tw:[&.is-active]:shadow-xl tw:[&.is-active]:shadow-home-focus/30";
+    markerElement.className = "institution-marker absolute left-0 top-0 pointer-events-auto block size-[18px] z-1 -translate-x-1/2 -translate-y-full -rotate-45 rounded-[50%_50%_50%_0] border-2 border-home-surface/90 bg-linear-to-br from-home-muted to-home-ink p-0 overflow-visible shadow-lg shadow-home-ink/20 ring-1 ring-home-surface/60 cursor-pointer transition-all duration-150 ease-in-out hover:ring-2 hover:ring-home-surface/90 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-link [&.is-active]:size-[22px] [&.is-active]:z-3 [&.is-active]:scale-[1.14] [&.is-active]:from-home-accent [&.is-active]:to-geocase [&.is-active]:ring-3 [&.is-active]:ring-home-surface/90 [&.is-active]:shadow-xl [&.is-active]:shadow-home-focus/30";
 
     const markerDot = document.createElement("span");
-    markerDot.className = "tw:absolute tw:inset-1 tw:block tw:rounded-full tw:bg-home-surface/90 tw:rotate-45";
+    markerDot.className = "absolute inset-1 block rounded-full bg-home-surface/90 rotate-45";
     markerElement.appendChild(markerDot);
     markerMap.set(institution.id, markerElement);
 
@@ -118,12 +132,6 @@ onMounted(() => {
         openPopup(event);
       }
     });
-    markerElement.addEventListener("mouseenter", () => {
-      if (map) map.getCanvas().style.cursor = "pointer";
-    });
-    markerElement.addEventListener("mouseleave", () => {
-      if (map) map.getCanvas().style.cursor = "";
-    });
     link.addEventListener("click", (event) => {
       event.stopPropagation();
     });
@@ -150,7 +158,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="container"
-    class="partners-map tw:relative tw:overflow-hidden tw:min-h-80 tw:w-full"
+    class="relative overflow-hidden min-h-80 w-full"
     role="region"
     :aria-label="t('a11y.partnerMap')"
   />

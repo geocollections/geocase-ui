@@ -4,12 +4,12 @@ defineProps<{ data: unknown }>();
 const { t } = useI18n();
 </script>
 <template>
-  <details v-if="data" class="tw:group tw:mt-8 tw:min-w-0 tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm">
-    <summary class="tw:flex tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-3 tw:px-6 tw:py-5 tw:font-semibold tw:text-highlighted tw:marker:hidden">
+  <details v-if="data" class="group mt-8 min-w-0 overflow-hidden rounded-[20px] border border-default bg-default shadow-sm">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-semibold text-highlighted marker:hidden">
       {{ t("detail.dataFromProvider") }}
-      <UIcon name="i-lucide-chevron-down" class="tw:size-5 tw:shrink-0 tw:transition-transform tw:group-open:rotate-180" aria-hidden="true" />
+      <UIcon name="i-lucide-chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
     </summary>
-    <div class="tw:max-h-125 tw:overflow-auto tw:border-t tw:border-default tw:p-5">
+    <div class="max-h-125 overflow-auto border-t border-default p-5">
       <ProviderDataTree :data="data" />
     </div>
   </details>

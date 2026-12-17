@@ -48,11 +48,11 @@ async function openCollection() {
     type="button"
     color="neutral"
     variant="ghost"
-    class="tw:group tw:flex tw:h-full tw:w-full tw:cursor-pointer tw:flex-col tw:items-stretch tw:gap-0 tw:rounded-xl tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:font-normal tw:text-base tw:leading-normal tw:text-home-ink tw:hover:bg-transparent tw:active:bg-transparent tw:focus-visible:outline-2 tw:focus-visible:outline-home-focus tw:focus-visible:outline-offset-6 tw:max-[600px]:overflow-hidden tw:max-[600px]:rounded-2xl tw:max-[600px]:border tw:max-[600px]:border-home-border tw:max-[600px]:bg-white tw:max-[600px]:shadow-[0_4px_18px_rgb(32_57_50/0.06)] tw:max-[600px]:hover:bg-white tw:max-[600px]:active:bg-white"
+    class="group flex h-full w-full cursor-pointer flex-col items-stretch gap-0 rounded-xl border-0 bg-transparent p-0 text-left font-normal text-base leading-normal text-home-ink hover:bg-transparent active:bg-transparent focus-visible:outline-2 focus-visible:outline-home-focus focus-visible:outline-offset-6 max-[600px]:overflow-hidden max-[600px]:rounded-2xl max-[600px]:border max-[600px]:border-home-border max-[600px]:bg-white max-[600px]:shadow-[0_4px_18px_rgb(32_57_50/0.06)] max-[600px]:hover:bg-white max-[600px]:active:bg-white"
     @click="openCollection"
   >
     <span
-      class="tw:block tw:aspect-[16/10] tw:w-full tw:shrink-0 tw:overflow-hidden tw:rounded-xl tw:bg-home-hero tw:max-[600px]:aspect-[16/9] tw:max-[600px]:rounded-none"
+      class="block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-home-hero max-[600px]:aspect-[16/9] max-[600px]:rounded-none"
     >
       <NuxtImg
         v-if="card.image && card.imageModifiers"
@@ -61,49 +61,49 @@ async function openCollection() {
         :alt="card.imageAltText"
         width="800"
         height="500"
-        class="tw:block tw:h-full tw:w-full tw:object-cover tw:object-center tw:origin-center tw:scale-[1.1] tw:transition-transform tw:duration-350 tw:ease-[ease] tw:motion-safe:group-hover:scale-[1.14] tw:motion-safe:group-focus-visible:scale-[1.14] tw:motion-reduce:transition-none"
+        class="block h-full w-full object-cover object-center origin-center scale-[1.1] transition-transform duration-350 ease-[ease] motion-safe:group-hover:scale-[1.14] motion-safe:group-focus-visible:scale-[1.14] motion-reduce:transition-none"
         :class="
-          isMeteoriteCard ? 'tw:grayscale-[0.55] tw:saturate-[0.6]' : undefined
+          isMeteoriteCard ? 'grayscale-[0.55] saturate-[0.6]' : undefined
         "
       />
       <img
         v-else-if="card.image"
         :src="card.image"
         :alt="card.imageAltText"
-        class="tw:block tw:h-full tw:w-full tw:object-cover tw:transition-transform tw:duration-350 tw:ease-[ease] tw:motion-safe:group-hover:scale-[1.035] tw:motion-safe:group-focus-visible:scale-[1.035] tw:motion-reduce:transition-none"
+        class="block h-full w-full object-cover transition-transform duration-350 ease-[ease] motion-safe:group-hover:scale-[1.035] motion-safe:group-focus-visible:scale-[1.035] motion-reduce:transition-none"
         :class="
-          isMeteoriteCard ? 'tw:grayscale-[0.55] tw:saturate-[0.6]' : undefined
+          isMeteoriteCard ? 'grayscale-[0.55] saturate-[0.6]' : undefined
         "
       />
       <span
         v-else
-        class="tw:flex tw:h-full tw:items-center tw:justify-center tw:bg-[radial-gradient(ellipse_at_30%_20%,#38584b,#13201f_80%)] tw:text-home-accent"
+        class="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_30%_20%,#38584b,#13201f_80%)] text-home-accent"
         aria-hidden="true"
       >
-        <UIcon :name="card.icon" class="tw:size-20" />
+        <UIcon :name="card.icon" class="size-20" />
       </span>
     </span>
     <span
-      class="tw:flex tw:w-full tw:flex-1 tw:flex-col tw:px-0.5 tw:pt-5 tw:max-[600px]:p-5"
+      class="flex w-full flex-1 flex-col px-0.5 pt-5 max-[600px]:p-5"
     >
-      <span class="tw:flex tw:items-center tw:justify-between tw:gap-3">
+      <span class="flex items-center justify-between gap-3">
         <span
-          class="tw:text-2xl tw:font-bold tw:leading-[1.2] tw:tracking-[-0.035em]"
+          class="text-2xl font-bold leading-[1.2] tracking-[-0.035em]"
           >{{ card.title }}</span
         >
         <span
-          class="tw:flex tw:size-8.5 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border tw:border-home-border tw:transition-[background,border-color,transform] tw:duration-200 tw:ease-[ease] tw:group-hover:border-home-accent tw:group-hover:bg-home-accent tw:group-focus-visible:border-home-accent tw:group-focus-visible:bg-home-accent tw:motion-safe:group-hover:translate-x-0.5 tw:motion-safe:group-hover:-translate-y-0.5 tw:motion-safe:group-focus-visible:translate-x-0.5 tw:motion-safe:group-focus-visible:-translate-y-0.5 tw:motion-reduce:transition-none"
+          class="flex size-8.5 shrink-0 items-center justify-center rounded-full border border-home-border transition-[background,border-color,transform] duration-200 ease-[ease] group-hover:border-home-accent group-hover:bg-home-accent group-focus-visible:border-home-accent group-focus-visible:bg-home-accent motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-reduce:transition-none"
           aria-hidden="true"
         >
           <UIcon name="i-lucide-arrow-up-right" />
         </span>
       </span>
       <span
-        class="tw:mt-2.5 tw:mb-4.5 tw:text-[0.9375rem] tw:leading-[1.6] tw:text-home-muted"
+        class="mt-2.5 mb-4.5 text-[0.9375rem] leading-[1.6] text-home-muted"
         >{{ card.text }}</span
       >
       <span
-        class="tw:mt-auto tw:text-[0.8125rem] tw:font-bold tw:text-home-link tw:max-[600px]:border-t tw:max-[600px]:border-home-border tw:max-[600px]:pt-3.5"
+        class="mt-auto text-[0.8125rem] font-bold text-home-link max-[600px]:border-t max-[600px]:border-home-border max-[600px]:pt-3.5"
         >{{ card.button }}</span
       >
     </span>

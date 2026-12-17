@@ -1,20 +1,20 @@
 <template>
-  <v-app>
-    <a href="#main-content" class="skip-link" @click.prevent="skipToContent">{{
+  <v-app class="font-sans! antialiased">
+    <a href="#main-content" class="skip-link fixed top-2 left-2 z-10000 -translate-y-[200%] rounded-lg border-2 border-home-focus bg-white px-4 py-3 text-geocase-900 focus:translate-y-0" @click.prevent="skipToContent">{{
       $t("a11y.skipToContent")
     }}</a>
     <AppHeader />
     <main
-      class="tw:flex tw:flex-1"
+      class="flex flex-1"
       :class="{
-        'tw:pt-16': route.name !== 'FrontPage',
+        'pt-16': route.name !== 'FrontPage',
       }"
     >
       <SearchDrawer
         v-if="route.name === 'Search'"
         v-model:drawer="settings.searchDrawer"
       />
-      <div id="main-content" tabindex="-1" class="tw:min-w-0 tw:flex-1">
+      <div id="main-content" tabindex="-1" class="min-w-0 flex-1 scroll-mt-20">
         <LandingImage v-if="route.name === 'FrontPage'" /><slot />
       </div>
     </main>

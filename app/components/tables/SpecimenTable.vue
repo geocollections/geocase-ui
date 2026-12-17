@@ -31,24 +31,24 @@ withDefaults(
 </script>
 
 <template>
-  <div class="tw:min-w-0 tw:w-full">
+  <div class="min-w-0 w-full">
     <table
-      class="tw:block tw:w-full tw:table-fixed tw:border-collapse tw:text-left tw:md:table"
+      class="block w-full table-fixed border-collapse text-left md:table"
     >
-      <tbody class="tw:block tw:md:table-row-group">
+      <tbody class="block md:table-row-group">
         <tr
           v-for="header in headers"
           :key="header.value"
-          class="tw:block tw:border-b tw:border-default tw:last:border-b-0 tw:md:table-row"
+          class="block border-b border-default last:border-b-0 md:table-row"
         >
           <th
             scope="row"
-            class="tw:block tw:w-full tw:px-4 tw:pt-3 tw:font-bold tw:text-highlighted tw:wrap-anywhere tw:md:table-cell tw:md:w-[190px] tw:md:py-3 tw:md:align-top"
+            class="block w-full px-4 pt-3 font-bold text-highlighted wrap-anywhere md:table-cell md:w-[190px] md:py-3 md:align-top"
           >
             {{ header.text }}
           </th>
           <td
-            class="tw:block tw:min-w-0 tw:w-full tw:px-4 tw:pb-3 tw:leading-relaxed tw:wrap-anywhere tw:md:table-cell tw:md:w-auto tw:md:py-3 tw:md:align-top"
+            class="block min-w-0 w-full px-4 pb-3 leading-relaxed wrap-anywhere md:table-cell md:w-auto md:py-3 md:align-top"
           >
             <slot
               :name="`item.${header.value}`"

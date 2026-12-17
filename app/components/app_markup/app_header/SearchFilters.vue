@@ -98,10 +98,10 @@ watch(() => route.query, async (query) => {
 </script>
 
 <template>
-  <div class="search-filters tw:text-highlighted tw:space-y-6">
+  <div class="search-filters text-highlighted space-y-6">
     <div
       v-if="hasActiveFilters"
-      class="tw:sticky tw:-top-4 tw:z-20 tw:-mx-4 tw:-mt-4 tw:bg-white tw:px-4 tw:py-3"
+      class="sticky -top-4 z-20 -mx-4 -mt-4 bg-white px-4 py-3"
     >
       <UButton
         :label="t('search.drawer.resetSearch')"
@@ -109,20 +109,20 @@ watch(() => route.query, async (query) => {
         color="error"
         variant="outline"
         block
-        class="tw:bg-white tw:text-red-600 tw:ring-red-200 tw:hover:bg-white tw:hover:ring-red-400 tw:active:bg-red-600 tw:active:text-white"
+        class="bg-white text-red-600 ring-red-200 hover:bg-white hover:ring-red-400 active:bg-red-600 active:text-white"
         @click="reset"
       />
     </div>
-    <div class="tw:space-y-6">
+    <div class="space-y-6">
       <!-- Search inputs -->
     <UFormField
       v-for="filter in inputFilters"
       :key="filter"
-      class="tw:space-y-2"
+      class="space-y-2"
       :ui="{
         label: filter === 'q'
-          ? 'tw:font-extrabold tw:text-highlighted'
-          : 'tw:font-semibold tw:text-highlighted'
+          ? 'font-extrabold text-highlighted'
+          : 'font-semibold text-highlighted'
       }"
       :label="filter === 'q' ? t('frontPage.quickSearch') : t(`search.table.${filter}`)"
     >
@@ -132,9 +132,9 @@ watch(() => route.query, async (query) => {
       />
     </UFormField>
       <!-- Age filter -->
-      <section class="tw:space-y-3 tw:rounded-xl tw:bg-muted/50 tw:p-4">
-        <h3 class="tw:font-bold">{{ t("search.table.geologicalAge") }}</h3>
-        <div class="tw:grid tw:grid-cols-2 tw:gap-2">
+      <section class="space-y-3 rounded-xl bg-muted/50 p-4">
+        <h3 class="font-bold">{{ t("search.table.geologicalAge") }}</h3>
+        <div class="grid grid-cols-2 gap-2">
           <UFormField :label="t('search.table.age_min')">
             <UInput
               type="number"
@@ -142,7 +142,7 @@ watch(() => route.query, async (query) => {
               step="any"
               :model-value="age.age_min"
               :aria-label="t('search.table.age_min')"
-              class="tw:w-full"
+              class="w-full"
               @update:model-value="ageUpdate($event, 'age_min')"
             />
           </UFormField>
@@ -153,7 +153,7 @@ watch(() => route.query, async (query) => {
               step="any"
               :model-value="age.age_max"
               :aria-label="t('search.table.age_max')"
-              class="tw:w-full"
+              class="w-full"
               @update:model-value="ageUpdate($event, 'age_max')"
             />
           </UFormField>
@@ -166,13 +166,13 @@ watch(() => route.query, async (query) => {
             ]"
             :model-value="age.age_unit"
             :aria-label="t('search.table.age_unit')"
-            class="tw:w-full"
+            class="w-full"
             @update:model-value="ageUpdate($event, 'age_unit')"
           />
         </UFormField>
       </section>
 
-      <section v-if="aggs" class="tw:space-y-3">
+      <section v-if="aggs" class="space-y-3">
         <!-- Filtered counts are in records.buckets. A plain terms aggregation returns buckets directly. -->
         <FilterDropdown v-for="(values, key) in aggs"
           :key="key"
@@ -180,7 +180,7 @@ watch(() => route.query, async (query) => {
           :items="values ? ('records' in values ? values.records : values).buckets : []"
           :filters="selectedFilters[key]!"
           @select="toggleFilter"
-          class="tw:rounded-xl tw:bg-muted/50 tw:px-4 tw:py-3" 
+          class="rounded-xl bg-muted/50 px-4 py-3"
          />
       </section>
 
@@ -195,7 +195,7 @@ watch(() => route.query, async (query) => {
         "
         color="neutral"
         class="search-filter-checkbox"
-        :ui="{ label: 'tw:text-highlighted tw:font-semibold' }"
+        :ui="{ label: 'text-highlighted font-semibold' }"
         @update:model-value="updateQuery({ [id]: $event === true ? 'true' : null })"
       />
     </div>

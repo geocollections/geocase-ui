@@ -1,14 +1,14 @@
 <template>
   <v-card
     rounded="0"
-    class="CookieLaw tw:fixed! tw:bottom-0! tw:z-[100000]! tw:w-full! py-3 px-6"
+    class="CookieLaw fixed! bottom-0! z-[100000]! w-full! py-3 px-6"
     elevation="12"
   >
     <div class="d-flex flex-row justify-center">
       <div
         class="align-self-center pr-3"
         :class="{
-          'tw:text-sm': $vuetify.display.smAndDown,
+          'text-sm': $vuetify.display.smAndDown,
         }"
       >
         {{ $t("cookiePolicy.introduction") }}

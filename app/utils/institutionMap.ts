@@ -56,11 +56,11 @@ export function buildInstitutionPopupContent({
   const popupContent = document.createElement("div");
 
   const name = document.createElement("strong");
-  name.className = "institution-popup-name";
+  name.className = "block text-base font-bold leading-snug wrap-anywhere";
   name.textContent = institution.name;
 
   const link = document.createElement("a");
-  link.className = "institution-popup-link";
+  link.className = "mt-3.5 inline-flex items-center rounded-lg bg-home-hover px-3 py-2 text-sm leading-normal font-semibold text-home-link no-underline hover:bg-home-border hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-home-link";
   link.href = localePath(`/institution/${institution.id}`);
   link.textContent = detailLabel;
 

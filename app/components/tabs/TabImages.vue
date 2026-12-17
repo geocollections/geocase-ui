@@ -59,7 +59,7 @@ defineExpose({ openDialogUsingImage });
 
 <template>
   <section
-    class="tw:relative tw:min-h-32"
+    class="relative min-h-32"
     :aria-busy="searchStore.isLoading"
     aria-live="polite"
   >
@@ -68,23 +68,23 @@ defineExpose({ openDialogUsingImage });
       color="primary"
       size="xs"
       animation="carousel"
-      class="tw:absolute tw:inset-x-0 tw:top-0 tw:z-10"
+      class="absolute inset-x-0 top-0 z-10"
     />
 
     <div
       v-if="searchResultImages.length"
-      class="tw:grid tw:grid-cols-2 tw:gap-3 tw:p-3 tw:sm:grid-cols-3 tw:sm:p-4 tw:md:grid-cols-4 tw:lg:grid-cols-6"
+      class="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 sm:p-4 md:grid-cols-4 lg:grid-cols-6"
     >
       <UTooltip
         v-for="(image, index) in searchResultImages"
         :key="`${image.originalImage}-${index}`"
         :content="{ side: 'bottom' }"
-        :ui="{ content: 'tw:z-[2100] tw:max-w-72' }"
+        :ui="{ content: 'z-[2100] max-w-72' }"
       >
         <UButton
           color="neutral"
           variant="ghost"
-          class="tw:bg-muted/30 tw:ring-default tw:group tw:aspect-square tw:h-auto tw:w-full tw:overflow-hidden tw:rounded-xl tw:p-0 tw:ring-1 tw:transition tw:duration-200 tw:hover:-translate-y-0.5 tw:hover:bg-muted tw:hover:shadow-lg tw:focus-visible:ring-2 tw:focus-visible:ring-primary tw:motion-reduce:transform-none tw:motion-reduce:transition-none"
+          class="bg-muted/30 ring-default group aspect-square h-auto w-full overflow-hidden rounded-xl p-0 ring-1 transition duration-200 hover:-translate-y-0.5 hover:bg-muted hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transform-none motion-reduce:transition-none"
           :aria-label="`${t('search.openGallery')}: ${image.unitid || image.id}`"
           @click="
             gallery.currentIndex = index;
@@ -98,62 +98,62 @@ defineExpose({ openDialogUsingImage });
             :contain="false"
             max-height="100%"
             width="100%"
-            class="tw:h-full tw:w-full tw:transition tw:duration-300 tw:group-hover:scale-[1.03] tw:motion-reduce:transform-none tw:motion-reduce:transition-none"
+            class="h-full w-full transition duration-300 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
           />
 
           <span
             v-else
-            class="tw:text-dimmed tw:flex tw:h-full tw:w-full tw:items-center tw:justify-center"
+            class="text-dimmed flex h-full w-full items-center justify-center"
           >
-            <UIcon name="i-lucide-image-off" class="tw:size-16" />
+            <UIcon name="i-lucide-image-off" class="size-16" />
           </span>
         </UButton>
 
         <template #content>
           <dl
-            class="tw:grid tw:grid-cols-[auto_minmax(0,1fr)] tw:gap-x-2 tw:gap-y-1"
+            class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1"
           >
-            <dt class="tw:font-bold">ID:</dt>
-            <dd class="tw:min-w-0 tw:break-words">{{ image.id }}</dd>
+            <dt class="font-bold">ID:</dt>
+            <dd class="min-w-0 break-words">{{ image.id }}</dd>
 
             <template v-if="image.collectioncode">
-              <dt class="tw:font-bold">
+              <dt class="font-bold">
                 {{ t("search.table.collectioncode") }}:
               </dt>
-              <dd class="tw:min-w-0 tw:break-words">
+              <dd class="min-w-0 break-words">
                 {{ image.collectioncode }}
               </dd>
             </template>
 
             <template v-if="image.unitid">
-              <dt class="tw:font-bold">{{ t("search.table.unitid") }}:</dt>
-              <dd class="tw:min-w-0 tw:break-words">{{ image.unitid }}</dd>
+              <dt class="font-bold">{{ t("search.table.unitid") }}:</dt>
+              <dd class="min-w-0 break-words">{{ image.unitid }}</dd>
             </template>
 
             <template v-if="image.fullscientificname">
-              <dt class="tw:font-bold">
+              <dt class="font-bold">
                 {{ t("search.table.fullscientificname") }}:
               </dt>
-              <dd class="tw:min-w-0 tw:break-words">
+              <dd class="min-w-0 break-words">
                 {{ image.fullscientificname }}
               </dd>
             </template>
 
             <template v-if="image.country">
-              <dt class="tw:font-bold">{{ t("search.table.country") }}:</dt>
-              <dd class="tw:min-w-0 tw:break-words">{{ image.country }}</dd>
+              <dt class="font-bold">{{ t("search.table.country") }}:</dt>
+              <dd class="min-w-0 break-words">{{ image.country }}</dd>
             </template>
 
             <template v-if="image.locality">
-              <dt class="tw:font-bold">{{ t("search.table.locality") }}:</dt>
-              <dd class="tw:min-w-0 tw:break-words">{{ image.locality }}</dd>
+              <dt class="font-bold">{{ t("search.table.locality") }}:</dt>
+              <dd class="min-w-0 break-words">{{ image.locality }}</dd>
             </template>
 
             <template v-if="image.stratigraphy">
-              <dt class="tw:font-bold">
+              <dt class="font-bold">
                 {{ t("search.table.stratigraphy") }}:
               </dt>
-              <dd class="tw:min-w-0 tw:break-words">
+              <dd class="min-w-0 break-words">
                 {{ image.stratigraphy }}
               </dd>
             </template>
@@ -164,7 +164,7 @@ defineExpose({ openDialogUsingImage });
 
     <div
       v-else-if="!searchStore.isLoading"
-      class="tw:mx-auto tw:max-w-2xl tw:px-4 tw:py-10"
+      class="mx-auto max-w-2xl px-4 py-10"
     >
       <SearchEmptyState images />
     </div>

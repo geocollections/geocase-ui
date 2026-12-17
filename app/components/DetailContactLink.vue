@@ -12,15 +12,15 @@ defineProps<{
     :href="href"
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noopener noreferrer' : undefined"
-    class="tw:group tw:inline-flex tw:max-w-full tw:items-center tw:gap-3 tw:rounded-lg tw:font-medium tw:leading-normal tw:text-highlighted tw:no-underline tw:focus-visible:outline-2 tw:focus-visible:outline-offset-3 tw:focus-visible:outline-primary"
+    class="group inline-flex max-w-full items-center gap-3 rounded-lg font-medium leading-normal text-highlighted no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
   >
     <span
-      class="tw:flex tw:size-9 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:bg-primary/10 tw:text-primary tw:group-hover:bg-primary/20"
+      class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20"
     >
-      <UIcon :name="icon" class="tw:size-5" aria-hidden="true" />
+      <UIcon :name="icon" class="size-5" aria-hidden="true" />
     </span>
     <span
-      class="tw:min-w-0 tw:underline tw:decoration-current/40 tw:underline-offset-3 tw:wrap-anywhere tw:group-hover:decoration-current"
+      class="min-w-0 underline decoration-current/40 underline-offset-3 wrap-anywhere group-hover:decoration-current"
     >
       {{ text }}
     </span>

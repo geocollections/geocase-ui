@@ -21,12 +21,12 @@ function toggleMap() {
 <template>
   <section
     :aria-label="t('search.tab.map')"
-    class="tw:relative tw:isolate tw:mx-3 tw:mb-2 tw:sm:mb-5 tw:overflow-hidden tw:rounded-xl tw:border tw:border-default tw:sm:mx-6"
+    class="relative isolate mx-3 mb-2 sm:mb-5 overflow-hidden rounded-xl border border-default sm:mx-6"
   >
     <div
-      class="tw:flex tw:flex-wrap tw:justify-between tw:bg-muted/30 tw:px-3 tw:py-1 tw:lg:px-4 tw:lg:py-3"
+      class="flex flex-wrap justify-between bg-muted/30 px-3 py-1 lg:px-4 lg:py-3"
     >
-      <div class="tw:flex tw:items-center">
+      <div class="flex items-center">
         <UButton
           color="neutral"
           variant="ghost"
@@ -41,7 +41,7 @@ function toggleMap() {
         <UPopover v-if="open">
           <UButton color="neutral" variant="ghost" icon="i-lucide-info" :aria-label="t('mobileSearch.mapHelp')" />
           <template #content>
-            <p class="tw:max-w-72 tw:p-3 tw:text-sm">{{ t("search.layout.mapNote") }}</p>
+            <p class="max-w-72 p-3 text-sm">{{ t("search.layout.mapNote") }}</p>
           </template>
         </UPopover>
         <UButton
@@ -58,7 +58,7 @@ function toggleMap() {
         />
       </div>
 
-      <div class="tw:flex tw:justify-center tw:space-x-3">
+      <div class="flex justify-center space-x-3">
         <UButton
           v-if="route.query.wkt"
           color="error"
@@ -77,6 +77,6 @@ function toggleMap() {
           />
       </div>
     </div>
-    <GeocaseMap v-show="open" :show-countries="view === 'countries'" map-id="search-map" :height="expanded ? '65vh' : '450px'" />
+    <GeocaseMap v-show="open" :show-countries="view === 'countries'" map-id="search-map" :height-class="expanded ? 'h-[65vh]' : 'h-112.5'" />
   </section>
 </template>

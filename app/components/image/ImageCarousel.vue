@@ -51,7 +51,7 @@
               ><a
                 :href="url"
                 target="UrlWindow"
-                class="tw:hover:opacity-70 text-decoration-none"
+                class="hover:opacity-70 text-decoration-none"
                 >{{ $t("imageGallery.linkToImage") }}
                 <v-icon color="primary" size="x-small"
                   >fa:fas fa-external-link-alt</v-icon

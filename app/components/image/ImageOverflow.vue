@@ -124,7 +124,7 @@ const sourceRecordUrl = computed(
 
 useHead(() => ({
   htmlAttrs: {
-    style: props.dialog ? "overflow: hidden;" : undefined,
+    class: props.dialog ? "overflow-hidden" : undefined,
   },
 }));
 
@@ -174,32 +174,25 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
     :dismissible="false"
     :close="false"
     :title="$t('imageGallery.imageGallery')"
-    :content="{
-      onCloseAutoFocus: restoreGalleryFocus,
-      style: {
-        inset: '4rem 0 0',
-        height: 'auto',
-        maxHeight: 'none',
-      },
-    }"
+    :content="{ onCloseAutoFocus: restoreGalleryFocus }"
     :ui="{
-      content: 'tw:overflow-hidden tw:rounded-none tw:ring-0',
+      content: 'inset-x-0 top-16 bottom-0 h-auto max-h-none overflow-hidden rounded-none ring-0',
     }"
     @update:open="handleOpenChange"
   >
     <template #content>
       <div
-        class="tw:grid tw:h-full tw:min-h-0 tw:grid-rows-[4rem_minmax(0,1fr)] tw:overflow-hidden"
+        class="grid h-full min-h-0 grid-rows-[4rem_minmax(0,1fr)] overflow-hidden"
       >
         <header
-          class="tw:border-default tw:bg-default tw:flex tw:min-h-16 tw:items-center tw:border-b tw:px-3 tw:sm:px-5"
+          class="border-default bg-default flex min-h-16 items-center border-b px-3 sm:px-5"
         >
           <div
-            class="tw:flex tw:w-full tw:items-center tw:justify-between tw:gap-3"
+            class="flex w-full items-center justify-between gap-3"
           >
-            <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-3">
+            <div class="flex min-w-0 items-center gap-3">
               <h2
-                class="tw:text-highlighted tw:truncate tw:text-lg tw:font-bold"
+                class="text-highlighted truncate text-lg font-bold"
               >
                 {{ $t("imageGallery.imageGallery") }}
               </h2>
@@ -208,7 +201,7 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
               </UBadge>
             </div>
 
-            <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-1">
+            <div class="flex shrink-0 items-center gap-1">
               <UTooltip
                 :text="
                   $t(
@@ -250,20 +243,20 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
         </header>
 
         <div
-          class="tw:grid tw:min-h-0 tw:overflow-hidden tw:bg-default"
+          class="grid min-h-0 overflow-hidden bg-default"
           :class="
             showGallery
-              ? 'tw:grid-cols-[minmax(0,1fr)_7rem] tw:sm:grid-cols-[minmax(0,1fr)_14rem] tw:xl:grid-cols-[minmax(0,1fr)_18rem]'
-              : 'tw:grid-cols-1'
+              ? 'grid-cols-[minmax(0,1fr)_7rem] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_18rem]'
+              : 'grid-cols-1'
           "
         >
           <main
-            class="tw:flex tw:min-h-0 tw:min-w-0 tw:overflow-hidden tw:flex-col"
+            class="flex min-h-0 min-w-0 overflow-hidden flex-col"
           >
             <nav
               v-if="currentImage"
               :aria-label="$t('imageGallery.imageActions')"
-              class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:gap-2 tw:border-b tw:border-default tw:bg-default tw:px-3 tw:py-2 tw:sm:px-6"
+              class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default bg-default px-3 py-2 sm:px-6"
             >
               <UButton
                 v-if="currentImage.geocase_id"
@@ -302,7 +295,7 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
               >
             </nav>
             <div
-              class="tw:bg-muted/40 tw:relative tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:overflow-hidden tw:p-3 tw:sm:p-6"
+              class="bg-muted/40 relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-6"
             >
               <ZoomableImage
                 v-if="currentImage"
@@ -317,11 +310,11 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
                   color="neutral"
                   variant="ghost"
                   size="xl"
-                  class="tw:bg-default/95 tw:text-highlighted tw:ring-default tw:absolute tw:left-3 tw:top-1/2 tw:-translate-y-1/2 tw:rounded-full tw:shadow-xl tw:ring-1 tw:backdrop-blur-sm tw:hover:bg-muted"
+                  class="bg-default/95 text-highlighted ring-default absolute left-3 top-1/2 -translate-y-1/2 rounded-full shadow-xl ring-1 backdrop-blur-sm hover:bg-muted"
                   :aria-label="$t('imageGallery.previousImage')"
                   @click="showPrevious"
                 >
-                  <UIcon name="i-lucide-chevron-left" class="tw:size-7" />
+                  <UIcon name="i-lucide-chevron-left" class="size-7" />
                 </UButton>
               </UTooltip>
 
@@ -330,11 +323,11 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
                   color="neutral"
                   variant="ghost"
                   size="xl"
-                  class="tw:bg-default/95 tw:text-highlighted tw:ring-default tw:absolute tw:right-3 tw:top-1/2 tw:-translate-y-1/2 tw:rounded-full tw:shadow-xl tw:ring-1 tw:backdrop-blur-sm tw:hover:bg-muted"
+                  class="bg-default/95 text-highlighted ring-default absolute right-3 top-1/2 -translate-y-1/2 rounded-full shadow-xl ring-1 backdrop-blur-sm hover:bg-muted"
                   :aria-label="$t('imageGallery.nextImage')"
                   @click="showNext"
                 >
-                  <UIcon name="i-lucide-chevron-right" class="tw:size-7" />
+                  <UIcon name="i-lucide-chevron-right" class="size-7" />
                 </UButton>
               </UTooltip>
             </div>
@@ -342,14 +335,14 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
             <section
               v-if="currentImage"
               :aria-label="$t('imageGallery.imageInformation')"
-              class="tw:max-h-[40%] tw:shrink-0 tw:overflow-y-auto tw:overscroll-contain tw:border-t tw:border-default tw:bg-default tw:px-4 tw:py-2 tw:sm:px-6"
+              class="max-h-[40%] shrink-0 overflow-y-auto overscroll-contain border-t border-default bg-default px-4 py-2 sm:px-6"
               tabindex="0"
             >
               <div
-                class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-3 tw:gap-y-1"
+                class="flex flex-wrap items-baseline gap-x-3 gap-y-1"
               >
                 <h3
-                  class="tw:break-words tw:text-sm tw:font-bold tw:text-highlighted"
+                  class="break-words text-sm font-bold text-highlighted"
                 >
                   {{
                     currentImage.fullscientificname ||
@@ -359,21 +352,21 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
                 </h3>
                 <span
                   v-if="currentImage.fullscientificname && currentImage.unitid"
-                  class="tw:break-all tw:text-sm tw:text-muted"
+                  class="break-all text-sm text-muted"
                   >{{ currentImage.unitid }}</span
                 >
               </div>
               <dl
-                class="tw:mt-1 tw:flex tw:flex-wrap tw:gap-x-4 tw:gap-y-1 tw:text-xs tw:text-muted"
+                class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted"
               >
                 <div
                   v-for="field in summaryFields"
                   :key="field.key"
-                  class="tw:flex tw:min-w-0 tw:gap-1"
+                  class="flex min-w-0 gap-1"
                 >
                   <dt>{{ field.label }}:</dt>
                   <dd
-                    class="tw:break-words tw:text-toned tw:[overflow-wrap:anywhere]"
+                    class="break-words text-toned [overflow-wrap:anywhere]"
                   >
                     {{ field.value }}
                   </dd>
@@ -382,37 +375,37 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
               <details
                 v-if="additionalGroups.length"
                 :key="currentImage.originalImage"
-                class="tw:mt-2"
+                class="mt-2"
               >
                 <summary
-                  class="tw:w-fit tw:cursor-pointer tw:text-xs tw:font-medium tw:text-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2"
+                  class="w-fit cursor-pointer text-xs font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {{ $t("imageGallery.moreInformation") }}
                 </summary>
                 <div
-                  class="tw:mt-3 tw:grid tw:gap-5 tw:md:grid-cols-2 tw:xl:grid-cols-3"
+                  class="mt-3 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
                 >
                   <div
                     v-for="group in additionalGroups"
                     :key="group.title"
-                    class="tw:min-w-0"
+                    class="min-w-0"
                   >
                     <h4
-                      class="tw:mb-3 tw:text-xs tw:font-bold tw:tracking-wide tw:text-muted tw:uppercase"
+                      class="mb-3 text-xs font-bold tracking-wide text-muted uppercase"
                     >
                       {{ group.title }}
                     </h4>
-                    <dl class="tw:grid tw:gap-3">
+                    <dl class="grid gap-3">
                       <div
                         v-for="field in group.fields"
                         :key="field.key"
-                        class="tw:min-w-0"
+                        class="min-w-0"
                       >
-                        <dt class="tw:text-xs tw:text-muted">
+                        <dt class="text-xs text-muted">
                           {{ field.label }}
                         </dt>
                         <dd
-                          class="tw:mt-0.5 tw:break-words tw:whitespace-pre-line tw:text-sm tw:font-medium tw:text-highlighted tw:[overflow-wrap:anywhere]"
+                          class="mt-0.5 break-words whitespace-pre-line text-sm font-medium text-highlighted [overflow-wrap:anywhere]"
                         >
                           {{ field.value }}
                         </dd>
@@ -426,7 +419,7 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
 
           <aside
             v-if="showGallery"
-            class="tw:border-default tw:bg-muted/30 tw:flex tw:min-h-0 tw:flex-col tw:border-l tw:p-2 tw:sm:p-3"
+            class="border-default bg-muted/30 flex min-h-0 flex-col border-l p-2 sm:p-3"
             :aria-label="$t('imageGallery.thumbnails')"
           >
             <USelect
@@ -436,23 +429,30 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
               icon="i-lucide-grid-2x2"
               color="neutral"
               size="sm"
-              class="tw:mb-2 tw:w-full tw:shrink-0"
+              class="mb-2 w-full shrink-0"
               :aria-label="$t('imageGallery.previewsPerRow')"
-              :ui="{ content: 'tw:z-[4000]' }"
+              :ui="{ content: 'z-[4000]' }"
             />
 
             <UScrollArea
               orientation="vertical"
               shadow
-              class="thumbnail-scroll tw:border-default tw:bg-default tw:min-h-0 tw:flex-1 tw:rounded-xl tw:border tw:shadow-sm"
-              :ui="{ viewport: 'tw:p-2' }"
+              class="border-default bg-default min-h-0 flex-1 rounded-xl border shadow-sm"
+              :ui="{
+                viewport: 'p-2',
+                root: [
+                  '[scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:var(--ui-border-accented)_transparent]',
+                  '[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent',
+                  '[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-(--ui-bg) [&::-webkit-scrollbar-thumb]:bg-(--ui-border-accented) [&::-webkit-scrollbar-thumb:hover]:bg-(--ui-text-muted)',
+                ],
+              }"
             >
               <div
-                class="tw:grid tw:gap-2"
+                class="grid gap-2"
                 :class="{
-                  'tw:grid-cols-1': previewColumns === 1,
-                  'tw:grid-cols-2': previewColumns === 2,
-                  'tw:grid-cols-3': previewColumns === 3,
+                  'grid-cols-1': previewColumns === 1,
+                  'grid-cols-2': previewColumns === 2,
+                  'grid-cols-3': previewColumns === 3,
                 }"
               >
                 <UButton
@@ -460,9 +460,9 @@ onBeforeUnmount(() => window.removeEventListener("keyup", handleKeyup));
                   :key="`${image.originalImage}-${index}`"
                   color="neutral"
                   variant="ghost"
-                  class="tw:aspect-square tw:h-auto tw:w-full tw:overflow-hidden tw:rounded-lg tw:p-0 tw:transition tw:duration-150 tw:hover:-translate-y-0.5 tw:hover:shadow-md"
+                  class="aspect-square h-auto w-full overflow-hidden rounded-lg p-0 transition duration-150 hover:-translate-y-0.5 hover:shadow-md"
                   :class="{
-                    'tw:ring-primary tw:ring-2 tw:ring-offset-2':
+                    'ring-primary ring-2 ring-offset-2':
                       currentIndex === index,
                   }"
                   :aria-label="

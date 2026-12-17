@@ -29,11 +29,11 @@ watch(
 </script>
 
 <template>
-  <div class="tw:max-w-[80ch]">
+  <div class="max-w-[80ch]">
     <p
       :id="contentId"
-      class="tw:m-0 tw:leading-[1.65] tw:whitespace-pre-line tw:wrap-anywhere"
-      :class="{ 'tw:line-clamp-4': isLong && !expanded }"
+      class="m-0 leading-[1.65] whitespace-pre-line wrap-anywhere"
+      :class="{ 'line-clamp-4': isLong && !expanded }"
     >
       {{ isLong && !expanded ? preview : content }}
     </p>
@@ -48,7 +48,7 @@ watch(
       color="primary"
       variant="link"
       size="sm"
-      class="tw:mt-2 tw:p-0 tw:font-semibold"
+      class="mt-2 p-0 font-semibold"
       @click="expanded = !expanded"
     />
   </div>

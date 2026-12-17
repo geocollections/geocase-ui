@@ -47,11 +47,11 @@ The application uses Nuxt 4, Vue 3, Nuxt UI 4, Tailwind CSS 4 and Pinia. Vuetify
 
 ## Styling
 
-Shared styles and theme colors are in `app/assets/css/tailwind.css`. Nuxt UI integrates Tailwind; utility classes use the `tw:` prefix to distinguish them from Vuetify classes. Keep class names complete so Tailwind can detect them.
+Shared styles and theme colors are in `app/assets/css/tailwind.css`. Nuxt UI integrates Tailwind. Use unprefixed utility classes and keep class names complete so Tailwind can detect them.
 
 ```vue
-<div class="tw:flex tw:items-center tw:gap-4 tw:md:gap-6">
-  <span class="tw:font-bold">GeoCASe</span>
+<div class="flex items-center gap-4 md:gap-6">
+  <span class="font-bold">GeoCASe</span>
 </div>
 ```
 

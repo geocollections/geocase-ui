@@ -213,7 +213,7 @@ function getCetafIdentifierUrl(country, identifier) {
 <template>
   <main
     v-if="!isLoading"
-    class="tw:mx-auto tw:max-w-7xl tw:px-4 tw:py-6 tw:sm:px-6 tw:lg:px-8"
+    class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
   >
     <GoBackButton />
 
@@ -222,25 +222,25 @@ function getCetafIdentifierUrl(country, identifier) {
       icon="i-lucide-search-x"
       color="error"
       variant="soft"
-      class="tw:mx-auto tw:max-w-lg"
+      class="mx-auto max-w-lg"
       :description="notFoundMessage"
     />
 
     <div
       v-if="itemExists"
-      class="tw:grid tw:grid-cols-1 tw:items-start tw:gap-6 tw:lg:grid-cols-2"
+      class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
     >
-      <div class="tw:lg:col-span-2">
+      <div class="lg:col-span-2">
         <section
-          class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-muted/30 tw:shadow-sm"
+          class="overflow-hidden rounded-[20px] border border-default bg-muted/30 shadow-sm"
         >
-          <div class="tw:p-5 tw:sm:p-8">
+          <div class="p-5 sm:p-8">
             <div
-              class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4"
+              class="flex flex-wrap items-center justify-between gap-4"
             >
-              <div class="tw:min-w-0 tw:flex-1">
+              <div class="min-w-0 flex-1">
                 <div
-                  class="tw:mb-2 tw:text-sm tw:font-bold tw:tracking-wide tw:text-primary tw:wrap-anywhere"
+                  class="mb-2 text-sm font-bold tracking-wide text-primary wrap-anywhere"
                 >
                   <span
                     v-if="
@@ -260,7 +260,7 @@ function getCetafIdentifierUrl(country, identifier) {
                               ? 'i-lucide-mountain'
                               : 'i-lucide-meteor'
                       "
-                      class="tw:mr-2 tw:inline-block tw:size-4 tw:align-middle"
+                      class="mr-2 inline-block size-4 align-middle"
                       aria-hidden="true"
                     />
 
@@ -283,7 +283,7 @@ function getCetafIdentifierUrl(country, identifier) {
                   </span>
 
                   <span
-                    class="tw:font-bold"
+                    class="font-bold"
                     v-if="
                       item.fullscientificname &&
                       (item.collectioncode || item.unitid)
@@ -297,8 +297,8 @@ function getCetafIdentifierUrl(country, identifier) {
                 </div>
 
                 <h1
-                  :class="{ 'tw:italic': isItemFossil }"
-                  class="tw:mb-2 tw:text-[clamp(1.7rem,3vw,2.4rem)] tw:leading-tight tw:font-bold tw:text-highlighted tw:wrap-anywhere"
+                  :class="{ 'italic': isItemFossil }"
+                  class="mb-2 text-[clamp(1.7rem,3vw,2.4rem)] leading-tight font-bold text-highlighted wrap-anywhere"
                   v-if="specimenTitle"
                 >
                   {{ specimenTitle }}
@@ -306,19 +306,19 @@ function getCetafIdentifierUrl(country, identifier) {
 
                 <h2
                   :id="namesId"
-                  class="tw:text-base tw:leading-relaxed tw:text-muted tw:wrap-anywhere"
+                  class="text-base leading-relaxed text-muted wrap-anywhere"
                   v-if="filteredNames.length > 0"
                 >
-                  <span class="tw:font-normal"
+                  <span class="font-normal"
                     >{{ $t("detail.otherIdentification") }}:
                   </span>
                   <span
-                    :class="{ 'tw:italic': isItemFossil }"
+                    :class="{ 'italic': isItemFossil }"
                     v-for="(entity, index) in visibleNames"
                     :key="index"
                   >
-                    <span class="tw:font-bold">{{ entity }}</span>
-                    <span class="tw:mx-1" v-if="index < visibleNames.length - 1"
+                    <span class="font-bold">{{ entity }}</span>
+                    <span class="mx-1" v-if="index < visibleNames.length - 1"
                       >|</span
                     >
                   </span>
@@ -338,12 +338,12 @@ function getCetafIdentifierUrl(country, identifier) {
                   color="primary"
                   variant="link"
                   size="sm"
-                  class="tw:mt-2 tw:p-0 tw:font-semibold"
+                  class="mt-2 p-0 font-semibold"
                   @click="namesExpanded = !namesExpanded"
                 />
               </div>
 
-              <div v-if="logoURI" class="tw:ml-auto tw:shrink-0">
+              <div v-if="logoURI" class="ml-auto shrink-0">
                 <img
                   :src="logoURI"
                   :alt="
@@ -351,7 +351,7 @@ function getCetafIdentifierUrl(country, identifier) {
                     item.datasetowner ||
                     t('detail.secondaryTable.institution')
                   "
-                  class="tw:max-h-20 tw:max-w-20 tw:object-contain tw:lg:max-h-25 tw:lg:max-w-25"
+                  class="max-h-20 max-w-20 object-contain lg:max-h-25 lg:max-w-25"
                 />
               </div>
             </div>
@@ -360,14 +360,14 @@ function getCetafIdentifierUrl(country, identifier) {
       </div>
 
       <div
-        class="tw:flex tw:min-w-0 tw:flex-col tw:gap-6"
-        :class="{ 'tw:lg:col-span-2': !hasMedia }"
+        class="flex min-w-0 flex-col gap-6"
+        :class="{ 'lg:col-span-2': !hasMedia }"
       >
         <section
-          class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
+          class="overflow-hidden rounded-[20px] border border-default bg-default shadow-sm"
         >
           <h2
-            class="tw:px-6 tw:pt-5 tw:pb-2 tw:text-lg tw:font-bold tw:text-highlighted"
+            class="px-6 pt-5 pb-2 text-lg font-bold text-highlighted"
           >
             {{ $t("detail.specimenDetails") }}
           </h2>
@@ -389,7 +389,7 @@ function getCetafIdentifierUrl(country, identifier) {
                     value === 'Holotypus' ||
                     value === 'Neotypus'
                   "
-                  class="tw:font-bold"
+                  class="font-bold"
                 >
                   {{ value }}
                 </span>
@@ -402,14 +402,14 @@ function getCetafIdentifierUrl(country, identifier) {
 
             <template v-slot:item.stratigraphy>
               <div v-if="item.stratigraphies">
-                <ul class="tw:list-[circle] tw:pl-5">
+                <ul class="list-[circle] pl-5">
                   <li v-for="(item, index) in item.stratigraphies" :key="index">
                     {{ item }}
                   </li>
                 </ul>
               </div>
               <div v-else-if="item.stratigraphytexts">
-                <ul class="tw:list-[circle] tw:pl-5">
+                <ul class="list-[circle] pl-5">
                   <li
                     v-for="(item, index) in item.stratigraphytexts"
                     :key="index"
@@ -422,7 +422,7 @@ function getCetafIdentifierUrl(country, identifier) {
 
             <template v-slot:item.area>
               <div v-if="itemArea && itemArea.length > 0">
-                <ul class="tw:list-[circle] tw:pl-5">
+                <ul class="list-[circle] pl-5">
                   <li v-for="(item, index) in itemArea" :key="index">
                     {{ item }}
                   </li>
@@ -444,7 +444,7 @@ function getCetafIdentifierUrl(country, identifier) {
 
             <template v-slot:item.highertaxon="{ item }">
               <div v-if="itemHighertaxon && itemHighertaxon.length > 0">
-                <ul class="tw:list-[circle] tw:pl-5">
+                <ul class="list-[circle] pl-5">
                   <li v-for="(item, index) in itemHighertaxon" :key="index">
                     {{ item }}
                   </li>
@@ -467,7 +467,7 @@ function getCetafIdentifierUrl(country, identifier) {
 
             <template v-slot:item.reference>
               <div v-if="references.length">
-                <ul :id="referencesId" class="tw:list-[circle] tw:pl-5">
+                <ul :id="referencesId" class="list-[circle] pl-5">
                   <li v-for="(item, index) in visibleReferences" :key="index">
                     <span v-if="item.html" v-html="item.html" />
                     <ExpandableDetailText v-else :text="item.text" />
@@ -492,7 +492,7 @@ function getCetafIdentifierUrl(country, identifier) {
                   color="primary"
                   variant="link"
                   size="sm"
-                  class="tw:mt-2 tw:p-0 tw:font-semibold"
+                  class="mt-2 p-0 font-semibold"
                   @click="referencesExpanded = !referencesExpanded"
                 />
               </div>
@@ -523,7 +523,7 @@ function getCetafIdentifierUrl(country, identifier) {
             </template>
 
             <template v-slot:item.geologicalAge>
-              <ul class="tw:list-none tw:space-y-1 tw:p-0">
+              <ul class="list-none space-y-1 p-0">
                 <li v-for="(age, index) in geologicalAge" :key="index">
                   {{ age }}
                 </li>
@@ -541,12 +541,12 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="item.mindat_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:underline tw:wrap-anywhere"
+                class="inline-flex items-center gap-1 text-primary underline wrap-anywhere"
                 title="Link to Mindat.org"
                 >{{ item.mindat_url }}
                 <UIcon
                   name="i-lucide-external-link"
-                  class="tw:size-4 tw:shrink-0"
+                  class="size-4 shrink-0"
                   aria-hidden="true"
                 />
               </a>
@@ -557,11 +557,11 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="`https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${encodeURIComponent(item.taxon_id_pbdb)}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:underline"
+                class="inline-flex items-center gap-1 text-primary underline"
                 title="Link to taxon record in PBDB"
                 >Link to taxon record in PBDB<UIcon
                   name="i-lucide-external-link"
-                  class="tw:size-4"
+                  class="size-4"
                   aria-hidden="true"
                 />
               </a>
@@ -572,11 +572,11 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="`https://eol.org/pages/${encodeURIComponent(item.taxon_id_eol)}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:underline"
+                class="inline-flex items-center gap-1 text-primary underline"
                 title="Link to taxon record in Encyclopedia of Life"
                 >Link to taxon record in Encyclopedia of Life<UIcon
                   name="i-lucide-external-link"
-                  class="tw:size-4"
+                  class="size-4"
                   aria-hidden="true"
                 />
               </a>
@@ -587,11 +587,11 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="`https://tolweb.org/${encodeURIComponent(item.taxon_id_tol)}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:underline"
+                class="inline-flex items-center gap-1 text-primary underline"
                 title="Link to taxon record in Tree of life"
                 >Link to taxon record in Tree of life<UIcon
                   name="i-lucide-external-link"
-                  class="tw:size-4"
+                  class="size-4"
                   aria-hidden="true"
                 />
               </a>
@@ -602,11 +602,11 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="`https://fossiilid.info/${encodeURIComponent(item.taxon_id)}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:inline-flex tw:items-center tw:gap-1 tw:text-primary tw:underline"
+                class="inline-flex items-center gap-1 text-primary underline"
                 title="Link to taxon record in fossiilid.info"
                 >Link to taxon record in fossiilid.info<UIcon
                   name="i-lucide-external-link"
-                  class="tw:size-4"
+                  class="size-4"
                   aria-hidden="true"
                 />
               </a>
@@ -617,7 +617,7 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="item.recordURI"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:text-primary tw:underline tw:wrap-anywhere"
+                class="text-primary underline wrap-anywhere"
                 >{{ item.recordURI }}</a
               >
             </template>
@@ -627,7 +627,7 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="item.relatedResource"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:text-primary tw:underline tw:wrap-anywhere"
+                class="text-primary underline wrap-anywhere"
                 >{{ item.relatedResource }}</a
               >
             </template>
@@ -635,14 +635,14 @@ function getCetafIdentifierUrl(country, identifier) {
         </section>
 
         <section
-          class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
+          class="overflow-hidden rounded-[20px] border border-default bg-default shadow-sm"
           v-if="
             filteredItemHeadersSecondary &&
             filteredItemHeadersSecondary.length > 0
           "
         >
           <h2
-            class="tw:px-6 tw:pt-5 tw:pb-2 tw:text-lg tw:font-bold tw:text-highlighted"
+            class="px-6 pt-5 pb-2 text-lg font-bold text-highlighted"
           >
             {{ $t("detail.sourceAndRights") }}
           </h2>
@@ -659,12 +659,12 @@ function getCetafIdentifierUrl(country, identifier) {
             <template v-slot:item.institutionHomepage>
               <div
                 v-if="representationTitle || representationURI"
-                class="tw:flex tw:justify-start"
+                class="flex justify-start"
               >
-                <div class="tw:mr-3 tw:self-center" v-if="representationTitle">
+                <div class="mr-3 self-center" v-if="representationTitle">
                   <a
                     v-if="representationURI"
-                    class="tw:text-primary tw:underline"
+                    class="text-primary underline"
                     :href="representationURI"
                     :title="representationURI"
                     target="_blank"
@@ -739,7 +739,7 @@ function getCetafIdentifierUrl(country, identifier) {
                 :href="item.providerurl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:text-primary tw:underline tw:wrap-anywhere"
+                class="text-primary underline wrap-anywhere"
                 >{{ item.providerurl }}</a
               >
             </template>
@@ -762,7 +762,7 @@ function getCetafIdentifierUrl(country, identifier) {
                 "
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tw:text-primary tw:underline tw:wrap-anywhere"
+                class="text-primary underline wrap-anywhere"
                 >{{
                   getCetafIdentifierUrl(
                     item.datasourcecountry,
@@ -775,10 +775,10 @@ function getCetafIdentifierUrl(country, identifier) {
         </section>
       </div>
 
-      <div v-if="hasMedia" class="tw:flex tw:min-w-0 tw:flex-col tw:gap-6">
+      <div v-if="hasMedia" class="flex min-w-0 flex-col gap-6">
         <image-carousel
           v-if="detailViewImages.length > 0"
-          class="tw:mb-0! tw:w-full tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:shadow-sm"
+          class="mb-0! w-full overflow-hidden rounded-[20px] border border-default shadow-sm"
           :images="detailViewImages"
         />
 
@@ -787,29 +787,29 @@ function getCetafIdentifierUrl(country, identifier) {
           :key="item.geocase_id"
           map-id="specimen-map"
           :specimen-location="[Number(item.longitude), Number(item.latitude)]"
-          height="50vh"
+          height-class="h-[50vh]"
           role="region"
           :aria-label="t('search.tab.map')"
-          class="detail-map tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm"
+          class="detail-map overflow-hidden rounded-[20px] border border-default bg-default shadow-sm"
         />
       </div>
 
       <details
         v-if="responseFromSource"
-        class="tw:group tw:min-w-0 tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-default tw:bg-default tw:shadow-sm tw:lg:col-span-2"
+        class="group min-w-0 overflow-hidden rounded-[20px] border border-default bg-default shadow-sm lg:col-span-2"
       >
         <summary
-          class="tw:flex tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-3 tw:px-6 tw:py-5 tw:font-semibold tw:text-highlighted tw:marker:hidden"
+          class="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-semibold text-highlighted marker:hidden"
         >
           {{ $t("detail.dataFromProvider") }}
           <UIcon
             name="i-lucide-chevron-down"
-            class="tw:size-5 tw:shrink-0 tw:transition-transform tw:group-open:rotate-180"
+            class="size-5 shrink-0 transition-transform group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
         <div
-          class="tw:max-h-125 tw:overflow-auto tw:border-t tw:border-default tw:p-5"
+          class="max-h-125 overflow-auto border-t border-default p-5"
         >
           <ProviderDataTree :data="responseFromSource['abcd:DataSets']" />
         </div>
@@ -819,15 +819,15 @@ function getCetafIdentifierUrl(country, identifier) {
 
   <main
     v-else
-    class="tw:mx-auto tw:max-w-7xl tw:px-4 tw:py-6 tw:sm:px-6 tw:lg:px-8"
+    class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
   >
     <GoBackButton />
     <div
-      class="tw:grid tw:grid-cols-1 tw:items-start tw:gap-6 tw:lg:grid-cols-2"
+      class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
     >
-      <USkeleton class="tw:h-36 tw:rounded-[20px] tw:lg:col-span-2" />
-      <USkeleton class="tw:h-80 tw:rounded-[20px]" />
-      <USkeleton class="tw:h-80 tw:rounded-[20px]" />
+      <USkeleton class="h-36 rounded-[20px] lg:col-span-2" />
+      <USkeleton class="h-80 rounded-[20px]" />
+      <USkeleton class="h-80 rounded-[20px]" />
     </div>
   </main>
 </template>

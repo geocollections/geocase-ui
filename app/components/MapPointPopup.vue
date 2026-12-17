@@ -83,34 +83,34 @@ watch(
 </script>
 
 <template>
-  <section class="tw:grid tw:h-full tw:w-[min(300px,calc(100vw_-_40px))] tw:grid-rows-[auto_auto_minmax(0,1fr)_auto] tw:font-sans tw:text-sm tw:text-default" :aria-label="popup.title">
-    <h3 class="tw:truncate tw:bg-geocase-100 tw:py-3 tw:pr-10 tw:pl-4 tw:text-base tw:font-semibold tw:text-geocase-900" :title="popup.title">
+  <section class="grid h-full w-[min(300px,calc(100vw_-_40px))] grid-rows-[auto_auto_minmax(0,1fr)_auto] font-sans text-sm text-default" :aria-label="popup.title">
+    <h3 class="truncate bg-geocase-100 py-3 pr-10 pl-4 text-base font-semibold text-geocase-900" :title="popup.title">
       {{ popup.title }}
     </h3>
-    <UInput v-model="popup.query" type="search" icon="i-lucide-search" class="tw:mx-3 tw:my-2"
+    <UInput v-model="popup.query" type="search" icon="i-lucide-search" class="mx-3 my-2"
       :aria-label="t('a11y.searchPointRecords')" :placeholder="t('a11y.searchPointRecords')" />
 
-    <div class="tw:min-h-0 tw:overflow-y-auto tw:px-3 tw:pb-2">
-      <ul class="tw:space-y-1">
+    <div class="min-h-0 overflow-y-auto px-3 pb-2">
+      <ul class="space-y-1">
         <li v-for="({ _source: record }, i) in popup.hits" :key="start + i">
           <component
             :is="record.geocase_id ? 'a' : 'div'"
             :href="record.geocase_id ? localePath('/specimen/' + encodeURIComponent(record.geocase_id)) : undefined"
-            class="tw:block tw:rounded-lg tw:border tw:border-default tw:px-3 tw:py-2 tw:wrap-anywhere"
-            :class="{ 'tw:text-primary tw:hover:border-primary tw:focus-visible:outline-primary': record.geocase_id }"
+            class="block rounded-lg border border-default px-3 py-2 wrap-anywhere"
+            :class="{ 'text-primary hover:border-primary focus-visible:outline-primary': record.geocase_id }"
           >
-            <strong class="tw:block tw:font-semibold">{{ record.fullscientificname || t("a11y.unidentifiedSpecimen") }}</strong>
-            <span class="tw:text-xs tw:text-muted">{{ record.geocase_id || record.unitid }}</span>
+            <strong class="block font-semibold">{{ record.fullscientificname || t("a11y.unidentifiedSpecimen") }}</strong>
+            <span class="text-xs text-muted">{{ record.geocase_id || record.unitid }}</span>
           </component>
         </li>
       </ul>
     </div>
 
-    <footer class="tw:flex tw:min-h-12 tw:items-center tw:justify-between tw:gap-2 tw:border-t tw:border-default tw:px-3">
-      <span class="tw:text-xs tw:text-muted" aria-live="polite">
+    <footer class="flex min-h-12 items-center justify-between gap-2 border-t border-default px-3">
+      <span class="text-xs text-muted" aria-live="polite">
         {{ popup.total ? t("a11y.specimenRange", { start: start + 1, end: start + popup.hits.length, total: popup.total }, popup.hits.length) : "" }}
       </span>
-      <div class="tw:flex tw:gap-1">
+      <div class="flex gap-1">
         <UButton color="neutral" variant="outline" icon="i-lucide-chevron-left" :aria-label="t('a11y.previousPage')" :disabled="popup.page === 0" @click="popup.page--" />
         <UButton color="neutral" variant="outline" icon="i-lucide-chevron-right" :aria-label="t('a11y.nextPage')" :disabled="start + pageSize >= popup.total" @click="popup.page++" />
       </div>

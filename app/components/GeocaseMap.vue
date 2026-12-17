@@ -30,9 +30,9 @@ const props = withDefaults(
     mapId: string;
     specimenLocation?: [longitude: number, latitude: number];
     showCountries?: boolean;
-    height?: string;
+    heightClass?: string;
   }>(),
-  { height: "500px" },
+  { heightClass: "h-125" },
 );
 
 const POINT_ZOOM = 12;
@@ -186,7 +186,7 @@ function addHexLayer(map: maplibregl.Map) {
     const cell = event.features?.[0];
     if (!cell) return;
 
-    map.getCanvas().style.cursor = "pointer";
+    map.getCanvas().classList.add("cursor-pointer!");
 
     const count = Number(cell.properties.count);
     hoverPopup
@@ -199,7 +199,7 @@ function addHexLayer(map: maplibregl.Map) {
   });
 
   map.on("mouseleave", HEX_ID, () => {
-    map.getCanvas().style.cursor = "";
+    map.getCanvas().classList.remove("cursor-pointer!");
     hoverPopup.remove();
   });
 
@@ -236,13 +236,13 @@ function addPointLayer(currentMap: maplibregl.Map) {
 
   const popup = new maplibregl.Popup({
     className: [
-      "tw:[&_.maplibregl-popup-content]:h-[min(350px,calc(100dvh_-_40px))]",
-      "tw:[&_.maplibregl-popup-content]:overflow-hidden tw:[&_.maplibregl-popup-content]:p-0!",
-      "tw:[&_.maplibregl-popup-content]:rounded-[14px]! tw:[&_.maplibregl-popup-content]:bg-[var(--ui-bg,white)]!",
-      "tw:[&_.maplibregl-popup-content]:shadow-[0_5px_24px_rgb(26_10_39/22%)]!",
-      "tw:[&_.maplibregl-popup-content>div]:h-full",
-      "tw:[&_.maplibregl-popup-close-button]:size-[36px]! tw:[&_.maplibregl-popup-close-button]:text-[20px]!",
-      "tw:[&_.maplibregl-popup-close-button]:text-[#472056]!",
+      "[&_.maplibregl-popup-content]:h-[min(350px,calc(100dvh_-_40px))]",
+      "[&_.maplibregl-popup-content]:overflow-hidden [&_.maplibregl-popup-content]:p-0!",
+      "[&_.maplibregl-popup-content]:rounded-[14px]! [&_.maplibregl-popup-content]:bg-[var(--ui-bg,white)]!",
+      "[&_.maplibregl-popup-content]:shadow-[0_5px_24px_rgb(26_10_39/22%)]!",
+      "[&_.maplibregl-popup-content>div]:h-full",
+      "[&_.maplibregl-popup-close-button]:size-[36px]! [&_.maplibregl-popup-close-button]:text-[20px]!",
+      "[&_.maplibregl-popup-close-button]:text-[#472056]!",
     ].join(" "),
     offset: 8,
     maxWidth: "min(320px, calc(100vw - 32px))",
@@ -272,10 +272,10 @@ function addPointLayer(currentMap: maplibregl.Map) {
     if (point && !isDrawing(currentMap)) openLocation(point.lon, point.lat);
   });
   currentMap.on("mouseenter", POINT_ID, () => {
-    currentMap.getCanvas().style.cursor = "pointer";
+    currentMap.getCanvas().classList.add("cursor-pointer!");
   });
   currentMap.on("mouseleave", POINT_ID, () => {
-    currentMap.getCanvas().style.cursor = "";
+    currentMap.getCanvas().classList.remove("cursor-pointer!");
   });
 }
 
@@ -493,14 +493,14 @@ onMounted(() => {
 
 <template>
   <div>
-    <div :id="mapId" ref="container" :style="{ height }" class="tw:w-full" />
-    <details v-if="locations.length" class="tw:p-2">
+    <div :id="mapId" ref="container" :class="heightClass" class="w-full" />
+    <details v-if="locations.length" class="p-2">
       <summary>{{ t("a11y.mapLocations") }}</summary>
-      <div class="tw:max-h-48 tw:overflow-auto">
+      <div class="max-h-48 overflow-auto">
         <button
           v-for="[lon, lat] in locations"
           :key="`${lon},${lat}`"
-          class="tw:block tw:min-h-11 tw:px-2"
+          class="block min-h-11 px-2"
           @click="openLocation(lon, lat, $event.currentTarget as HTMLElement)"
         >{{ t("a11y.openLocation", { name: `${lat}, ${lon}` }) }}</button>
       </div>
