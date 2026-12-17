@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { utils, writeFile } from "xlsx";
-import SearchService from "@/services/SearchService";
 import { useSearchStore } from "@/stores/search";
-import { exportRows } from "@/utils/exportRecords";
-import type { ExportColumn } from "@/utils/exportRecords";
+import type { ExportColumn } from "#shared/utils/exportRecords";
 
 const props = defineProps<{ headers: ExportColumn[] }>();
 const { t } = useI18n();
 const store = useSearchStore();
-const busy = ref(false);
-const error = ref(false);
-const loaded = ref(0);
-const total = ref(0);
+const route = useRoute();
+const payload = useTemplateRef<HTMLInputElement>("payload");
+const downloadTarget = useId();
+const copying = ref(false);
+const failed = ref(false);
+const disabled = computed(() => store.isLoading || store.resultsError || !store.responseResults.length || copying.value);
 let controller: AbortController | undefined;
-const disabled = computed(() => store.isLoading || store.resultsError || !store.responseResults.length || busy.value);
 
 function columns(): ExportColumn[] {
   const headers = [...props.headers];
@@ -25,69 +23,43 @@ function columns(): ExportColumn[] {
   return headers;
 }
 
-async function exportPage(format: "csv" | "xlsx" | "clipboard") {
-  error.value = false;
-  try {
-    const headers = columns();
-    const sheet = utils.aoa_to_sheet([
-      headers.map(({ text }) => text),
-      ...exportRows(store.responseResults, headers),
-    ]);
-    if (format === "clipboard") {
-      await navigator.clipboard.writeText(utils.sheet_to_csv(sheet, { FS: "\t" }));
-    } else {
-      const workbook = utils.book_new();
-      utils.book_append_sheet(workbook, sheet, "GeoCASe");
-      writeFile(workbook, `GeoCASe-page-${store.page}.${format}`, { bookType: format });
-    }
-  } catch {
-    error.value = true;
-  }
+function exportRequest(format: "csv" | "xlsx" | "clipboard", all = false) {
+  const page = all ? undefined : { number: store.page, size: store.paginateBy };
+  return JSON.stringify({ filters: route.query, columns: columns(), format, page });
 }
 
-async function exportAll() {
-  busy.value = true;
-  error.value = false;
-  loaded.value = 0;
-  total.value = store.responseResultsCount;
-  const headers = columns();
-  const params = {
-    page: 1, paginateBy: 1000,
-    sortBy: [...store.sortBy], sortDesc: [...store.sortDesc],
-    searchIds: [...store.searchIds],
-    search: JSON.parse(JSON.stringify(store.search)),
-  };
-  const activeController = new AbortController();
-  controller = activeController;
+function download(format: "csv" | "xlsx", all = false) {
+  const input = payload.value;
+  if (!input?.form) return;
+  failed.value = false;
+  input.value = exportRequest(format, all);
+  input.form.submit();
+}
+
+function onFrameLoad(event: Event) {
+  // A successful attachment goes to the download manager. Only errors render in the frame.
+  const frame = event.target as HTMLIFrameElement;
+  if (frame.contentDocument?.location.pathname === "/api/export") failed.value = true;
+}
+
+async function copyPage() {
+  const active = new AbortController();
+  controller = active;
+  copying.value = true;
+  failed.value = false;
   try {
-    const chunks: string[] = ["\uFEFF"];
-    const heading = utils.aoa_to_sheet([headers.map(({ text }) => text)]);
-    chunks.push(utils.sheet_to_csv(heading), "\r\n");
-    const fields = [...new Set([
-      ...headers.map(({ value }) => value),
-      ...(headers.some(({ value }) => value === "stratigraphy") ? ["stratigraphies", "stratigraphytexts"] : []),
-    ])];
-    for await (const batch of SearchService.exportRecords(params, fields, activeController.signal)) {
-      total.value = batch.total;
-      if (batch.docs.length) {
-        const sheet = utils.aoa_to_sheet(exportRows(batch.docs, headers));
-        chunks.push(utils.sheet_to_csv(sheet), "\r\n");
-        loaded.value += batch.docs.length;
-      }
-    }
-    activeController.signal.throwIfAborted();
-    const url = URL.createObjectURL(new Blob(chunks, { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "GeoCASe-all-results.csv";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    const response = await fetch("/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: exportRequest("clipboard"),
+      signal: active.signal,
+    });
+    if (!response.ok) throw new Error("Export failed");
+    await navigator.clipboard.writeText(await response.text());
   } catch {
-    if (!activeController.signal.aborted) error.value = true;
+    if (!active.signal.aborted) failed.value = true;
   } finally {
-    busy.value = false;
+    copying.value = false;
     controller = undefined;
   }
 }
@@ -98,45 +70,39 @@ const exportItems = computed(() => [
   {
     label: t("search.export.currentPage"),
     children: [
-      { label: "CSV", onSelect: () => exportPage("csv") },
-      { label: "XLSX (Excel)", onSelect: () => exportPage("xlsx") },
-      { label: t("search.table.clipboard"), onSelect: () => exportPage("clipboard") },
+      { label: "CSV", onSelect: () => download("csv") },
+      { label: "XLSX (Excel)", onSelect: () => download("xlsx") },
+      { label: t("search.table.clipboard"), onSelect: copyPage },
     ],
   },
-  { label: t("search.export.allResults"), onSelect: exportAll },
+  { label: t("search.export.allResults"), onSelect: () => download("csv", true) },
 ]);
 </script>
 
 <template>
   <div class="flex max-w-full flex-wrap items-center gap-2">
     <UDropdownMenu
+      :modal="false"
       :items="exportItems"
       :content="{ align: 'end', side: 'bottom', sideOffset: 8 }"
-      :ui="{ content: 'z-[5000]' }"
     >
       <UButton
         icon="i-lucide-file-output"
-        color="primary"
-        variant="solid"
-        size="lg"
         :disabled="disabled"
-        :loading="busy"
+        :loading="copying"
+        color="neutral"
+        variant="outline"
+        size="lg"
         :aria-label="t('search.export.export')"
         :title="t('search.table.tooltipExport')"
       />
     </UDropdownMenu>
-    <span v-if="busy" role="status" class="text-sm">
-      {{ t('search.export.progress', { loaded: loaded.toLocaleString(), total: total.toLocaleString() }) }}
-    </span>
-    <UButton
-      v-if="busy"
-      :label="t('search.export.cancel')"
-      variant="ghost"
-      color="neutral"
-      @click="controller?.abort()"
-    />
-    <span v-if="error" role="alert" class="text-sm text-error">
-      {{ t('search.export.downloadFailed') }}
+    <form hidden method="post" action="/api/export" :target="downloadTarget">
+      <input ref="payload" type="hidden" name="payload">
+    </form>
+    <iframe hidden :name="downloadTarget" :title="t('search.export.export')" @load="onFrameLoad" />
+    <span v-if="failed" role="alert" class="text-sm text-error">
+      {{ t("search.export.downloadFailed") }}
     </span>
   </div>
 </template>

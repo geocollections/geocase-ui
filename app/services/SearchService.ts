@@ -153,36 +153,6 @@ class SearchService {
     }
   }
 
-  static async *exportRecords(
-    params: SearchRequest,
-    fields: string[],
-    signal?: AbortSignal,
-  ): AsyncGenerator<{ docs: Record<string, unknown>[]; total: number }> {
-    const sortBy = [...params.sortBy];
-    const sortDesc = [...params.sortDesc];
-    if (!sortBy.includes("geocase_id")) {
-      sortBy.push("geocase_id");
-      sortDesc.push(false);
-    }
-    let total = Infinity;
-    let loaded = 0;
-    for (let page = 1; loaded < total; page += 1) {
-      signal?.throwIfAborted();
-      const response = await this.search(
-        { ...params, page, paginateBy: 1000, sortBy, sortDesc },
-        { includeFacets: false, fields, signal },
-      );
-      const docs = response?.response?.docs;
-      total = Number(response?.response?.numFound);
-      if (!Array.isArray(docs) || !Number.isFinite(total)) {
-        throw new Error("Invalid export response");
-      }
-      if (docs.length === 0 && loaded < total) throw new Error("Incomplete export response");
-      loaded += docs.length;
-      yield { docs, total };
-    }
-  }
-
   static async searchMap(
     params: SearchRequest,
     level: MapLevel,
