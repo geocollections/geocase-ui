@@ -6,6 +6,7 @@ import { inputFilters, useQueryStore, filters, type FilterField, type ageFilters
 import { debounce }  from "lodash";
 
 const { t } = useI18n();
+const advancedInputFilters = inputFilters.filter((field) => field !== "q");
 
 const queryStore = useQueryStore();
 const { resetFilters } = queryStore;
@@ -98,79 +99,96 @@ watch(() => route.query, async (query) => {
 </script>
 
 <template>
-  <div class="search-filters text-highlighted space-y-6">
-    <div
-      v-if="hasActiveFilters"
-      class="sticky -top-4 z-20 -mx-4 -mt-4 bg-white px-4 py-3"
-    >
-      <UButton
-        :label="t('search.drawer.resetSearch')"
-        icon="i-lucide-trash-2"
-        color="error"
-        variant="outline"
-        block
-        class="bg-white text-red-600 ring-red-200 hover:bg-white hover:ring-red-400 active:bg-red-600 active:text-white"
-        @click="reset"
-      />
-    </div>
-    <div class="space-y-6">
-      <!-- Search inputs -->
+  <div class="search-filters flex min-h-0 flex-1 flex-col text-highlighted">
     <UFormField
-      v-for="filter in inputFilters"
-      :key="filter"
-      class="space-y-2"
+      :label="t('frontPage.quickSearch')"
+      class="shrink-0 border-b border-default bg-default px-4 py-3"
       :ui="{
-        label: filter === 'q'
-          ? 'font-extrabold text-highlighted'
-          : 'font-semibold text-highlighted'
+        labelWrapper: 'min-h-11 flex-wrap lg:min-h-8',
+        label: 'font-extrabold text-highlighted',
       }"
-      :label="filter === 'q' ? t('frontPage.quickSearch') : t(`search.table.${filter}`)"
     >
-      <ClearableInput 
-        v-model="selectedInputFilters[filter]"
-        @update="onInputUpdate(filter)"
-      />
+      <template #hint>
+        <UButton
+          v-if="hasActiveFilters"
+          :label="t('search.drawer.resetSearch')"
+          icon="i-lucide-trash-2"
+          color="error"
+          variant="ghost"
+          size="sm"
+          @click="reset"
+        />
+      </template>
+      <ClearableInput v-model="selectedInputFilters.q" @update="onInputUpdate('q')" />
     </UFormField>
-      <!-- Age filter -->
-      <section class="space-y-3 rounded-xl bg-muted/50 p-4">
-        <h3 class="font-bold">{{ t("search.table.geologicalAge") }}</h3>
-        <div class="grid grid-cols-2 gap-2">
-          <UFormField :label="t('search.table.age_min')">
-            <UInput
-              type="number"
-              min="0"
-              step="any"
-              :model-value="age.age_min"
-              :aria-label="t('search.table.age_min')"
-              class="w-full"
-              @update:model-value="ageUpdate($event, 'age_min')"
-            />
-          </UFormField>
-          <UFormField :label="t('search.table.age_max')">
-            <UInput
-              type="number"
-              min="0"
-              step="any"
-              :model-value="age.age_max"
-              :aria-label="t('search.table.age_max')"
-              class="w-full"
-              @update:model-value="ageUpdate($event, 'age_max')"
-            />
-          </UFormField>
-        </div>
-        <UFormField :label="t('search.table.age_unit')">
-          <USelect
-            :items="[
-              { label: t('search.drawer.millionYears'), value: 'My' },
-              { label: t('search.drawer.years'), value: 'years' },
-            ]"
-            :model-value="age.age_unit"
-            :aria-label="t('search.table.age_unit')"
-            class="w-full"
-            @update:model-value="ageUpdate($event, 'age_unit')"
+
+    <div class="min-h-0 flex-1 space-y-6 overflow-x-hidden overflow-y-auto p-4">
+      <UCollapsible default-open>
+        <template #default="{ open }">
+          <UButton
+            :label="t('search.drawer.advancedSearch')"
+            :trailing-icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            color="neutral"
+            variant="ghost"
+            class="w-full justify-between px-0 font-bold text-highlighted"
           />
-        </UFormField>
-      </section>
+        </template>
+        <template #content>
+          <div class="space-y-4 pt-3">
+            <UFormField
+              v-for="filter in advancedInputFilters"
+              :key="filter"
+              :label="t(`search.table.${filter}`)"
+              :ui="{ label: 'font-semibold text-highlighted' }"
+            >
+              <ClearableInput
+                v-model="selectedInputFilters[filter]"
+                @update="onInputUpdate(filter)"
+              />
+            </UFormField>
+
+            <section class="space-y-3 rounded-xl bg-muted/50 p-4">
+              <h3 class="font-bold">{{ t("search.table.geologicalAge") }}</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <UFormField :label="t('search.table.age_min')">
+                  <UInput
+                    type="number"
+                    min="0"
+                    step="any"
+                    :model-value="age.age_min"
+                    :aria-label="t('search.table.age_min')"
+                    class="w-full"
+                    @update:model-value="ageUpdate($event, 'age_min')"
+                  />
+                </UFormField>
+                <UFormField :label="t('search.table.age_max')">
+                  <UInput
+                    type="number"
+                    min="0"
+                    step="any"
+                    :model-value="age.age_max"
+                    :aria-label="t('search.table.age_max')"
+                    class="w-full"
+                    @update:model-value="ageUpdate($event, 'age_max')"
+                  />
+                </UFormField>
+              </div>
+              <UFormField :label="t('search.table.age_unit')">
+                <USelect
+                  :items="[
+                    { label: t('search.drawer.millionYears'), value: 'My' },
+                    { label: t('search.drawer.years'), value: 'years' },
+                  ]"
+                  :model-value="age.age_unit"
+                  :aria-label="t('search.table.age_unit')"
+                  class="w-full"
+                  @update:model-value="ageUpdate($event, 'age_unit')"
+                />
+              </UFormField>
+            </section>
+          </div>
+        </template>
+      </UCollapsible>
 
       <section v-if="aggs" class="space-y-3">
         <!-- Filtered counts are in records.buckets. A plain terms aggregation returns buckets directly. -->

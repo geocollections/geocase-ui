@@ -9,7 +9,6 @@ export const useSettingsStore = defineStore("settings", {
     errorMessage: "",
     info: false,
     infoMessage: "",
-    searchDrawer: false,
     language: "en" as Language,
   }),
   getters: {
@@ -111,10 +110,6 @@ export const useSettingsStore = defineStore("settings", {
       this.infoMessage = message;
     },
 
-    UPDATE_SEARCH_DRAWER_STATE(bool: boolean) {
-      this.searchDrawer = bool;
-    },
-
     UPDATE_LANGUAGE(language: Language) {
       this.language = language;
     },
@@ -132,10 +127,6 @@ export const useSettingsStore = defineStore("settings", {
 
     updateInfoMessage(message: string) {
       this.SET_INFO_MESSAGE(message);
-    },
-
-    updateSearchDrawerState(bool: boolean) {
-      if (this.searchDrawer !== bool) this.UPDATE_SEARCH_DRAWER_STATE(bool);
     },
 
     updateLanguage(language: Language) {

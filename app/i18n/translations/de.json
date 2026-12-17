@@ -552,6 +552,8 @@
   },
   "search": {
     "openFilters": "Suche & Filter",
+    "showFilters": "Filter anzeigen",
+    "hideFilters": "Filter ausblenden",
     "activeFilterCount": "{count} aktive Filter",
     "filtersHint": "Suche nach Name, Fundort oder Sammlung eingrenzen.",
     "showResults": "Ergebnisse anzeigen ({count})",
@@ -716,6 +718,7 @@
       "filters": "Suchfilter",
       "additionalFilters": "Zusätzliche Filter",
       "extraOptions": "Extra-Optionen",
+      "advancedSearch": "Erweiterte Suche",
       "resetSearch": "Suche zurücksetzen",
       "clearFilters": "Entferne '{field}' Filter",
       "more": "Mehr",
