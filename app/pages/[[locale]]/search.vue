@@ -5,7 +5,6 @@ import { useI18n } from "vue-i18n";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
 import SearchFiltersToolbar from "@/components/search/SearchFiltersToolbar.vue";
 import { useSearchStore } from "@/stores/search";
-import ScrollToTop from "@/components/ScrollToTop.vue";
 import { storeToRefs } from "pinia";
 import queryMixin from "@/mixins/queryMixin";
 import Pagination from "@/components/search/Pagination.vue";
@@ -21,27 +20,7 @@ definePageMeta({ name: "Search", path: "/:locale(en|ee|de)?/search" });
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const copyLinkStatus = ref("");
-const copyingLink = ref(false);
 
-async function copySearchLink() {
-  copyingLink.value = true;
-  copyLinkStatus.value = "";
-  try {
-    await navigator.clipboard.writeText(window.location.href);
-    copyLinkStatus.value = "search.linkCopied";
-  } catch {
-    copyLinkStatus.value = "search.linkCopyFailed";
-  } finally {
-    copyingLink.value = false;
-  }
-}
-watch(
-  () => route.fullPath,
-  () => {
-    copyLinkStatus.value = "";
-  },
-);
 watch(
   () => route.fullPath,
   (path) => {
@@ -214,8 +193,6 @@ defineExpose({ updateSearchParamDebounced });
 
 <template>
   <div class="max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11 bg-muted/30 min-h-full p-3 sm:p-5">
-    <ScrollToTop />
-
     <UCard
       variant="outline"
       class="overflow-hidden"
