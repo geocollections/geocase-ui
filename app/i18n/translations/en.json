@@ -617,6 +617,11 @@
       "map": "Map"
     },
     "table": {
+      "parameter": "Parameter",
+      "method": "Method",
+      "lower_value": "Lower value",
+      "upper_value": "Upper value",
+      "unit_of_measurement": "Unit",
       "empty": "",
       "area_name": "Area",
       "country_original": "Country original",
@@ -689,6 +694,7 @@
       "tooltipRemoveFixedHeaders": "Deactivate table's fixed state",
       "headerSelectDisabled": "Sorting enabled",
       "headers": "Headers",
+      "columns": "Columns",
       "responsiveColumns": "Fewer columns are shown on smaller screens.",
       "filter": "Filter",
       "goTo": "Go to page",

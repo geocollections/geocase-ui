@@ -616,6 +616,11 @@
       "map": "Karte"
     },
     "table": {
+      "parameter": "Parameter",
+      "method": "Methode",
+      "lower_value": "Unterer Wert",
+      "upper_value": "Oberer Wert",
+      "unit_of_measurement": "Einheit",
       "empty": "",
       "area_name": "Gebiet",
       "country_original": "Original Land",
@@ -688,6 +693,7 @@
       "tooltipRemoveFixedHeaders": "Festen Status der Tabelle deaktivieren",
       "headerSelectDisabled": "Sortierung aktiviert",
       "headers": "Header",
+      "columns": "Spalten",
       "responsiveColumns": "Auf kleineren Bildschirmen werden weniger Spalten angezeigt.",
       "filter": "Filter",
       "goTo": "Gehe zu Seite",

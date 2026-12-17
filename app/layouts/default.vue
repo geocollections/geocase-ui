@@ -26,7 +26,6 @@
 <script setup>
 import { useCookieStore } from "@/stores/cookie";
 import { useFrontpageStore } from "@/stores/frontpage";
-import { useSearchStore } from "@/stores/search";
 import { useSettingsStore } from "@/stores/settings";
 import { useDesktopLayout } from "@/composables/useDesktopLayout";
 import SearchDrawer from "@/components/app_markup/app_header/SearchDrawer.vue";
@@ -82,6 +81,5 @@ watch(
 );
 onMounted(() => {
   useFrontpageStore().getStats();
-  useSearchStore().getAllFieldNames();
 });
 </script>

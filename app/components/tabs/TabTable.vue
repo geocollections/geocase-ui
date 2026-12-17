@@ -1,580 +1,263 @@
 <script setup lang="ts">
+import type { TableColumn } from "@nuxt/ui";
+import { sourceFieldNames } from "~/services/SearchService";
+import { useSearchStore, type SearchResult } from "~/stores/search";
 import ImageWrapper from "~/components/image/ImageWrapper.vue";
+import SearchEmptyState from "~/components/search/SearchEmptyState.vue";
+import ExportControls from "~/components/tables/ExportControls.vue";
 import HeaderControls from "~/components/tables/HeaderControls.vue";
 import PaginationControls from "~/components/tables/PaginationControls.vue";
-import ExportControls from "~/components/tables/ExportControls.vue";
-import SearchEmptyState from "~/components/search/SearchEmptyState.vue";
-import { useSearchStore, type SearchResult } from "~/stores/search";
 
-defineOptions({ name: "TabTable" });
-
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   responseResults: SearchResult[];
   responseResultsCount: number;
   page: number;
   paginateBy: number;
-  sortBy: string[];
-  sortDesc: boolean[];
   isLoading?: boolean;
-  tabIndex?: number;
-}>(), { isLoading: false, tabIndex: 0 });
+}>();
 
-const emit = defineEmits([
-  "sortBy:changed",
-  "sortDesc:changed",
-  "update:page",
-  "update:paginateBy",
-  "open:gallery",
-]);
+const emit = defineEmits<{
+  "update:page": [page: number];
+  "update:paginateBy": [size: number];
+  "open:gallery": [image: string];
+}>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
+const search = useSearchStore();
+const route = useRoute();
+const router = useRouter();
+const sortField = computed(() => search.sortBy[0]);
+const descending = computed(() => search.sortDesc[0] ?? false);
 
-const searchStore = useSearchStore();
-const { isTableHeaderFixed, getAllShownTableHeaders, translatedTableHeaders } =
-  storeToRefs(searchStore);
-const { updateTableHeaders, resetTableHeaders, updateTableHeaderFixedState } =
-  searchStore;
-
-const tableDensity = ref(2);
-const updateTableDensity = () => {
-  const width = window.innerWidth;
-  tableDensity.value =
-    width >= 1920
-      ? 4
-      : width >= 1536
-        ? 3
-        : width >= 1280
-          ? 2
-          : width >= 1024
-            ? 1
-            : 0;
-};
-
-onMounted(() => {
-  updateTableDensity();
-  window.addEventListener("resize", updateTableDensity);
-});
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", updateTableDensity);
-});
-
-const responsiveHeaders = computed(() => {
-  const headers = getAllShownTableHeaders.value.filter(
-    (header) => !["icon", "url"].includes(header.value),
-  );
-  if (tableDensity.value >= 2) {
-    const additionalPriorities =
-      tableDensity.value === 2
-        ? []
-        : tableDensity.value === 3
-          ? ["recordbasis", "collectorname", "datasetowner", "providername"]
-          : [
-              "recordbasis",
-              "collectorname",
-              "datasetowner",
-              "providername",
-              "gatheringareas",
-              "country_code",
-              "coordinates",
-              "highertaxa",
-            ];
-    const shownValues = new Set(headers.map((header) => header.value));
-    const additionalHeaders = translatedTableHeaders.value.filter(
-      (header) =>
-        additionalPriorities.includes(header.value) &&
-        !shownValues.has(header.value),
-    );
-    const priority = [
-      "unitid",
-      "fullscientificname",
-      "country",
-      "locality",
-      "collectioncode",
-      "highertaxon",
-      "stratigraphy",
-      "recordURI",
-      ...additionalPriorities,
-    ];
-    const priorityOrder = new Map(
-      priority.map((value, index) => [value, index]),
-    );
-    const sorted = [
-      ...headers,
-      ...additionalHeaders.sort(
-        (left, right) =>
-          (priorityOrder.get(left.value) ?? priority.length) -
-          (priorityOrder.get(right.value) ?? priority.length),
-      ),
-    ].sort(
-      (left, right) =>
-        (priorityOrder.get(left.value) ?? priority.length) -
-        (priorityOrder.get(right.value) ?? priority.length),
-    );
-
-    return sorted.slice(
-      0,
-      tableDensity.value === 2 ? 6 : tableDensity.value === 3 ? 8 : 10,
-    );
-  }
-
-  const priority =
-    tableDensity.value === 0
-      ? ["unitid", "fullscientificname", "country", "locality"]
-      : [
-          "unitid",
-          "fullscientificname",
-          "country",
-          "locality",
-          "collectioncode",
-          "highertaxon",
-          "stratigraphy",
-          "recordURI",
-        ];
-  const priorityOrder = new Map(priority.map((value, index) => [value, index]));
-
-  return headers
-    .sort(
-      (left, right) =>
-        (priorityOrder.get(left.value) ?? priority.length) -
-        (priorityOrder.get(right.value) ?? priority.length),
-    )
-    .slice(0, tableDensity.value === 0 ? 2 : 4);
-});
-
-const hasPageImages = computed(() =>
-  props.responseResults.some((item) => item.images?.some(Boolean)),
-);
-
-const tableColumns = computed(() => {
-  const columns = responsiveHeaders.value.map((header) => ({
-    accessorKey: header.value,
-    header: header.text,
-    enableSorting: header.sortable !== false,
-    meta: {
-      class: {
-        th: [
-          header.align === "center" ? "text-center" : "",
-          header.value === "unitid"
-            ? "sticky left-0 z-20 bg-default shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
-            : "",
-        ].join(" "),
-        td: [
-          header.align === "center" ? "text-center" : "",
-          header.value === "unitid"
-            ? "sticky left-0 z-10 bg-default shadow-[4px_0_6px_-4px_rgba(0,0,0,0.18)]"
-            : "",
-          "whitespace-normal break-words",
-        ].join(" "),
-      },
+function updateSort(field?: string, desc = false) {
+  void router.push({
+    path: route.path,
+    query: {
+      ...route.query,
+      page: "1",
+      sort_by: field,
+      sort_desc: field ? String(desc) : undefined,
     },
-  }));
-  return [
-    ...columns.filter((column) => column.accessorKey === "unitid"),
-    ...(tableDensity.value > 0
-      ? [
-          {
-            accessorKey: "preview",
-            header: t("search.tab.images"),
-            enableSorting: false,
-            meta: {
-              class: {
-                th: hasPageImages.value ? "w-20" : "w-20 invisible",
-                td: hasPageImages.value ? "" : "invisible",
-              },
-            },
-          },
-        ]
-      : []),
-    ...columns.filter((column) => column.accessorKey !== "unitid"),
-  ];
+    hash: route.hash,
+  });
+}
+
+function toggleSort(field: string) {
+  if (sortField.value !== field) updateSort(field);
+  else if (!descending.value) updateSort(field, true);
+  else updateSort();
+}
+
+const container = useTemplateRef("container");
+const width = ref(0);
+let observer: ResizeObserver;
+onMounted(() => {
+  if (!search.allFieldNames?.length) search.getAllFieldNames();
+  observer = new ResizeObserver(([entry]) => {
+    if (entry) width.value = entry.contentRect.width;
+  });
+  observer.observe(container.value!);
+});
+onBeforeUnmount(() => observer.disconnect());
+
+const defaultMinWidth = {
+  unitid: 0,
+  images: 0,
+  fullscientificname: 0,
+  country: 448,
+  locality: 576,
+  collectioncode: 768,
+  highertaxon: 1024,
+  recordbasis: 1280,
+};
+const fieldNames = computed(() => {
+  const fields = search.allFieldNames?.length
+    ? search.allFieldNames
+    : sourceFieldNames(props.responseResults[0] ?? {});
+  return fields.filter(key => !["stratigraphy", "stratigraphytext", "stratigraphytexts"].includes(key));
+});
+const selected = ref<string[]>();
+const visibleFields = computed(() => {
+  if (selected.value) {
+    const fields = selected.value.filter(key => key !== "images");
+    if (selected.value.includes("images")) fields.splice(1, 0, "images");
+    return fields;
+  }
+  const defaults = Object.entries(defaultMinWidth)
+    .filter(([key, minWidth]) => width.value >= minWidth && fieldNames.value.includes(key))
+    .map(([key]) => key);
+  return defaults.length ? defaults : fieldNames.value.slice(0, 2);
 });
 
-const tableSort = computed(() =>
-  props.sortBy.map((id, index) => ({
-    id,
-    desc: Boolean(props.sortDesc[index]),
+function fieldLabel(key: string) {
+  if (key === "stratigraphies") return t("search.table.stratigraphy");
+  return te("search.table." + key) ? t("search.table." + key) : key;
+}
+
+function stratigraphyTerms(value: unknown) {
+  return (Array.isArray(value) ? value : [value])
+    .flatMap(term => typeof term === "string" ? term.split(";") : [])
+    .map(term => term.trim())
+    .filter(Boolean);
+}
+
+const headers = computed(() => fieldNames.value.map(value => ({ value, text: fieldLabel(value) })));
+const visibleHeaders = computed(() => visibleFields.value.map(value => ({ value, text: fieldLabel(value) })));
+
+function toggleField(key: string) {
+  const fields = [...visibleFields.value];
+  const index = fields.indexOf(key);
+  if (index >= 0) fields.splice(index, 1);
+  else if (key === "unitid") fields.unshift(key);
+  else fields.push(key);
+  selected.value = fields;
+}
+
+const columns = computed<TableColumn<SearchResult>[]>(() =>
+  visibleHeaders.value.map(({ value, text }) => ({
+    id: value,
+    header: text,
+    accessorKey: value,
+    meta: value === "images" ? { class: { th: "w-20 @md:w-24" } } : undefined,
   })),
 );
 
-const tableOptions = computed(() => ({
-  page: props.page,
-  itemsPerPage: props.paginateBy,
-}));
-
-const tablePagination = computed(() => ({
-  page: props.page,
-  itemsLength: props.responseResultsCount,
-  pageCount: Math.max(
-    1,
-    Math.ceil(props.responseResultsCount / props.paginateBy),
-  ),
-  pageStart: (props.page - 1) * props.paginateBy,
-  pageStop: Math.min(props.page * props.paginateBy, props.responseResultsCount),
-}));
-
-function updateTableSort(sort: { id: string; desc: boolean }[] = []) {
-  emit(
-    "sortBy:changed",
-    sort.map((item) => item.id),
-  );
-  emit(
-    "sortDesc:changed",
-    sort.map((item) => item.desc),
-  );
+function nameLink(item: SearchResult) {
+  if (item.mindat_id) return item.mindat_url;
+  if (item.meteorite_id) return "https://www.lpi.usra.edu/meteor/metbull.php?code=" + item.meteorite_id;
 }
 
-function handleHeadersChange(header: { value: string }) {
-  let visibleHeaders = getAllShownTableHeaders.value.map((item) => item.value);
+const paginationProps = computed(() => {
+  const pageCount = Math.max(1, Math.ceil(props.responseResultsCount / props.paginateBy));
+  return {
+    options: { page: props.page, itemsPerPage: props.paginateBy },
+    pagination: { pageCount },
+    itemsPerPageOptions: search.paginateByItems.map(item => item.value),
+    itemsPerPageText: t("frontPage.map.itemsPerPageText"),
+    pageSelectText: t("search.table.pageSelect", { current: props.page, count: pageCount }),
+    goToText: t("search.table.goTo"),
+    goToButtonText: t("search.table.goToBtn"),
+  };
+});
 
-  visibleHeaders = visibleHeaders.includes(header.value)
-    ? visibleHeaders.filter((value) => value !== header.value)
-    : [...visibleHeaders, header.value];
-
-  updateTableHeaders(visibleHeaders);
-}
-
-function updateTableOptions(options: typeof tableOptions.value) {
-  if (props.page !== options.page) emit("update:page", options.page);
-  if (props.paginateBy !== options.itemsPerPage)
-    emit("update:paginateBy", options.itemsPerPage);
+function updateTableOptions({ page, itemsPerPage }: { page: number; itemsPerPage: number }) {
+  if (page !== props.page) emit("update:page", page);
+  if (itemsPerPage !== props.paginateBy) emit("update:paginateBy", itemsPerPage);
 }
 </script>
 
 <template>
-  <section>
-    <div
-      class="table-top border-default bg-default flex flex-col gap-3 border-b p-3 lg:flex-row lg:items-center"
-    >
-      <div class="flex items-center gap-2 lg:shrink-0">
-        <ExportControls />
-        <MobileSearchSort />
+  <section ref="container" class="@container">
+    <div class="table-top flex flex-wrap items-center justify-between gap-2 border-b border-default p-2 @lg:px-3">
+      <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+        <ExportControls :headers="visibleHeaders" />
         <HeaderControls
-          class="hidden lg:inline-flex"
-          :headers="translatedTableHeaders"
-          :visible-headers="getAllShownTableHeaders"
-          :sort-by="sortBy"
-          :is-table-header-fixed="isTableHeaderFixed"
-          @change="handleHeadersChange"
-          @reset="resetTableHeaders"
-          @toggle="updateTableHeaderFixedState(!$event)"
+          :headers="headers"
+          :selected="visibleFields"
+          @toggle="toggleField"
+          @reset="selected = undefined"
         />
       </div>
-
       <PaginationControls
-        class="flex-1"
-        :options="tableOptions"
-        :pagination="tablePagination"
-        :items-per-page-options="[10, 25, 50, 100, 250, 500, 1000]"
-        :items-per-page-text="$t('frontPage.map.itemsPerPageText')"
-        :page-select-text="
-          $t('search.table.pageSelect', {
-            current: page,
-            count: tablePagination.pageCount,
-          })
-        "
-        :go-to-text="$t('search.table.goTo')"
-        :go-to-button-text="$t('search.table.goToBtn')"
+        v-bind="paginationProps"
+        class="ms-auto"
         select-page-id="header-select-btn"
         @update:options="updateTableOptions"
       />
     </div>
 
-    <div
-      class="border-default overflow-hidden rounded-lg border shadow-sm"
+    <UTable
+      id="table"
+      :data="responseResults"
+      :columns="columns"
+      :style="{ '--table-width': selected ? visibleFields.length * 8 + 'rem' : '100%' }"
+      :loading="isLoading"
+      :ui="{
+        base: 'w-full min-w-(--table-width) table-fixed',
+        th: 'truncate px-1 @md:px-2',
+        td: 'truncate px-1 py-2 @md:px-2',
+      }"
     >
-      <div
-        v-if="responseResults.length"
-        class="space-y-3 p-3 lg:hidden"
-      >
-        <article
-          v-for="item in responseResults"
-          :key="item.geocase_id || item.id"
-          class="flex gap-3 rounded-xl border border-default bg-default p-3 shadow-sm"
+      <template v-for="{ value, text } in visibleHeaders" :key="value" #[`${value}-header`]>
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center gap-1 rounded-sm text-left hover:text-primary focus-visible:outline-inset"
+          :class="{ 'text-primary': sortField === value }"
+          :title="t('mobileSearch.sortBy') + ' ' + text"
+          :aria-pressed="sortField === value"
+          :aria-description="sortField === value ? t(descending ? 'mobileSearch.descending' : 'mobileSearch.ascending') : undefined"
+          @click="toggleSort(value)"
         >
+          <span class="truncate">{{ text }}</span>
+          <UIcon
+            :name="sortField !== value ? 'i-lucide-arrow-up-down' : descending ? 'i-lucide-arrow-down' : 'i-lucide-arrow-up'"
+            class="size-3.5 shrink-0"
+            :class="{ 'text-muted': sortField !== value }"
+            aria-hidden="true"
+          />
+        </button>
+      </template>
+
+      <template #unitid-cell="{ row: { original: item } }">
+        <NuxtLink
+          :to="{ path: 'specimen/' + encodeURIComponent(item.geocase_id) }"
+          :title="t('search.goToDetailView')"
+          class="font-semibold text-primary hover:underline"
+        >
+          {{ item.unitid || item.id || item.geocase_id }}
+        </NuxtLink>
+      </template>
+
+      <template #stratigraphies-cell="{ row: { original: item } }">
+        <ul v-if="item.stratigraphies" class="list-disc ps-4 marker:text-muted">
+          <li v-for="(term, index) in stratigraphyTerms(item.stratigraphies)" :key="index">
+            <span class="block truncate" :title="term">{{ term }}</span>
+          </li>
+        </ul>
+      </template>
+
+      <template #fullscientificname-cell="{ row: { original: item } }">
+        <a
+          v-if="nameLink(item)"
+          :href="nameLink(item)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary hover:underline"
+        >{{ item.fullscientificname }}</a>
+        <template v-else>{{ item.fullscientificname }}</template>
+      </template>
+
+      <template #images-cell="{ row: { original: item } }">
+        <div class="flex size-11">
           <UButton
             v-if="item.images?.[0]"
             color="neutral"
             variant="ghost"
-            class="size-16 shrink-0 overflow-hidden rounded-lg p-0"
-            :aria-label="`${$t('search.openGallery')}: ${item.unitid || item.id}`"
-            @click="$emit('open:gallery', item.images[0])"
+            class="size-full overflow-hidden p-0"
+            :aria-label="t('search.openGallery') + ': ' + (item.unitid || item.id)"
+            @click="emit('open:gallery', item.images[0])"
           >
             <ImageWrapper
-              :image-src="`https://geocase.eu/thumbnails/${encodeURIComponent(item.images[0])}`"
+              :image-src="'https://geocase.eu/thumbnails/' + encodeURIComponent(item.images[0])"
               :alt-text="item.fullscientificname || item.unitid || ''"
-              width="64px"
-              max-height="64px"
+              width="44px"
+              max-height="44px"
               :contain="false"
             />
           </UButton>
-          <span
-            v-else
-            class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted/40 text-dimmed"
-            aria-hidden="true"
-          >
-            <UIcon name="i-lucide-image-off" class="size-5" />
-          </span>
+        </div>
+      </template>
 
-          <div class="min-w-0 flex-1">
-            <div
-              class="flex flex-wrap items-center gap-x-2 gap-y-1"
-            >
-              <NuxtLink
-                :to="{
-                  path: `specimen/${encodeURIComponent(item.geocase_id)}`,
-                }"
-                :title="$t('search.goToDetailView')"
-                class="text-primary font-semibold break-words no-underline hover:underline"
-              >
-                {{ item.unitid || item.id }}
-              </NuxtLink>
-              <UBadge
-                v-if="item.recordbasis"
-                color="neutral"
-                variant="soft"
-                size="sm"
-              >
-                {{ item.recordbasis }}
-              </UBadge>
-            </div>
-            <p
-              v-if="item.fullscientificname"
-              class="mt-1 break-words text-sm font-medium"
-            >
-              {{ item.fullscientificname }}
-            </p>
-            <p
-              v-if="item.country || item.locality"
-              class="mt-1 break-words text-sm text-muted"
-            >
-              {{ [item.locality, item.country].filter(Boolean).join(", ") }}
-            </p>
-          </div>
-        </article>
-      </div>
-      <div
-        v-else-if="isLoading"
-        class="space-y-3 p-3 lg:hidden"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <USkeleton
-          v-for="index in 3"
-          :key="index"
-          class="h-24 w-full rounded-xl"
-        />
-      </div>
-      <div v-else class="p-3 lg:hidden">
+      <template #empty>
         <SearchEmptyState />
-      </div>
+      </template>
+    </UTable>
 
-      <div class="hidden overflow-x-auto lg:block">
-        <UTable
-          id="table"
-          class="w-full [&_td_a]:[font-size:inherit]"
-          :class="
-            isTableHeaderFixed
-              ? 'min-h-80 max-h-[calc(100vh-22rem)]'
-              : undefined
-          "
-          :data="responseResults"
-          :columns="tableColumns"
-          :sorting="tableSort"
-          :sorting-options="{ manualSorting: true }"
-          :sticky="isTableHeaderFixed ? 'header' : false"
-          :loading="isLoading"
-          loading-color="primary"
-          loading-animation="carousel"
-          :ui="{
-            base:
-              tableDensity === 0
-                ? 'w-full min-w-[32rem] table-fixed'
-                : tableDensity === 1
-                  ? 'w-full min-w-[48rem] table-fixed'
-                  : 'w-full min-w-[52rem] table-fixed',
-            th: 'px-3 py-2',
-            td: 'px-3 py-2 align-top',
-            tbody: '[&>tr:nth-child(even)]:bg-muted/40',
-            empty: 'p-0',
-          }"
-          @update:sorting="updateTableSort"
-        >
-          <template
-            v-for="header in tableColumns"
-            :key="header.accessorKey"
-            #[`${header.accessorKey}-header`]="{ column }"
-          >
-            <UButton
-              v-if="column.getCanSort()"
-              :trailing-icon="
-                column.getIsSorted() === 'asc'
-                  ? 'i-lucide-arrow-up'
-                  : column.getIsSorted() === 'desc'
-                    ? 'i-lucide-arrow-down'
-                    : 'i-lucide-chevrons-up-down'
-              "
-              :color="column.getIsSorted() ? 'primary' : 'neutral'"
-              variant="ghost"
-              size="sm"
-              :title="header.header"
-              :aria-label="header.header"
-              class="-mx-2 w-full min-w-0 justify-between whitespace-nowrap text-left font-semibold"
-              @click="column.toggleSorting(undefined, true)"
-            >
-              <span
-                class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
-              >
-                {{ header.header }}
-              </span>
-            </UButton>
-            <span
-              v-else
-              :title="header.header"
-              class="block overflow-hidden text-ellipsis whitespace-nowrap"
-            >
-              {{ header.header }}
-            </span>
-          </template>
-
-          <template #preview-cell="{ row: { original: item } }">
-            <UButton
-              v-if="item.images?.[0]"
-              color="neutral"
-              variant="ghost"
-              class="size-14 overflow-hidden rounded-lg p-0"
-              :aria-label="`${$t('search.openGallery')}: ${item.unitid || item.id}`"
-              @click="$emit('open:gallery', item.images[0])"
-            >
-              <ImageWrapper
-                :image-src="`https://geocase.eu/thumbnails/${encodeURIComponent(item.images[0])}`"
-                :alt-text="item.fullscientificname || item.unitid || ''"
-                width="56px"
-                max-height="56px"
-                :contain="false"
-              />
-            </UButton>
-            <span
-              v-else
-              class="flex size-14 items-center justify-center rounded-lg bg-muted/40 text-dimmed"
-              :aria-label="$t('search.imageNoResults')"
-              ><UIcon name="i-lucide-image-off" aria-hidden="true"
-            /></span>
-          </template>
-
-          <template #unitid-cell="{ row: { original: item } }">
-            <NuxtLink
-              :to="{ path: `specimen/${encodeURIComponent(item.geocase_id)}` }"
-              :title="$t('search.goToDetailView')"
-              class="text-primary font-semibold no-underline hover:underline"
-            >
-              {{ item.unitid }}
-            </NuxtLink>
-          </template>
-
-          <template #fullscientificname-cell="{ row: { original: item } }">
-            <UButton
-              v-if="item.mindat_id"
-              :href="item.mindat_url"
-              target="MindatWindow"
-              color="primary"
-              variant="link"
-              size="sm"
-              trailing-icon="i-lucide-external-link"
-              class="max-w-56 p-0 whitespace-normal break-words"
-              :title="$t('search.mindatLink')"
-            >
-              {{ item.fullscientificname }}
-            </UButton>
-            <UButton
-              v-else-if="item.meteorite_id"
-              :href="`https://www.lpi.usra.edu/meteor/metbull.php?code=${item.meteorite_id}`"
-              target="MeteoriteWindow"
-              color="primary"
-              variant="link"
-              size="sm"
-              trailing-icon="i-lucide-external-link"
-              class="max-w-56 p-0 whitespace-normal break-words"
-              :title="$t('search.mindatLink')"
-            >
-              {{ item.fullscientificname }}
-            </UButton>
-            <span v-else>{{ item.fullscientificname }}</span>
-          </template>
-
-          <template #recordURI-cell="{ row: { original: item } }">
-            <UButton
-              v-if="item.recordURI"
-              :href="item.recordURI"
-              target="RecordWindow"
-              icon="i-lucide-external-link"
-              color="primary"
-              variant="ghost"
-              size="sm"
-              :aria-label="$t('search.table.recordURI')"
-              :title="item.recordURI"
-            />
-          </template>
-
-          <template #stratigraphy-cell="{ row: { original: item } }">
-            <ul
-              v-if="item.stratigraphies"
-              class="list-disc space-y-1 pl-4"
-            >
-              <li v-for="value in item.stratigraphies.split(';')" :key="value">
-                {{ value }}
-              </li>
-            </ul>
-          </template>
-
-          <template #url-cell="{ row: { original: item } }">
-            <UButton
-              v-if="item.has_image && item.images?.[0]"
-              icon="i-lucide-image"
-              color="primary"
-              variant="ghost"
-              size="sm"
-              :aria-label="$t('search.openGallery')"
-              :title="$t('search.openGallery')"
-              @click="$emit('open:gallery', item.images[0])"
-            />
-          </template>
-
-          <template #loading>
-            <div class="space-y-2 p-4">
-              <USkeleton
-                v-for="index in 3"
-                :key="index"
-                class="h-8 w-full"
-              />
-            </div>
-          </template>
-
-          <template #empty>
-            <div class="mx-auto max-w-2xl p-6">
-              <SearchEmptyState />
-            </div>
-          </template>
-        </UTable>
-      </div>
-    </div>
-
-    <div class="table-footer border-default border-t py-3">
-      <PaginationControls
-        :options="tableOptions"
-        :pagination="tablePagination"
-        :items-per-page-options="[10, 25, 50, 100, 250, 500, 1000]"
-        :items-per-page-text="$t('frontPage.map.itemsPerPageText')"
-        :page-select-text="
-          $t('search.table.pageSelect', {
-            current: page,
-            count: tablePagination.pageCount,
-          })
-        "
-        :go-to-text="$t('search.table.goTo')"
-        :go-to-button-text="$t('search.table.goToBtn')"
-        select-page-id="footer-select-btn"
-        @update:options="updateTableOptions"
-      />
-    </div>
+    <PaginationControls
+      v-bind="paginationProps"
+      class="table-footer justify-between border-t border-default p-2 @lg:justify-end @lg:px-3"
+      select-page-id="footer-select-btn"
+      @update:options="updateTableOptions"
+    />
   </section>
 </template>

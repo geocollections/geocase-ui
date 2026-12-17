@@ -13,6 +13,7 @@ import TabImages from "@/components/tabs/TabImages.vue";
 import TabTable from "@/components/tabs/TabTable.vue";
 import { debounce } from "lodash";
 import { opensearchSearch } from "@/services/SearchService";
+import { buildOpenSearchSort } from "#shared/utils/openSearchSort";
 import { useQueryStore } from "@/stores/query";
 
 defineOptions({ name: "SearchPage" });
@@ -72,8 +73,6 @@ const {
 const {
   updatePage,
   updatePaginateBy,
-  updateSortBy,
-  updateSortDesc,
 } = store;
 
 const queryContext = {
@@ -130,22 +129,14 @@ const viewTabs = computed(() => [
   },
 ]);
 
-async function isLoadingWrapper(callback: () => void){
-  isLoading.value = true;
-  callback();
-  isLoading.value = false;
-}
-
 async function fetchResults() {
   try {
     const results = await opensearchSearch({
-        size: paginateBy.value,
-        from: (page.value - 1) * paginateBy.value,
-        track_total_hits: true,
-        query: searchQuery.value,
-        sort: sortBy.value.length
-          ? sortBy.value.map((field, i) => ({ [field]: sortDesc.value[i] ? "desc" : "asc" }))
-          : undefined,
+      size: paginateBy.value,
+      from: (page.value - 1) * paginateBy.value,
+      track_total_hits: true,
+      query: searchQuery.value,
+      sort: buildOpenSearchSort(sortBy.value, sortDesc.value),
     });
     responseResults.value = results.hits;
     responseResultsCount.value = results.count;
@@ -167,7 +158,7 @@ watch(
       imageFilterAddedByTab.value = false;
       tab.value = 0;
     }
-    isLoadingWrapper(fetchResults);
+    void fetchResults();
   },
   { immediate: true },
 );
@@ -181,15 +172,6 @@ watch(
   paginateBy,
   debounce((newVal: number) => {
     constructQueryParams(null, { paginate_by: newVal.toString() });
-  }, 300),
-);
-watch(
-  sortDesc,
-  debounce((newVal: boolean[]) => {
-    constructQueryParams(null, {
-      sort_desc: newVal.map(String),
-      sort_by: sortBy.value,
-    });
   }, 300),
 );
 watch(tab, (newVal, oldVal) => {
@@ -292,12 +274,7 @@ defineExpose({ updateSearchParamDebounced });
           :response-results-count="responseResultsCount"
           :page="page"
           :paginate-by="paginateBy"
-          :sort-by="sortBy"
-          :sort-desc="sortDesc"
           :is-loading="isLoading"
-          :tab-index="tab"
-          @sort-by:changed="updateSortBy($event)"
-          @sort-desc:changed="updateSortDesc($event)"
           @update:page="updatePage($event)"
           @update:paginate-by="updatePaginateBy($event)"
           @open:gallery="openGallery"

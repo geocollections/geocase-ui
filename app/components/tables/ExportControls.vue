@@ -7,6 +7,7 @@ import { useSearchStore } from "@/stores/search";
 import { exportRows } from "@/utils/exportRecords";
 import type { ExportColumn } from "@/utils/exportRecords";
 
+const props = defineProps<{ headers: ExportColumn[] }>();
 const { t } = useI18n();
 const store = useSearchStore();
 const busy = ref(false);
@@ -17,7 +18,7 @@ let controller: AbortController | undefined;
 const disabled = computed(() => store.isLoading || store.resultsError || !store.responseResults.length || busy.value);
 
 function columns(): ExportColumn[] {
-  const headers: ExportColumn[] = store.getAllShownTableHeaders.map(({ value, text }: ExportColumn) => ({ value: value === "url" ? "images" : value, text }));
+  const headers = [...props.headers];
   if (!headers.some(({ value }) => value === "geocase_id")) {
     headers.unshift({ value: "geocase_id", text: "GeoCASe ID" });
   }
