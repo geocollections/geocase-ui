@@ -5,7 +5,6 @@ import { useI18n } from "vue-i18n";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
 import SearchFiltersToolbar from "@/components/search/SearchFiltersToolbar.vue";
 import { useSearchStore } from "@/stores/search";
-import ScrollToTop from "@/components/ScrollToTop.vue";
 import { storeToRefs } from "pinia";
 import queryMixin from "@/mixins/queryMixin";
 import Pagination from "@/components/search/Pagination.vue";
@@ -13,6 +12,7 @@ import TabImages from "@/components/tabs/TabImages.vue";
 import TabTable from "@/components/tabs/TabTable.vue";
 import { debounce } from "lodash";
 import { opensearchSearch } from "@/services/SearchService";
+import { buildOpenSearchSort } from "#shared/utils/openSearchSort";
 import { useQueryStore } from "@/stores/query";
 
 defineOptions({ name: "SearchPage" });
@@ -20,27 +20,7 @@ definePageMeta({ name: "Search", path: "/:locale(en|ee|de)?/search" });
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const copyLinkStatus = ref("");
-const copyingLink = ref(false);
 
-async function copySearchLink() {
-  copyingLink.value = true;
-  copyLinkStatus.value = "";
-  try {
-    await navigator.clipboard.writeText(window.location.href);
-    copyLinkStatus.value = "search.linkCopied";
-  } catch {
-    copyLinkStatus.value = "search.linkCopyFailed";
-  } finally {
-    copyingLink.value = false;
-  }
-}
-watch(
-  () => route.fullPath,
-  () => {
-    copyLinkStatus.value = "";
-  },
-);
 watch(
   () => route.fullPath,
   (path) => {
@@ -72,8 +52,6 @@ const {
 const {
   updatePage,
   updatePaginateBy,
-  updateSortBy,
-  updateSortDesc,
 } = store;
 
 const queryContext = {
@@ -130,22 +108,14 @@ const viewTabs = computed(() => [
   },
 ]);
 
-async function isLoadingWrapper(callback: () => void){
-  isLoading.value = true;
-  callback();
-  isLoading.value = false;
-}
-
 async function fetchResults() {
   try {
     const results = await opensearchSearch({
-        size: paginateBy.value,
-        from: (page.value - 1) * paginateBy.value,
-        track_total_hits: true,
-        query: searchQuery.value,
-        sort: sortBy.value.length
-          ? sortBy.value.map((field, i) => ({ [field]: sortDesc.value[i] ? "desc" : "asc" }))
-          : undefined,
+      size: paginateBy.value,
+      from: (page.value - 1) * paginateBy.value,
+      track_total_hits: true,
+      query: searchQuery.value,
+      sort: buildOpenSearchSort(sortBy.value, sortDesc.value),
     });
     responseResults.value = results.hits;
     responseResultsCount.value = results.count;
@@ -167,7 +137,7 @@ watch(
       imageFilterAddedByTab.value = false;
       tab.value = 0;
     }
-    isLoadingWrapper(fetchResults);
+    void fetchResults();
   },
   { immediate: true },
 );
@@ -181,15 +151,6 @@ watch(
   paginateBy,
   debounce((newVal: number) => {
     constructQueryParams(null, { paginate_by: newVal.toString() });
-  }, 300),
-);
-watch(
-  sortDesc,
-  debounce((newVal: boolean[]) => {
-    constructQueryParams(null, {
-      sort_desc: newVal.map(String),
-      sort_by: sortBy.value,
-    });
   }, 300),
 );
 watch(tab, (newVal, oldVal) => {
@@ -232,8 +193,6 @@ defineExpose({ updateSearchParamDebounced });
 
 <template>
   <div class="max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11 bg-muted/30 min-h-full p-3 sm:p-5">
-    <ScrollToTop />
-
     <UCard
       variant="outline"
       class="overflow-hidden"
@@ -292,12 +251,7 @@ defineExpose({ updateSearchParamDebounced });
           :response-results-count="responseResultsCount"
           :page="page"
           :paginate-by="paginateBy"
-          :sort-by="sortBy"
-          :sort-desc="sortDesc"
           :is-loading="isLoading"
-          :tab-index="tab"
-          @sort-by:changed="updateSortBy($event)"
-          @sort-desc:changed="updateSortDesc($event)"
           @update:page="updatePage($event)"
           @update:paginate-by="updatePaginateBy($event)"
           @open:gallery="openGallery"

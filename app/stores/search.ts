@@ -407,18 +407,6 @@ export const useSearchStore = defineStore("search", {
       } else return 0;
     },
 
-    getAllFieldNamesForExport: (state) => {
-      const fieldNames = state.allFieldNames;
-      if (fieldNames && fieldNames.length > 0) {
-        const NOT_NEEDED_FIELDS = [
-          "acquiredFrom",
-          "last_harvested_processing",
-          "_version_",
-        ];
-        return fieldNames.filter((field) => !NOT_NEEDED_FIELDS.includes(field));
-      } else return null;
-    },
-
     getAllNonFixedTableHeaders(): TableHeader[] {
       return this.translatedTableHeaders.filter((item) => !item.fixed);
     },
@@ -728,13 +716,9 @@ export const useSearchStore = defineStore("search", {
 
     async getAllFieldNames() {
       try {
-        const response = await SearchService.getAllFieldNames();
-
-        if (response) {
-          const fields = response.split(",");
-          this.SET_ALL_FIELD_NAMES({ fields: fields });
-          this.SET_ALL_TABLE_HEADERS({ fields: fields });
-        }
+        const fields = await SearchService.getAllFieldNames();
+        this.SET_ALL_FIELD_NAMES({ fields });
+        this.SET_ALL_TABLE_HEADERS({ fields });
       } catch (caught) {
         const err =
           caught instanceof Error ? caught : new Error(String(caught));

@@ -5,6 +5,7 @@ import { $fetch } from "ofetch";
 import { useSearchStore } from "@/stores/search";
 import { useDetailStore } from "@/stores/detail";
 import { useFrontpageStore } from "@/stores/frontpage";
+import { buildOpenSearchSort } from "#shared/utils/openSearchSort";
 import SearchService, { opensearchSearch } from "@/services/SearchService";
 import i18n from "@/i18n";
 import queryMixin from "@/mixins/queryMixin";
@@ -16,6 +17,52 @@ beforeEach(() => {
   i18n.locale.value = "en";
 });
 describe("migrated search state and API contract", () => {
+  it("uses the mapped OpenSearch sort fields and a stable record ID for ties", () => {
+    expect(buildOpenSearchSort([], [])).toBeUndefined();
+    expect(buildOpenSearchSort(["unitid", "lower_value", "image_date", "has_image"], [false, true, true, false]))
+      .toEqual([
+        { "unitid.keyword": "asc" }, { lower_value: "desc" },
+        { image_date: "desc" }, { has_image: "asc" }, { "id.keyword": "asc" },
+      ]);
+    expect(buildOpenSearchSort(["coordinates"], [true])).toEqual([
+      { latitude: "desc" }, { longitude: "desc" }, { "id.keyword": "asc" },
+    ]);
+  });
+
+  it.each([
+    ["id", false, "asc"],
+    ["id", true, "desc"],
+    ["occurrenceid", false, "asc"],
+  ] as const)("sorts %s numerically in OpenSearch (descending=%s)", (field, descending, order) => {
+    expect(buildOpenSearchSort([field], [descending])).toEqual([{
+      _script: {
+        type: "number",
+        order,
+        script: { lang: "painless", source: "Long.parseLong(doc['id.keyword'].value)" },
+      },
+    }]);
+  });
+
+  it("loads top-level table fields from OpenSearch without subfields or search filters", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({
+      hits: { hits: [{ _source: {
+        unitid: "A1", country: null, "country.keyword": "Estonia",
+        "unitid.raw": "A1", coordinates: { lat: 59, lon: 25 }, has_image: false,
+      } }] },
+    }));
+    try {
+      const store = useSearchStore();
+      await store.getAllFieldNames();
+      expect(fetch).toHaveBeenCalledWith("/opensearch", expect.objectContaining({ method: "POST" }));
+      expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+        size: 1, track_total_hits: false, sort: [{ _doc: "asc" }],
+      });
+      expect(store.allFieldNames).toEqual(["unitid", "country", "coordinates", "has_image"]);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it("maps OpenSearch aggregation keys to plain dropdown and URL fields", async () => {
     const country = { buckets: [{ key: "Estonia", doc_count: 3 }] };
     const datasetowner = { records: { buckets: [{ key: "Museum", doc_count: 1 }] } };
@@ -48,50 +95,6 @@ describe("migrated search state and API contract", () => {
     expect(store.resultsError).toBe(false);
     expect(store.responseResults).toEqual([{ unitid: "fresh" }]);
     vi.restoreAllMocks();
-  });
-
-  it("exports all matching records in stable batches without changing table pagination", async () => {
-    const store = useSearchStore();
-    store.page = 3;
-    store.updateSearchField({ id: "country", value: '"Estonia"' });
-    const docs = Array.from({ length: 1000 }, (_, i) => ({ geocase_id: String(i) }));
-    axios.get.mockResolvedValueOnce({ data: { response: { docs, numFound: 1001 } } })
-      .mockResolvedValueOnce({ data: { response: { docs: [{ geocase_id: "last" }], numFound: 1001 } } });
-    const batches = [];
-    for await (const batch of SearchService.exportRecords({
-      page: store.page, paginateBy: 25, sortBy: ["unitid"], sortDesc: [true],
-      search: store.search, searchIds: store.searchIds,
-    }, ["geocase_id", "unitid"])) batches.push(batch);
-    expect(batches.flatMap((batch) => batch.docs)).toHaveLength(1001);
-    const urls = axios.get.mock.calls.map(([url]) => new URL(url, "http://localhost"));
-    expect(urls.map((url) => url.searchParams.get("start"))).toEqual(["0", "1000"]);
-    expect(urls[0].searchParams.get("sort")).toBe("unitid desc,geocase_id asc");
-    expect(urls[0].searchParams.getAll("fq")).toContain('country:"Estonia"');
-    expect(urls[0].searchParams.get("fl")).toBe("geocase_id,unitid");
-    expect(urls[0].searchParams.has("facet")).toBe(false);
-    expect(store.page).toBe(3);
-  });
-
-  it("stops a cancelled export before requesting more data", async () => {
-    const store = useSearchStore();
-    const controller = new AbortController();
-    controller.abort();
-    const iterator = SearchService.exportRecords({
-      page: 1, paginateBy: 25, sortBy: [], sortDesc: [],
-      search: store.search, searchIds: store.searchIds,
-    }, ["geocase_id"], controller.signal);
-    await expect(iterator.next()).rejects.toThrow();
-    expect(axios.get).not.toHaveBeenCalled();
-  });
-
-  it("rejects incomplete exports rather than downloading a partial result silently", async () => {
-    const store = useSearchStore();
-    axios.get.mockResolvedValueOnce({ data: { response: { docs: [], numFound: 20 } } });
-    const iterator = SearchService.exportRecords({
-      page: 1, paginateBy: 25, sortBy: [], sortDesc: [],
-      search: store.search, searchIds: store.searchIds,
-    }, ["geocase_id"]);
-    await expect(iterator.next()).rejects.toThrow("Incomplete export response");
   });
 
   it("ignores stale search results, counts and facets", async () => {
