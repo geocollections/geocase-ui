@@ -4,7 +4,6 @@ import type { LocationQuery } from "vue-router";
 import { useI18n } from "vue-i18n";
 import ImageOverflow from "@/components/image/ImageOverflow.vue";
 import SearchFiltersToolbar from "@/components/search/SearchFiltersToolbar.vue";
-import ActiveSearchFilters from "@/components/search/ActiveSearchFilters.vue";
 import { useSearchStore } from "@/stores/search";
 import ScrollToTop from "@/components/ScrollToTop.vue";
 import { storeToRefs } from "pinia";
@@ -23,6 +22,7 @@ const route = useRoute();
 const router = useRouter();
 const copyLinkStatus = ref("");
 const copyingLink = ref(false);
+
 async function copySearchLink() {
   copyingLink.value = true;
   copyLinkStatus.value = "";
@@ -233,59 +233,18 @@ defineExpose({ updateSearchParamDebounced });
 <template>
   <div class="max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11 bg-muted/30 min-h-full p-3 sm:p-5">
     <ScrollToTop />
-    <SearchFiltersToolbar />
 
     <UCard
       variant="outline"
       class="overflow-hidden"
       :ui="{ body: 'p-0 sm:p-0' }"
     >
-      <header
-        class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5"
-      >
-        <div aria-live="polite">
-          <h1
-            class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl"
-          >
-            {{ responseResultsCount.toLocaleString() }}
-            {{ $t("search.recordsFound", responseResultsCount) }}
-          </h1>
-          <p
-            v-if="tab === 1"
-            class="mt-2 flex items-center gap-2 text-sm text-muted"
-          >
-            <UIcon
-              name="i-lucide-images"
-              class="size-4 shrink-0"
-              aria-hidden="true"
-            />
-            {{ $t("search.imagesOnlyNotice") }}
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <UButton
-              icon="i-lucide-link"
-              color="neutral"
-              variant="outline"
-              :aria-label="t('search.copySearchLink')"
-              :loading="copyingLink"
-              @click="copySearchLink"
-            ><span class="hidden sm:inline">{{ t("search.copySearchLink") }}</span></UButton>
-            <p
-              v-if="copyLinkStatus"
-              role="status"
-              aria-live="polite"
-              class="mt-1 text-xs text-muted"
-            >
-              {{ copyLinkStatus ? t(copyLinkStatus) : "" }}
-            </p>
-          </div>
-
-        </div>
-      </header>
-
-      <ActiveSearchFilters />
+      <SearchFiltersToolbar>
+        <h1 class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl">
+          {{ responseResultsCount.toLocaleString() }}
+          {{ $t("search.recordsFound", responseResultsCount) }}
+        </h1>
+      </SearchFiltersToolbar>
 
       <SearchMapWrapper />
 

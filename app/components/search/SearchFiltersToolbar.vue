@@ -1,14 +1,20 @@
 <script setup>
-import { useI18n } from "vue-i18n";
-const { t } = useI18n();
+import { computed } from "vue";
+import { useSearchStore } from "@/stores/search";
+import ActiveSearchFilters from "./ActiveSearchFilters.vue";
+const search = useSearchStore();
+const filterIds = computed(() => {
+  const ids = search.searchIds.filter((id) => {
+    const value = search.search[id]?.value;
+    return value != null && String(value).trim() !== "";
+  });
+  return ids;
+});
 </script>
 
 <template>
-  <div
-    class="sticky top-16 z-20 -mx-3 mb-3 flex items-center gap-3 border-b border-default bg-default/95 px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5"
-  >
-    <span class="hidden text-sm text-muted sm:block">{{
-      t("search.filtersHint")
-    }}</span>
-  </div>
+  <header class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+    <slot />
+    <ActiveSearchFilters v-if="filterIds.length" :filter-ids="filterIds" />
+  </header>
 </template>
