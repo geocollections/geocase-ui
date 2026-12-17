@@ -30,9 +30,7 @@ function restoreFocus(event: Event) {
     :aria-label="t('search.drawer.filters')"
     class="bg-default sticky top-16 z-10 flex h-[calc(100dvh-4rem)] w-87.5 shrink-0 flex-col self-start shadow-lg"
   >
-    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
-      <SearchFilters />
-    </div>
+    <SearchFilters />
   </aside>
   <USlideover
     v-else
@@ -46,12 +44,12 @@ function restoreFocus(event: Event) {
       header: 'bg-default/95 backdrop-blur',
       title:
         'text-highlighted text-xl font-extrabold tracking-tight',
-      body: 'bg-default p-4 sm:p-4',
+      body: 'flex min-h-0 overflow-hidden bg-default p-0 sm:p-0',
     }"
   >
-    <template #body
-      ><div id="search-filters-panel"><SearchFilters /></div
-    ></template>
+    <template #body>
+      <SearchFilters id="search-filters-panel" class="min-w-0" />
+    </template>
     <template #footer>
       <UButton
         block

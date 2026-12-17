@@ -716,6 +716,7 @@
       "filters": "Suchfilter",
       "additionalFilters": "Zusätzliche Filter",
       "extraOptions": "Extra-Optionen",
+      "advancedSearch": "Erweiterte Suche",
       "resetSearch": "Suche zurücksetzen",
       "clearFilters": "Entferne '{field}' Filter",
       "more": "Mehr",

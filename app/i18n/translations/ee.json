@@ -715,6 +715,7 @@
       "filters": "Otsingufiltrid",
       "additionalFilters": "Täiendavad filtrid",
       "extraOptions": "Lisavõimalused",
+      "advancedSearch": "Täpsem otsing",
       "resetSearch": "Taasta otsing",
       "clearFilters": "Puhasta '{field}' filtrid",
       "more": "Rohkem",
