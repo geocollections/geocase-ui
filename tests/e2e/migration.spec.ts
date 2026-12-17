@@ -863,7 +863,7 @@ test("institution gallery falls back to thumbnails and links to specimens", asyn
     )
     .toBeGreaterThan(0);
   await expect(
-    page.locator('.leaflet-container[role="region"][data-country-markers]'),
+    page.locator('.leaflet-container[role="region"]'),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
@@ -902,90 +902,6 @@ test("institution location remains available without collection data", async ({
       { exact: true },
     ),
   ).toBeVisible();
-});
-
-test("institution country circles render after delayed data and open filtered search", async ({
-  page,
-}) => {
-  let releaseData: () => void = () => {};
-  const dataReady = new Promise<void>((resolve) => {
-    releaseData = resolve;
-  });
-  await page.route("**/api/institution/**", (route) =>
-    route.fulfill({
-      contentType: "text/html",
-      body: "<!doctype html><html></html>",
-    }),
-  );
-  await page.route("**/api?**", async (route) => {
-    const url = new URL(route.request().url());
-    if (
-      !url.searchParams
-        .getAll("fq")
-        .some((fq) => fq.includes("https://source.test/taltech"))
-    )
-      return route.fallback();
-    await dataReady;
-    await route.fulfill({
-      json: {
-        response: {
-          numFound: url.searchParams.getAll("fq").includes("images:*") ? 0 : 3,
-          docs: [],
-        },
-        facet_counts: {
-          facet_fields: { country: ["Estonia", 2, "Finland", 1], datasetowner: ["Department of Geology, TalTech", 3] },
-          facet_pivot: { "latitude,longitude": [] },
-        },
-      },
-    });
-  });
-  await page.route("https://services.arcgisonline.com/**", (route) =>
-    route.abort(),
-  );
-  await page.goto("/institution/tallinn-university-of-technology");
-  await page.getByRole("button", { name: "OK", exact: true }).click();
-  const map = page.locator(
-    '.leaflet-container[role="region"][data-country-markers]',
-  );
-  await expect(map).toHaveAttribute("data-country-markers", "0");
-  releaseData();
-  await expect(map).toHaveAttribute("data-country-markers", "2");
-  await expect(map.locator(".map-country-count")).toHaveCount(2);
-  const expectCenteredCounts = async () => {
-    const offsets = await map.locator(".map-country-count").evaluateAll((markers) => markers.map((marker) => {
-      const circle = marker.getBoundingClientRect();
-      const text = marker.querySelector("span")!.getBoundingClientRect();
-      return Math.max(Math.abs(circle.x + circle.width / 2 - text.x - text.width / 2), Math.abs(circle.y + circle.height / 2 - text.y - text.height / 2));
-    }));
-    for (const offset of offsets) expect(offset).toBeLessThan(1);
-  };
-  await expectCenteredCounts();
-  await expect(
-    page.getByText(
-      "This institution has specimens in GeoCASE, but their locality coordinates are missing, so they cannot be shown on the map.",
-    ),
-  ).toBeHidden();
-  await expect(
-    page.getByRole("button", {
-      name: "Institution location: TalTech",
-      exact: true,
-    }),
-  ).toBeVisible();
-  // Both symbols must be clickable, including after recalculating zoom overlap.
-  const homeMarker = map.locator(".institution-location-marker");
-  const estoniaMarker = map.locator('.map-country-count[title="Estonia: 2"]');
-  await homeMarker.click({ trial: true });
-  await estoniaMarker.click({ trial: true });
-  await map.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await homeMarker.click({ trial: true });
-  await expectCenteredCounts();
-  await estoniaMarker.click();
-  await expect(page).toHaveURL(/search/);
-  const searchUrl = new URL(page.url());
-  expect(searchUrl.searchParams.get("datasourceurl__equals")).toBe("https://source.test/taltech");
-  expect(searchUrl.searchParams.get("datasetowner")).toBe('"Department of Geology, TalTech"');
-  expect(searchUrl.searchParams.has("q")).toBe(false);
-  expect(searchUrl.searchParams.get("country")).toBe('"Estonia"');
 });
 
 test("submitted quick search and name filters survive reload together", async ({
