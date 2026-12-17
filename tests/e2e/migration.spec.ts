@@ -170,31 +170,28 @@ test.beforeEach(async ({ page }) => {
   });
 });
 test("specimen map shows only the selected location without search requests", async ({ page }) => {
+  // The first page in the suite also pays for Nuxt's cold module compilation.
+  test.slow();
   const searchRequests: string[] = [];
-  // MapLibre requests 256px imagery one zoom level above the camera zoom.
-  const closeUp = page.waitForRequest("**/World_Imagery/MapServer/tile/16/**");
+  const imageryZooms = new Set<number>();
+  page.on("request", request => {
+    const tile = new URL(request.url()).pathname.match(/\/World_Imagery\/MapServer\/tile\/(\d+)\//);
+    if (tile) imageryZooms.add(Number(tile[1]));
+  });
   await page.route(/\/map\/(hex-image|countries|coordinates|point-records)\b/, (route) => {
     searchRequests.push(route.request().url());
     return route.abort();
   });
-  await page.route("https://services.arcgisonline.com/**", (route) =>
-    route.fulfill({
-      contentType: "image/png",
-      body: Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
-        "base64",
-      ),
-    }),
-  );
-
-  await page.goto("/specimen/demo:1");
+  await page.goto("/specimen/demo:1", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  const map = page.locator(".detail-map");
+  const map = page.locator("#specimen-map");
   const marker = map.locator(".maplibregl-marker");
   await expect(marker).toHaveCount(1);
   await expect(marker).toHaveAccessibleName("Latitude 59.4, Longitude 24.7");
-  await closeUp;
+  // MapLibre requests 256px imagery one zoom level above the camera zoom.
+  await expect.poll(() => imageryZooms.has(16)).toBe(true);
   await map.locator(".maplibregl-ctrl-zoom-in").click();
+  await expect.poll(() => imageryZooms.has(17)).toBe(true);
   await expect(marker).toBeVisible();
   expect(searchRequests).toEqual([]);
 });
@@ -548,6 +545,15 @@ test("filter map fills its container after opening and resizing", async ({
   const toggle = region.getByRole("button", { name: /hide map|show map/i });
   const map = region.locator("#search-map");
   await expect(map).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toHaveAttribute("aria-controls", "search-map");
+  const view = region.getByRole("combobox", { name: "Map view" });
+  await expect(view).toBeVisible();
+  const mapTop = await map.evaluate(element => element.getBoundingClientRect().top);
+  for (const control of [toggle, view]) {
+    const bottom = await control.evaluate(element => element.getBoundingClientRect().bottom);
+    expect(bottom).toBeLessThanOrEqual(mapTop);
+  }
   const expectCanvasToFillMap = async () => {
     await expect.poll(() => map.evaluate(element => {
       const canvas = element.querySelector("canvas");
@@ -556,13 +562,20 @@ test("filter map fills its container after opening and resizing", async ({
     })).toBe(true);
   };
   await expectCanvasToFillMap();
+  const initialHeight = await map.evaluate(element => element.clientHeight);
   await toggle.click();
-  await toggle.click();
-  await expectCanvasToFillMap();
-  await region.getByRole("button", { name: "Expand map", exact: true }).click();
-  await expect(map).toHaveCSS("height", "468px");
+  await expect(map).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveText("Show map");
+  await expect(view).toBeHidden();
+  expect(await toggle.evaluate(element => element.offsetWidth)).toBe(
+    await region.evaluate(element => element.clientWidth),
+  );
+  await toggle.press("Enter");
+  await expect(map).toBeVisible();
   await expectCanvasToFillMap();
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(map).toHaveCSS("height", `${initialHeight}px`);
   await expectCanvasToFillMap();
 });
 
@@ -1573,11 +1586,13 @@ for (const width of [320, 390]) {
       const record = await page.getByRole("link", { name: "DEMO-1", exact: true }).boundingBox();
       expect(record?.y).toBeLessThan(700);
     }
-    await expect(page.getByText("Zoom in to see individual locations", { exact: false })).toBeHidden();
+    const view = map.getByRole("combobox", { name: "Map view" });
+    await expect(view).toBeHidden();
     await map.getByRole("button", { name: "Show map", exact: true }).click();
     await expect(map.locator("#search-map canvas")).toBeVisible();
-    await map.getByRole("button", { name: "How to use the map" }).click();
-    await expect(page.getByText("Zoom in to see individual locations", { exact: false }).last()).toBeVisible();
+    await expect(view).toBeVisible();
+    await map.getByRole("button", { name: "Hide map", exact: true }).click();
+    await expect(map.locator("#search-map")).toBeHidden();
   });
 }
 
