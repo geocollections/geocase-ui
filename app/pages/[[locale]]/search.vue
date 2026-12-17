@@ -239,6 +239,8 @@ defineExpose({ updateSearchParamDebounced });
       class="overflow-hidden"
       :ui="{ body: 'p-0 sm:p-0' }"
     >
+      <SearchMapWrapper />
+
       <SearchFiltersToolbar>
         <h1 class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl">
           {{ responseResultsCount.toLocaleString() }}
@@ -246,24 +248,15 @@ defineExpose({ updateSearchParamDebounced });
         </h1>
       </SearchFiltersToolbar>
 
-      <SearchMapWrapper />
-
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 border-t border-default px-4 py-3 sm:px-6"
-      >
-        <h2 class="sr-only text-base font-semibold sm:not-sr-only">
-          {{ $t("search.layout.results") }}
-        </h2>
-        <UTabs
-          v-model="tab"
-          :items="viewTabs"
-          :content="false"
-          size="sm"
-          color="neutral"
-          variant="pill"
-          :ui="{ trigger: 'min-h-11 data-[state=active]:text-white! lg:min-h-0' }"
-        />
-      </div>
+      <UTabs
+        v-model="tab"
+        :items="viewTabs"
+        :content="false"
+        size="sm"
+        color="neutral"
+        variant="pill"
+        :ui="{ trigger: 'min-h-11 data-[state=active]:text-white! lg:min-h-0' }"
+      />
 
       <UAlert
         v-if="resultsError"
@@ -287,6 +280,7 @@ defineExpose({ updateSearchParamDebounced });
           />
         </template>
       </UAlert>
+
 
       <div
         v-show="tab === 0"

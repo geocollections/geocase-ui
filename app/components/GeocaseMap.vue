@@ -25,15 +25,11 @@ type SiteCollection = FeatureCollection<
   { records?: Specimen[]; count?: number }
 >;
 
-const props = withDefaults(
-  defineProps<{
-    mapId: string;
-    specimenLocation?: [longitude: number, latitude: number];
-    showCountries?: boolean;
-    heightClass?: string;
-  }>(),
-  { heightClass: "h-125" },
-);
+const props = defineProps<{
+  mapId: string;
+  specimenLocation?: [longitude: number, latitude: number];
+  showCountries?: boolean;
+}>();
 
 const POINT_ZOOM = 12;
 const SEARCH_AREA_SOURCE = "search-area";
@@ -236,7 +232,7 @@ function addPointLayer(currentMap: maplibregl.Map) {
 
   const popup = new maplibregl.Popup({
     className: [
-      "[&_.maplibregl-popup-content]:h-[min(350px,calc(100dvh_-_40px))]",
+      "[&_.maplibregl-popup-content]:h-[min(320px,calc(100dvh_-_40px))]",
       "[&_.maplibregl-popup-content]:overflow-hidden [&_.maplibregl-popup-content]:p-0!",
       "[&_.maplibregl-popup-content]:rounded-[14px]! [&_.maplibregl-popup-content]:bg-[var(--ui-bg,white)]!",
       "[&_.maplibregl-popup-content]:shadow-[0_5px_24px_rgb(26_10_39/22%)]!",
@@ -493,7 +489,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <div :id="mapId" ref="container" :class="heightClass" class="w-full" />
+    <div :id="mapId" class="w-full" :class="specimenLocation ? 'h-[50vh]' : 'h-180'" />
     <details v-if="locations.length" class="p-2">
       <summary>{{ t("a11y.mapLocations") }}</summary>
       <div class="max-h-48 overflow-auto">
