@@ -2,15 +2,15 @@
 import { watch } from "vue";
 import { useSearchStore } from "@/stores/search";
 import { useI18n } from "vue-i18n";
-import { useDesktopLayout } from "@/composables/useDesktopLayout";
 import SearchFilters from "./SearchFilters.vue";
+import SearchDrawerRail from "./SearchDrawerRail.vue";
 const drawer = defineModel<boolean>("drawer", { required: true });
-const { isDesktop } = useDesktopLayout();
+const { isDesktop } = defineProps<{ isDesktop: boolean }>();
 const { t } = useI18n();
 const search = useSearchStore();
 let trigger: HTMLElement | null = null;
 watch(drawer, (open) => {
-  if (open && typeof document !== "undefined")
+  if (open && !isDesktop && typeof document !== "undefined")
     trigger = document.activeElement as HTMLElement;
 });
 function restoreFocus(event: Event) {
@@ -23,24 +23,32 @@ function restoreFocus(event: Event) {
 </script>
 
 <template>
-  <aside
-    id="search-filters-panel"
-    v-if="isDesktop"
-    v-show="drawer"
-    :aria-label="t('search.drawer.filters')"
-    class="bg-default sticky top-16 z-10 flex h-[calc(100dvh-4rem)] w-87.5 shrink-0 flex-col self-start shadow-lg"
-  >
-    <SearchFilters />
-  </aside>
+  <div class="sticky top-16 z-10 flex h-[calc(100dvh-4rem)] shrink-0 self-start shadow-sm">
+    <SearchDrawerRail
+      id="search-filters-toggle"
+      :expanded="drawer"
+      @click="drawer = !drawer"
+    />
+    <aside
+      v-if="isDesktop"
+      v-show="drawer"
+      id="search-filters-panel"
+      :aria-label="t('search.drawer.filters')"
+      class="flex w-87.5 flex-col bg-default"
+    >
+      <SearchFilters />
+    </aside>
+  </div>
   <USlideover
-    v-else
+    v-if="!isDesktop"
     v-model:open="drawer"
     side="left"
+    :close="false"
     :title="t('search.drawer.filters')"
     :content="{ onCloseAutoFocus: restoreFocus }"
     :ui="{
       overlay: 'z-[3290]',
-      content: 'z-[3300] max-w-87.5 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11',
+      content: 'z-[3300] max-w-98.5 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-h-11 max-lg:[&_:is(button:not([role=checkbox]),[role=combobox],[role=tab])]:min-w-11',
       header: 'bg-default/95 backdrop-blur',
       title:
         'text-highlighted text-xl font-extrabold tracking-tight',
@@ -48,6 +56,7 @@ function restoreFocus(event: Event) {
     }"
   >
     <template #body>
+      <SearchDrawerRail expanded @click="drawer = false" />
       <SearchFilters id="search-filters-panel" class="min-w-0" />
     </template>
     <template #footer>

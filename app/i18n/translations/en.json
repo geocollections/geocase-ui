@@ -553,6 +553,8 @@
   },
   "search": {
     "openFilters": "Search & filters",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
     "activeFilterCount": "{count} active filters",
     "filtersHint": "Refine your search by name, location or collection.",
     "showResults": "Show results ({count})",

@@ -1,14 +1,13 @@
 <script setup>
-import { computed, nextTick } from "vue";
+import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "#imports";
 import { useSearchStore } from "@/stores/search";
-import { useSettingsStore } from "@/stores/settings";
 
 defineProps({ images: { type: Boolean, default: false } });
 const { t } = useI18n();
 const store = useSearchStore();
-const settings = useSettingsStore();
+const editSearch = inject("openSearchDrawer");
 const route = useRoute();
 const router = useRouter();
 const hasFilters = computed(() =>
@@ -20,11 +19,6 @@ const hasFilters = computed(() =>
 async function resetSearch() {
   store.resetSearch();
   await router.push({ path: route.path, query: {}, hash: route.hash });
-}
-async function editSearch() {
-  settings.updateSearchDrawerState(true);
-  await nextTick();
-  document.querySelector("#search-filters-panel input")?.focus();
 }
 </script>
 

@@ -12,7 +12,8 @@
     >
       <SearchDrawer
         v-if="route.name === 'Search'"
-        v-model:drawer="settings.searchDrawer"
+        v-model:drawer="searchDrawer"
+        :is-desktop="isDesktop"
       />
       <div id="main-content" tabindex="-1" class="min-w-0 flex-1 scroll-mt-20">
         <LandingImage v-if="route.name === 'FrontPage'" /><slot />
@@ -27,6 +28,7 @@ import { useCookieStore } from "@/stores/cookie";
 import { useFrontpageStore } from "@/stores/frontpage";
 import { useSearchStore } from "@/stores/search";
 import { useSettingsStore } from "@/stores/settings";
+import { useDesktopLayout } from "@/composables/useDesktopLayout";
 import SearchDrawer from "@/components/app_markup/app_header/SearchDrawer.vue";
 import AppHeader from "@/components/app_markup/AppHeader.vue";
 import AppFooter from "@/components/app_markup/AppFooter.vue";
@@ -38,6 +40,23 @@ function skipToContent() {
   content?.scrollIntoView({ block: "start" });
 }
 const route = useRoute();
+const { isDesktop } = useDesktopLayout();
+const searchDrawer = ref(false);
+watch(isDesktop, (desktop) => {
+  searchDrawer.value = desktop;
+});
+watch(
+  () => route.path,
+  () => {
+    if (!isDesktop.value) searchDrawer.value = false;
+  },
+);
+provide("openSearchDrawer", async () => {
+  searchDrawer.value = true;
+  await nextTick();
+  document.querySelector("#search-filters-panel input")?.focus();
+});
+
 const cookie = useCookieStore();
 const settings = useSettingsStore();
 const { $toast } = useNuxtApp();
