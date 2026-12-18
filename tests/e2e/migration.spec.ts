@@ -224,6 +224,30 @@ test("homepage quick search, help and localized routes", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "et");
   expect(errors).toEqual([]);
 });
+test("all-results CSV goes directly to the browser download manager", async ({ page }) => {
+  await page.route("**/api/export", route => route.fulfill({
+    contentType: "text/csv",
+    headers: { "Content-Disposition": 'attachment; filename="GeoCASe-all-results.csv"' },
+    body: "unitid\r\nDEMO-1",
+  }));
+  await page.goto("/search?q=quartz");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const request = page.waitForRequest("**/api/export");
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Export all search results (CSV)" }).click();
+  const post = await request;
+  expect(post.isNavigationRequest()).toBe(true);
+  expect(post.method()).toBe("POST");
+  const payload = JSON.parse(new URLSearchParams(post.postData() ?? "").get("payload")!);
+  expect(payload).toMatchObject({ format: "csv", filters: { q: "quartz" } });
+  expect(payload).not.toHaveProperty("page");
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("GeoCASe-all-results.csv");
+  expect(new URL(file.url()).pathname).toBe("/api/export");
+  await expect(page).toHaveURL(/\/search\?q=quartz/);
+});
+
 test("server table sorting, pagination, export and specimen navigation", async ({
   page,
 }) => {
@@ -232,19 +256,33 @@ test("server table sorting, pagination, export and specimen navigation", async (
   await page.goto("/search?q=quartz");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await expect(page.locator("#table")).toContainText("DEMO-1");
-  await page
-    .locator("#table")
-    .getByRole("button", { name: "Object ID", exact: true })
-    .click();
+  await page.locator("#table thead").getByRole("button", { name: "Object ID", exact: true }).click();
   await expect(page).toHaveURL(/sort_by=unitid/);
+  const exports: unknown[] = [];
+  await page.route("**/api/export", route => {
+    exports.push(JSON.parse(new URLSearchParams(route.request().postData() ?? "").get("payload")!));
+    return route.fulfill({
+      contentType: "text/csv",
+      headers: { "Content-Disposition": 'attachment; filename="GeoCASe-page-1.csv"' },
+      body: "unitid\r\nDEMO-1",
+    });
+  });
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("menuitem", { name: "Export this page" }).hover();
   const download = page.waitForEvent("download");
   await page.getByText("CSV", { exact: true }).click();
-  expect((await download).suggestedFilename()).toBe("GeoCASe-page-1.csv");
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("GeoCASe-page-1.csv");
+  expect(new URL(file.url()).pathname).toBe("/api/export");
+  expect(exports).toEqual([expect.objectContaining({
+    filters: expect.objectContaining({ q: "quartz", sort_by: "unitid" }),
+    page: { number: 1, size: 25 },
+    format: "csv",
+    columns: expect.arrayContaining([expect.objectContaining({ value: "unitid" })]),
+  })]);
   await page
     .locator(".table-top")
-    .getByRole("button", { name: "Next page" })
+    .getByRole("button", { name: "Next Page" })
     .click();
   await expect(page).toHaveURL(/page=2/);
   await page.getByRole("link", { name: "DEMO-1" }).click();
@@ -507,7 +545,7 @@ test("editing a text filter resets pagination and preserves sorting", async ({
   expect(query.has("page")).toBe(false);
   expect(query.get("sort_by")).toBe("unitid");
   expect(query.get("sort_desc")).toBe("true");
-  await expect(page.locator(".table-top").getByRole("button", { name: "Previous page" })).toBeDisabled();
+  await expect(page.locator(".table-top").getByRole("button", { name: "Previous Page" })).toBeDisabled();
   await page.reload();
   await expect(input).toHaveValue("calcite");
 });
@@ -1220,11 +1258,14 @@ for (const width of [1100, 1440, 1920]) {
     await expect(table.getByRole("columnheader", { name: "Images", exact: true })).toBeVisible();
     const positions = () => table.locator("thead th").evaluateAll((cells) => cells.map((cell) => ({ x: cell.getBoundingClientRect().x, width: cell.getBoundingClientRect().width })));
     const initial = await positions();
-    await page.getByRole("button", { name: "Next page", exact: true }).first().click();
+    const rowHeight = () => table.locator("tbody tr").first().evaluate(row => row.getBoundingClientRect().height);
+    const imageRowHeight = await rowHeight();
+    await page.getByRole("button", { name: "Next Page", exact: true }).first().click();
     await expect(table).toContainText("NO-IMAGE");
-    await expect(table.getByRole("columnheader", { name: "Images", exact: true })).toHaveCount(0);
+    expect(await rowHeight()).toBe(imageRowHeight);
+    await expect(table.getByRole("columnheader", { name: "Images", exact: true })).toBeVisible();
     expect(await positions()).toEqual(initial);
-    await page.getByRole("button", { name: "Previous page", exact: true }).first().click();
+    await page.getByRole("button", { name: "Previous Page", exact: true }).first().click();
     await expect(table).toContainText("DEMO-1");
     await expect(table.getByRole("columnheader", { name: "Images", exact: true })).toBeVisible();
     expect(await positions()).toEqual(initial);
@@ -1455,25 +1496,82 @@ test("former institution links explain catalog removal and link to the directory
 });
 
 
+test("the single Stratigraphy column lists semicolon-separated terms", async ({ page }) => {
+  await mockSearchRows(page, () => ({
+    total: 1,
+    docs: [{
+      ...specimen,
+      stratigraphy: "Ordovician",
+      stratigraphytext: "Description",
+      stratigraphytexts: "Descriptions",
+      stratigraphies: "Ordovician;  ; Silurian;Devonian",
+    }],
+  }));
+  await page.goto("/search");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  const option = page.getByRole("menuitemcheckbox", { name: /stratigraphy/i });
+  await expect(option).toHaveCount(1);
+  await expect(option).toHaveAccessibleName("Stratigraphy");
+  await option.click();
+  await page.keyboard.press("Escape");
+  const table = page.locator("#table");
+  await expect(table.getByRole("columnheader", { name: "Stratigraphy", exact: true })).toBeVisible();
+  await expect(table.getByRole("listitem")).toHaveText(["Ordovician", "Silurian", "Devonian"]);
+});
+
+test("table headers persist OpenSearch sorting across pagination and reload", async ({ page }) => {
+  const requests: { from: number; sort?: Record<string, string>[] }[] = [];
+  await page.route(searchEndpoint, route => {
+    const body = route.request().postDataJSON();
+    if (body.track_total_hits) requests.push(body);
+    return route.fallback();
+  });
+  await page.goto('/search?q=quartz&country="Estonia"&page=2');
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  const name = page.locator("#table thead").getByRole("button", { name: "Name", exact: true });
+  const ascending = [{ "fullscientificname.keyword": "asc" }, { "id.keyword": "asc" }];
+  const descending = [{ "fullscientificname.keyword": "desc" }, { "id.keyword": "asc" }];
+  await name.click();
+  await expect.poll(() => requests.at(-1)).toMatchObject({ from: 0, sort: ascending });
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("sort_by")).toBe("fullscientificname");
+  expect(params.get("sort_desc")).toBe("false");
+  expect(params.get("page")).toBe("1");
+  expect(params.get("country")).toBe('"Estonia"');
+  await expect(name).toHaveAttribute("aria-description", "Ascending order");
+  await name.press("Enter");
+  await expect.poll(() => requests.at(-1)?.sort).toEqual(descending);
+  await expect(page).toHaveURL(/sort_desc=true/);
+  await page.locator(".table-top").getByRole("button", { name: "Next Page" }).click();
+  await expect.poll(() => requests.at(-1)).toMatchObject({ from: 25, sort: descending });
+  requests.length = 0;
+  await page.reload();
+  await expect.poll(() => requests.at(-1)).toMatchObject({ from: 25, sort: descending });
+  await expect(name).toHaveAttribute("aria-pressed", "true");
+  await name.click();
+  await expect(page).not.toHaveURL(/sort_by=|sort_desc=/);
+  await expect.poll(() => requests.at(-1)?.sort).toBeUndefined();
+  await expect(name).toHaveAttribute("aria-pressed", "false");
+});
+
 test("mobile sorting preserves filters, resets pagination and returns to default order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/search?q=quartz&country="Estonia"&page=2');
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  const sort = page.getByRole("combobox", { name: "Sort by", exact: true });
+  const sort = page.locator("#table thead").getByRole("button", { name: "Object ID", exact: true });
   await sort.click();
-  await page.getByRole("option", { name: "Object ID", exact: true }).click();
   await expect(page).toHaveURL(/sort_by=unitid/);
   let query = new URL(page.url()).searchParams;
   expect(query.get("page")).toBe("1");
   expect(query.get("q")).toBe("quartz");
   expect(query.get("country")).toBe('"Estonia"');
-  await page.getByRole("button", { name: "Ascending order", exact: true }).click();
+  await sort.click();
   await expect(page).toHaveURL(/sort_desc=true/);
   await expect(sort).toContainText("Object ID");
-  await expect(page.getByRole("button", { name: "Descending order", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(sort).toHaveAttribute("aria-description", "Descending order");
   await sort.click();
-  await page.getByRole("option", { name: "Default order", exact: true }).click();
-  await expect(sort).toContainText("Default order");
+  await expect(sort).toHaveAttribute("aria-pressed", "false");
   await expect(page).not.toHaveURL(/sort_by=/);
   query = new URL(page.url()).searchParams;
   expect(query.has("sort_desc")).toBe(false);
@@ -1489,13 +1587,13 @@ for (const width of [320, 390]) {
     await search.fill("quartz");
     await search.press("Enter");
     await expect(page.getByRole("link", { name: "DEMO-1", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Table configuration", exact: true })).toBeHidden();
     const map = page.getByRole("region", { name: "Map", exact: true });
     for (const control of [
       page.getByRole("button", { name: "Search & filters", exact: true }),
+      page.getByRole("button", { name: "Columns", exact: true }),
       page.getByRole("region", { name: "Active filters" }).getByRole("button", { name: "Remove Search filter" }),
       map.getByRole("button", { name: "Show map", exact: true }),
-      page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }),
+      page.locator(".table-top").getByRole("button", { name: "Next Page", exact: true }),
     ]) {
       await expect(control).toBeVisible();
       const box = await control.boundingBox();
@@ -1517,13 +1615,59 @@ for (const width of [320, 390]) {
   });
 }
 
-test("desktop table configuration remains available and mobile sort is hidden", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/search?q=quartz");
-  await page.getByRole("button", { name: "OK", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Table configuration", exact: true })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Sort by", exact: true })).toBeHidden();
-});
+for (const width of [390, 1440]) {
+  test(`table columns can be added, removed and reset at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/search?q=quartz");
+    await page.getByRole("button", { name: "OK", exact: true }).click();
+    const table = page.locator("#table");
+    const picker = page.getByRole("button", { name: "Columns", exact: true });
+    const name = table.getByRole("columnheader", { name: "Name", exact: true });
+    const owner = table.getByRole("columnheader", { name: "Dataset owner", exact: true });
+    await expect(name).toBeVisible();
+    await expect(owner).toHaveCount(0);
+    await picker.click();
+    await page.getByRole("menuitemcheckbox", { name: "Dataset owner", exact: true }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Name", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(name).toHaveCount(0);
+    await expect(owner).toBeVisible();
+    await expect(table.getByRole("cell", { name: "Test Museum" })).toBeVisible();
+    await page.locator(".table-top").getByRole("button", { name: "Next Page" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(owner).toBeVisible();
+    await picker.click();
+    await page.getByRole("menuitem", { name: "Reset headers", exact: true }).click();
+    await expect(name).toBeVisible();
+    await expect(owner).toHaveCount(0);
+  });
+
+  test(`table truncates long values and shows Images second at ${width}px`, async ({ page }) => {
+    const name = "Quartz with very long mineral inclusions ".repeat(10).trim();
+    await page.setViewportSize({ width, height: 1000 });
+    await mockSearchRows(page, () => ({
+      total: 2,
+      docs: [
+        { ...specimen, fullscientificname: name },
+        { ...specimen, id: "2", geocase_id: "demo:2", unitid: "DEMO-2" },
+      ],
+    }));
+    await page.goto("/search?q=quartz");
+    await page.getByRole("button", { name: "OK", exact: true }).click();
+    const table = page.locator("#table");
+    await expect(table.getByRole("columnheader", { name: "Name", exact: true })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "Name", exact: true }).getByRole("button")).toBeVisible();
+    const cell = table.getByRole("cell", { name, exact: true });
+    await expect(cell).toHaveCSS("white-space", "nowrap");
+    await expect(cell).toHaveCSS("text-overflow", "ellipsis");
+    expect(await cell.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+
+    const headers = table.getByRole("columnheader");
+    await expect(headers.nth(0)).toHaveText("Object ID");
+    await expect(headers.nth(1)).toHaveText("Images");
+    await expect(headers.nth(2)).toHaveText("Name");
+  });
+}
 
 
 test("homepage catalog counters match the dataset and institution directories", async ({ page }) => {
@@ -1633,7 +1777,7 @@ test("collection source and owner filters survive refinement pagination and relo
   const chips = filters.getByRole("listitem");
   await expect(chips).toHaveText(["calcite", "First dataset", "Second dataset", "Test Museum"]);
   expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
-  await page.locator(".table-top").getByRole("button", { name: "Next page", exact: true }).click();
+  await page.locator(".table-top").getByRole("button", { name: "Next Page", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
   await filters.getByRole("button", { name: "Remove Datasets filter · First dataset", exact: true }).click();
   await expect(chips).toHaveText(["calcite", "Second dataset", "Test Museum"]);
