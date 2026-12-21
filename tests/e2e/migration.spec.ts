@@ -824,7 +824,7 @@ test("material subtype and age filters survive reload and appear in specimen det
     drawer.getByRole("button", { name: "Material type", exact: true }),
   ).toBeVisible();
   await expect(
-    drawer.getByRole("button", { name: "Material subtype", exact: true }),
+    drawer.getByRole("button", { name: "Material subtype (1)", exact: true }),
   ).toBeVisible();
   await expect(
     drawer.getByRole("checkbox", { name: "Pollen (75)" }),

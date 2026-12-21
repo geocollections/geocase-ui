@@ -22,7 +22,7 @@ function toggleFilter(filter: string){
 <template>
     <div>
         <UButton
-        :label="t(`search.table.${title}`)"
+        :label="`${t(`search.table.${title}`)} ${filters.size === 0 ? '' : `(${filters.size})`}`"
         :trailing-icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
         color="neutral"
         variant="ghost"
