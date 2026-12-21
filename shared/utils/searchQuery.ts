@@ -126,7 +126,7 @@ export function inputFilterClauses(inputs: Record<string, string>) {
     if (field === "q") {
       filter.push({
         query_string: {
-          query: `*${value}*`,
+          query: `${value}`,
           default_field: "*",
           analyze_wildcard: true,
           lenient: true,
