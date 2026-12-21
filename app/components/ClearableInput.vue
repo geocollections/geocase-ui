@@ -14,7 +14,7 @@ function clear(){
     v-model="model"
     class="w-full"
     :ui="{
-        base: 'rounded-full px-4 focus-visible:outline-0 focus-visible:ring-accented'
+        base: 'px-4 focus-visible:outline-0 focus-visible:ring-accented'
     }"
     @update:model-value="emit('update')"
   >

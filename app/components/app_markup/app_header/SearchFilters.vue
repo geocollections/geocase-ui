@@ -37,7 +37,7 @@ function updateQuery(
 
   if (resetPage){
     delete query.page;
-  } 
+  }
 
   return router.replace({ path: route.path, query, hash: route.hash });
 }
@@ -135,6 +135,16 @@ watch(() => route.query, async (query) => {
         </template>
         <template #content>
           <div class="space-y-4 pt-3">
+            <UCheckbox
+                v-for="id in checkboxFields"
+                :key="id"
+                :model-value="route.query[id] === 'true'"
+                :label="t(`search.drawer.${id}`)"
+                color="neutral"
+                class="search-filter-checkbox"
+                :ui="{ label: 'text-highlighted font-semibold' }"
+                @update:model-value="updateQuery({ [id]: $event === true ? 'true' : null })"
+            />
             <UFormField
               v-for="filter in advancedInputFilters"
               :key="filter"
@@ -147,7 +157,7 @@ watch(() => route.query, async (query) => {
               />
             </UFormField>
 
-            <section class="space-y-3 rounded-xl bg-muted/50 p-4">
+            <section class="space-y-3 rounded-lg bg-muted p-4">
               <h3 class="font-bold">{{ t("search.table.geologicalAge") }}</h3>
               <div class="grid grid-cols-2 gap-2">
                 <UFormField :label="t('search.table.age_min')">
@@ -198,24 +208,9 @@ watch(() => route.query, async (query) => {
           :items="values ? ('records' in values ? values.records : values).buckets : []"
           :filters="selectedFilters[key]!"
           @select="toggleFilter"
-          class="rounded-xl bg-muted/50 px-4 py-3"
+          class="rounded-lg bg-muted px-4 py-3"
          />
       </section>
-
-
-      <UCheckbox
-        v-for="id in checkboxFields"
-        :key="id"
-        :model-value="route.query[id] === 'true'"
-        :label="t(`search.drawer.${id}`)"
-        :description="
-          id === 'has_image' ? t('search.drawer.imageFilterHint') : undefined
-        "
-        color="neutral"
-        class="search-filter-checkbox"
-        :ui="{ label: 'text-highlighted font-semibold' }"
-        @update:model-value="updateQuery({ [id]: $event === true ? 'true' : null })"
-      />
     </div>
   </div>
 </template>
