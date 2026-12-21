@@ -59,7 +59,7 @@ describe("map filters", () => {
       has_map: "false",
     });
     expect(query.bool.must).toEqual([
-      { query_string: { query: "*rock*", default_field: "*", analyze_wildcard: true, lenient: true } },
+      { query_string: { query: "rock", default_field: "*", analyze_wildcard: true, lenient: true } },
     ]);
     expect(query.bool.filter).toEqual([
       { terms: { "highertaxon.keyword": ["A", "B", "C"] } },
@@ -113,7 +113,7 @@ describe("vector tiles", () => {
     expect(fetchSearch.mock.calls[0]![1].body.query.bool.filter).toEqual([
       { terms: { "providername.keyword": ["Museum"] } },
       { terms: { "providercountry.keyword": ["Estonia"] } },
-      { query_string: { query: "*ttu*", default_field: "*", analyze_wildcard: true, lenient: true } },
+      { query_string: { query: "ttu", default_field: "*", analyze_wildcard: true, lenient: true } },
     ]);
   });
 
@@ -121,7 +121,7 @@ describe("vector tiles", () => {
     fetchSearch.mockResolvedValue(result([]));
     await hexes(request({ q: "ttu" }));
     expect(fetchSearch.mock.calls[0]![1].body.query.bool.must).toEqual([
-      { query_string: { query: "*ttu*", default_field: "*", analyze_wildcard: true, lenient: true } },
+      { query_string: { query: "ttu", default_field: "*", analyze_wildcard: true, lenient: true } },
     ]);
   });
 

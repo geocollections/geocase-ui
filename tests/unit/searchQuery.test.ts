@@ -128,7 +128,7 @@ describe("search query", () => {
     );
     expect(query?.bool.filter).toEqual([
       { terms: { "country.keyword": ["Estonia", "Finland"] } },
-      { query_string: { default_field: "*", query: "*rock AND fossil*", analyze_wildcard: true, lenient: true } },
+      { query_string: { default_field: "*", query: "rock AND fossil", analyze_wildcard: true, lenient: true } },
       { wildcard: { "stratigraphies.keyword": { value: "Silur*", case_insensitive: true } } },
     ]);
   });
