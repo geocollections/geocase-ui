@@ -68,10 +68,19 @@ describe("migrated search state and API contract", () => {
     const datasetowner = { records: { buckets: [{ key: "Museum", doc_count: 1 }] } };
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({
       hits: { total: { value: 3 }, hits: [] },
-      aggregations: { "country.keyword": country, "datasetowner.keyword": datasetowner },
+      aggregations: {
+        "country.keyword": country,
+        "datasetowner.keyword": datasetowner,
+        uniqueLocalities: { value: 2 },
+        countryNames: {
+          buckets: ["Estonia", "EE", "EST", "Schweden", "unknown"].map(key => ({ key, doc_count: 1 })),
+        },
+      },
     }));
     try {
-      const { aggs } = await opensearchSearch({ size: 0 });
+      const { aggs, localityCount, countryCount } = await opensearchSearch({ size: 0 });
+      expect(localityCount).toBe(2);
+      expect(countryCount).toBe(2);
       expect(aggs).toEqual({ country, datasetowner });
     } finally {
       fetch.mockRestore();

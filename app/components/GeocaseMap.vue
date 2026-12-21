@@ -28,8 +28,34 @@ type SiteCollection = FeatureCollection<
 const props = defineProps<{
   mapId: string;
   specimenLocation?: [longitude: number, latitude: number];
-  showCountries?: boolean;
 }>();
+
+const mapWrapper = ref<HTMLDivElement>();
+const active = ref(Boolean(props.specimenLocation));
+
+function deactivateOutside(event: PointerEvent) {
+  if (!mapWrapper.value?.contains(event.target as Node)) {
+    active.value = false;
+  }
+}
+
+function activateMap() {
+  active.value = true;
+  nextTick(() => mapWrapper.value?.querySelector("canvas")?.focus({ preventScroll: true }));
+}
+
+const showCountries = defineModel<boolean>("showCountries", { default: false });
+const viewControl = shallowRef<HTMLDivElement>();
+const baseMaps = [
+  { id: "satellite-base", label: "search.layout.satellite" },
+  { id: "arcgis-gray", label: "search.layout.arcgisGray" },
+  { id: "osm", label: "search.layout.openStreetMap" },
+] as const;
+const baseMap = ref<(typeof baseMaps)[number]["id"]>("satellite-base");
+const mapViews = [
+  { countries: false, icon: "i-lucide-hexagon", label: "search.layout.locationView" },
+  { countries: true, icon: "i-lucide-flag", label: "search.layout.countryView" },
+];
 
 const POINT_ZOOM = 12;
 const SEARCH_AREA_SOURCE = "search-area";
@@ -187,9 +213,7 @@ function addHexLayer(map: maplibregl.Map) {
     const count = Number(cell.properties.count);
     hoverPopup
       .setLngLat(event.lngLat)
-      .setText(
-        `${count.toLocaleString()} ${count === 1 ? "sample" : "samples"}`,
-      );
+      .setText(t("search.layout.countryMapCount", { count: n(count) }, count));
 
     if (!hoverPopup.isOpen()) hoverPopup.addTo(map);
   });
@@ -342,6 +366,20 @@ onMounted(() => {
           attribution:
             "Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
         },
+        "arcgis-gray": {
+          type: "raster",
+          tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+          tileSize: 256,
+          maxzoom: 16,
+          attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community",
+        },
+        osm: {
+          type: "raster",
+          tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+        },
         "boundaries-places": {
           type: "raster",
           tiles: [
@@ -354,7 +392,12 @@ onMounted(() => {
         },
       },
       layers: [
-        { id: "satellite-base", type: "raster", source: "satellite-base" },
+        ...baseMaps.map(({ id }) => ({
+          id,
+          type: "raster" as const,
+          source: id,
+          layout: { visibility: id === baseMap.value ? "visible" as const : "none" as const },
+        })),
         {
           id: "boundaries-places",
           type: "raster",
@@ -386,11 +429,21 @@ onMounted(() => {
     return;
   }
 
+  document.addEventListener("pointerdown", deactivateOutside, true);
+
+
+  watch(baseMap, (selected) => {
+    for (const { id } of baseMaps) {
+      map.setLayoutProperty(id, "visibility", id === selected ? "visible" : "none");
+    }
+    map.setLayoutProperty("boundaries-places", "visibility", selected === "satellite-base" ? "visible" : "none");
+  });
+
   let requestId = 0;
   const updatePointData = async () => {
     const id = ++requestId;
     locations.value = [];
-    if (props.showCountries){
+    if (showCountries.value) {
       return;
     }
 
@@ -446,11 +499,23 @@ onMounted(() => {
     addHexLayer(map);
     addPointLayer(map);
     addCountriesLayer(map);
+    map.addControl({
+      onAdd() {
+        const container = document.createElement("div");
+        container.className = "maplibregl-ctrl maplibregl-ctrl-group";
+        viewControl.value = container;
+        return container;
+      },
+      onRemove() {
+        viewControl.value?.remove();
+        viewControl.value = undefined;
+      },
+    }, "top-left");
     map.on("moveend", updatePointData);
 
 
     stopFilters = watch(tileRequestBody, () => {
-      if (props.showCountries){
+      if (showCountries.value) {
         map.refreshTiles(COUNTRY_SOURCE);
         return;
       }
@@ -462,7 +527,7 @@ onMounted(() => {
       updatePointData();
     });
 
-    stopCountries = watch(() => props.showCountries, (isVisible) => {
+    stopCountries = watch(showCountries, (isVisible) => {
       updatePointData();
       map.setLayoutProperty(COUNTRY_ID, "visibility", isVisible ? "visible" : "none");
       for (const id of [POINT_ID, HEX_ID]) {
@@ -489,18 +554,50 @@ onMounted(() => {
 
 <template>
   <div>
-    <div :id="mapId" class="w-full" :class="specimenLocation ? 'h-[50vh]' : 'h-180'" />
-    <details v-if="locations.length" class="p-2">
-      <summary>{{ t("a11y.mapLocations") }}</summary>
-      <div class="max-h-48 overflow-auto">
+    <div ref="mapWrapper" class="relative" @keydown.esc="active = !!specimenLocation">
+      <div :id="mapId" :inert="!active" class="w-full" :class="specimenLocation ? 'h-[50vh]' : 'h-180'" />
+      <button
+        v-if="!active"
+        type="button"
+        class="absolute inset-0 z-10 grid cursor-pointer touch-pan-y items-start justify-items-center pt-3 focus-visible:-outline-offset-3"
+        @click="activateMap"
+      >
+        <span class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-home-ink shadow-md">
+          {{ t("frontPage.map.activate") }}
+        </span>
+      </button>
+    </div>
+    <Teleport v-if="viewControl" :to="viewControl">
+      <UPopover :portal="false" :content="{ side: 'right', align: 'start' }">
         <button
-          v-for="[lon, lat] in locations"
-          :key="`${lon},${lat}`"
-          class="block min-h-11 px-2"
-          @click="openLocation(lon, lat, $event.currentTarget as HTMLElement)"
-        >{{ t("a11y.openLocation", { name: `${lat}, ${lon}` }) }}</button>
-      </div>
-    </details>
+          type="button"
+          :title="t('search.layout.layers')"
+          :aria-label="t('search.layout.layers')"
+          class="grid! place-items-center"
+        >
+          <UIcon name="i-lucide-layers" class="size-4" aria-hidden="true" />
+        </button>
+        <template #content>
+          <div class="w-52 space-y-3 p-3 text-sm text-default">
+            <fieldset>
+              <legend class="mb-1 font-semibold">{{ t("search.layout.baseMap") }}</legend>
+              <label v-for="base in baseMaps" :key="base.id" class="flex min-h-9 cursor-pointer items-center gap-2">
+                <input v-model="baseMap" type="radio" :name="mapId + '-base'" :value="base.id" class="accent-primary" />
+                {{ t(base.label) }}
+              </label>
+            </fieldset>
+            <fieldset class="border-t border-default pt-2">
+              <legend class="font-semibold">{{ t("search.layout.mapView") }}</legend>
+              <label v-for="view in mapViews" :key="view.label" class="flex min-h-9 cursor-pointer items-center gap-2">
+                <input v-model="showCountries" type="radio" :name="mapId + '-view'" :value="view.countries" class="accent-primary" />
+                <UIcon :name="view.icon" class="size-4" aria-hidden="true" />
+                {{ t(view.label) }}
+              </label>
+            </fieldset>
+          </div>
+        </template>
+      </UPopover>
+    </Teleport>
     <Teleport v-if="popupView" :to="popupView.target">
       <MapPointPopup
         :key="[popupView.lat, popupView.lon].join()"
