@@ -77,6 +77,11 @@ const constructQueryParams =
 
 const deconstructQueryParams = queryMixin.methods.deconstructQueryParams.bind(queryContext);
 
+const showCountries = ref(false);
+const localityCount = ref<number>();
+const countryCount = ref<number>();
+const locationCount = computed(() => showCountries.value ? countryCount.value : localityCount.value);
+
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
 const tableGalleryIndex = ref(0);
@@ -114,11 +119,17 @@ async function fetchResults() {
       size: paginateBy.value,
       from: (page.value - 1) * paginateBy.value,
       track_total_hits: true,
+      aggs: {
+        countryNames: { terms: { field: "country.keyword", size: 1000 } },
+        uniqueLocalities: { cardinality: { field: "coordinates", precision_threshold: 40000 } },
+      },
       query: searchQuery.value,
       sort: buildOpenSearchSort(sortBy.value, sortDesc.value),
     });
     responseResults.value = results.hits;
     responseResultsCount.value = results.count;
+    localityCount.value = results.localityCount;
+    countryCount.value = results.countryCount;
     resultsError.value = false;
   } catch (e) {
     resultsError.value = true;
@@ -198,24 +209,31 @@ defineExpose({ updateSearchParamDebounced });
       class="overflow-hidden"
       :ui="{ body: 'p-0 sm:p-0' }"
     >
-      <SearchMapWrapper />
-
       <SearchFiltersToolbar>
-        <h1 class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl">
-          {{ responseResultsCount.toLocaleString() }}
-          {{ $t("search.recordsFound", responseResultsCount) }}
-        </h1>
+        <div>
+          <h1 class="text-highlighted text-lg font-bold tracking-tight sm:text-3xl">
+            {{ responseResultsCount.toLocaleString() }}
+            {{ $t("search.recordsFound", responseResultsCount) }}
+          </h1>
+          <p v-if="locationCount !== undefined" class="text-sm text-muted" aria-live="polite">
+            {{ $n(locationCount) }}
+            {{ t(showCountries ? "search.uniqueCountries" : "search.uniqueLocalities", locationCount) }}
+          </p>
+        </div>
       </SearchFiltersToolbar>
 
-      <UTabs
-        v-model="tab"
-        :items="viewTabs"
-        :content="false"
-        size="sm"
-        color="neutral"
-        variant="pill"
-        :ui="{ trigger: 'min-h-11 data-[state=active]:text-white! lg:min-h-0' }"
-      />
+      <SearchMapWrapper v-model:show-countries="showCountries" />
+
+    <UTabs
+    v-model="tab"
+    :items="viewTabs"
+    :content="false"
+    size="sm"
+    class="mt-8"
+    color="neutral"
+    variant="pill"
+    :ui="{ trigger: 'min-h-11 data-[state=active]:text-white! lg:min-h-0' }"
+    />
 
       <UAlert
         v-if="resultsError"

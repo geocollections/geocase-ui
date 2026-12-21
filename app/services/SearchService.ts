@@ -1,3 +1,4 @@
+import { groupCountryCounts } from "#shared/utils/countryCounts";
 import type { OpenSearchSort } from "#shared/utils/openSearchSort";
 import { filters, type FilterField } from "@/stores/query";
 import axios from "axios";
@@ -98,13 +99,14 @@ async function fetchOpenSearch(body: OpenSearchRequest, signal?: AbortSignal) {
   if (!response.ok) throw new Error(`OpenSearch returned ${response.status}`);
   return response.json() as Promise<{
     hits: { total?: { value: number }; hits: { _id: string; _source: Record<string, unknown> }[] };
-    aggregations?: RawAggregations;
+    aggregations?: RawAggregations & { uniqueLocalities?: { value: number }; countryNames?: Buckets };
   }>;
 }
 
 export async function opensearchSearch(body: OpenSearchRequest, signal?: AbortSignal) {
   const result = await fetchOpenSearch(body, signal);
   const hits = result.hits.hits;
+  const countries = result.aggregations?.countryNames?.buckets;
   return {
     count: result.hits.total?.value ?? hits.length,
     hits: hits.map(({ _id, _source }) => {
@@ -116,6 +118,8 @@ export async function opensearchSearch(body: OpenSearchRequest, signal?: AbortSi
         : [];
       return { ..._source, id: _source.id ?? _id, images };
     }),
+    countryCount: countries && Object.keys(groupCountryCounts(countries)).length,
+    localityCount: result.aggregations?.uniqueLocalities?.value,
     aggs: result.aggregations && filterAggregations(result.aggregations),
   };
 }

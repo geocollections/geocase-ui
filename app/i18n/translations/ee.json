@@ -611,6 +611,8 @@
       }
     },
     "page": "Lehekülg",
+    "uniqueLocalities": "leiukoht | leiukohta",
+    "uniqueCountries": "riik | riiki",
     "recordsFound": "kirjet | kirje | kirjet",
     "openGallery": "Ava galerii",
     "mindatLink": "Link mindat.org lehele",

@@ -33,11 +33,15 @@ function mockSearchRows(page: Page, results: (body: SearchBody) => {
 }) {
   return page.route(searchEndpoint, (route) => {
     const body = route.request().postDataJSON();
-    if (body.aggs) return route.fallback();
+    if (body.size === 0) return route.fallback();
     const { total, docs } = results(body);
-    return route.fulfill({ json: { hits: {
-      total: { value: total }, hits: docs.map((_source) => ({ _source })),
-    } } });
+    return route.fulfill({ json: {
+      hits: { total: { value: total }, hits: docs.map((_source) => ({ _source })) },
+      aggregations: body.aggs && {
+        uniqueLocalities: body.aggs.uniqueLocalities && { value: Math.min(total, 12) },
+        countryNames: body.aggs.countryNames && { buckets: [{ key: "Estonia", doc_count: total }] },
+      },
+    } });
   });
 }
 
@@ -705,11 +709,13 @@ test("country view shows the filtered count for a selected polygon", async ({ pa
   const map = page.getByRole("region", { name: "Map", exact: true });
   await map.getByRole("button", { name: "Click to activate the map" }).click();
   const layers = map.getByRole("button", { name: "Layers", exact: true });
+  await expect(page.getByText("12 localities", { exact: true })).toBeVisible();
   await layers.click();
   await expect(map.getByRole("radio", { name: "Satellite" })).toBeChecked();
   await expect(map.getByRole("radio", { name: "Hexagons" })).toBeChecked();
   const countries = map.getByRole("radio", { name: "Countries", exact: true });
   await countries.click();
+  await expect(page.getByText("1 country", { exact: true })).toBeVisible();
   await expect(countries).toBeChecked();
   for (const [name, url] of [
     ["ArcGIS Light Gray", "**/World_Light_Gray_Base/MapServer/tile/**"],

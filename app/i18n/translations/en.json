@@ -611,6 +611,8 @@
       }
     },
     "page": "Page",
+    "uniqueLocalities": "locality | localities",
+    "uniqueCountries": "country | countries",
     "recordsFound": "records found | record found | records found",
     "openGallery": "Open gallery",
     "mindatLink": "Link to mindat.org",

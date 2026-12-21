@@ -610,6 +610,8 @@
       }
     },
     "page": "Seite",
+    "uniqueLocalities": "Fundort | Fundorte",
+    "uniqueCountries": "Land | Länder",
     "recordsFound": "Einträge gefunden | Einträge gefunden | Einträge gefunden",
     "openGallery": "Galerie öffnen",
     "mindatLink": "Link zu mindat.org",
