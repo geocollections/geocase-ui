@@ -565,6 +565,7 @@
     "copySearchLink": "Copy search link",
     "linkCopied": "Search link copied.",
     "linkCopyFailed": "Could not copy the link. Copy the address from your browser’s address bar.",
+    "missingCoords": "Records have no coordinates",
     "layout": {
       "results": "Results",
       "mapLocationSummary": "Map: {count} locations · Table: {records} records",

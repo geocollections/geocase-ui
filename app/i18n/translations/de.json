@@ -564,6 +564,7 @@
     "copySearchLink": "Suchlink kopieren",
     "linkCopied": "Suchlink kopiert.",
     "linkCopyFailed": "Der Link konnte nicht kopiert werden. Kopieren Sie die Adresse aus der Adressleiste.",
+    "missingCoords": "Die Datensätze haben keine Koordinaten",
     "layout": {
       "results": "Ergebnisse",
       "mapLocationSummary": "Karte: {count} Standorte · Tabelle: {records} Datensätze",
