@@ -311,7 +311,9 @@ test("detail returns to the search and wraps long values on narrow screens", asy
   await page.goto("/search?q=quartz");
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await page.getByRole("link", { name: "DEMO-1" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quartz");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Quartz", exact: true }),
+  ).toBeVisible();
 
   const row = page
     .getByRole("heading", { name: "Specimen details" })
@@ -709,14 +711,15 @@ test("country view shows the filtered count for a selected polygon", async ({ pa
   const map = page.getByRole("region", { name: "Map", exact: true });
   await map.getByRole("button", { name: "Click to activate the map" }).click();
   const layers = map.getByRole("button", { name: "Layers", exact: true });
-  await expect(page.getByText("12 localities", { exact: true })).toBeVisible();
+  const locationSummary = map.getByText("12 localities • 1 country", { exact: true });
+  await expect(locationSummary).toBeVisible();
   await layers.click();
   await expect(map.getByRole("radio", { name: "Satellite" })).toBeChecked();
   await expect(map.getByRole("radio", { name: "Hexagons" })).toBeChecked();
   const countries = map.getByRole("radio", { name: "Countries", exact: true });
   await countries.click();
-  await expect(page.getByText("1 country", { exact: true })).toBeVisible();
   await expect(countries).toBeChecked();
+  await expect(locationSummary).toBeVisible();
   for (const [name, url] of [
     ["ArcGIS Light Gray", "**/World_Light_Gray_Base/MapServer/tile/**"],
     ["OpenStreetMap", "https://tile.openstreetmap.org/**"],
@@ -1391,7 +1394,9 @@ for (const width of [390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/search?q=quartz');
     await page.getByRole("button", { name: "OK", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("75");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "75 records found", exact: true }),
+    ).toBeVisible();
     const rail = page.locator("#search-filters-toggle");
     const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
     await expect(rail).toBeVisible();
@@ -1450,7 +1455,11 @@ for (const width of [390, 768, 1024, 1440]) {
 }
 
 for (const width of [390, 1440]) {
-  for (const [prefix, heading, searchLabel] of [["", "Page not found", "Search collections"], ["/ee", "Lehte ei leitud", "Ava otsing"], ["/de", "Seite nicht gefunden", "Sammlungen durchsuchen"]]) {
+  for (const [prefix, heading, searchLabel, resultsHeading] of [
+    ["", "Page not found", "Search collections", "75 records found"],
+    ["/ee", "Lehte ei leitud", "Ava otsing", "75 kirjet"],
+    ["/de", "Seite nicht gefunden", "Sammlungen durchsuchen", "75 Einträge gefunden"],
+  ] as const) {
     test(`branded 404 page recovers to search in ${prefix || "English"} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(`${prefix}/this-page-does-not-exist`);
@@ -1461,7 +1470,9 @@ for (const width of [390, 1440]) {
       await page.screenshot({ path: test.info().outputPath("error-page.png"), fullPage: true });
       await page.getByRole("main").getByRole("link", { name: searchLabel, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${prefix}/search(?:\\?|$)`));
-      await expect(page.getByRole("heading", { level: 1 })).toContainText("75");
+      await expect(
+        page.getByRole("heading", { level: 1, name: resultsHeading, exact: true }),
+      ).toBeVisible();
     });
   }
 }
@@ -1478,7 +1489,9 @@ test("branded server error offers retry without exposing internal details", asyn
   await expect(page.getByText("Sensitive internal stack details", { exact: false })).toHaveCount(0);
   await page.getByRole("button", { name: "Proovi uuesti", exact: true }).click();
   await expect(page).toHaveURL(/\/ee\/search\?q=quartz/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("75");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "75 kirjet", exact: true }),
+  ).toBeVisible();
 });
 
 

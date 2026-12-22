@@ -80,7 +80,6 @@ const deconstructQueryParams = queryMixin.methods.deconstructQueryParams.bind(qu
 const showCountries = ref(false);
 const localityCount = ref<number>();
 const countryCount = ref<number>();
-const locationCount = computed(() => showCountries.value ? countryCount.value : localityCount.value);
 
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
@@ -215,14 +214,19 @@ defineExpose({ updateSearchParamDebounced });
             {{ responseResultsCount.toLocaleString() }}
             {{ $t("search.recordsFound", responseResultsCount) }}
           </h1>
-          <p v-if="locationCount !== undefined" class="text-sm text-muted" aria-live="polite">
-            {{ $n(locationCount) }}
-            {{ t(showCountries ? "search.uniqueCountries" : "search.uniqueLocalities", locationCount) }}
-          </p>
         </div>
       </SearchFiltersToolbar>
 
-      <SearchMapWrapper v-model:show-countries="showCountries" />
+      <SearchMapWrapper v-model:show-countries="showCountries" >
+        <p v-if="localityCount && countryCount" class="text-muted">
+            {{ $n(localityCount) }} {{ t('search.uniqueLocalities', localityCount) }}
+            •
+            {{ $n(countryCount) }} {{ t('search.uniqueCountries', countryCount) }}
+        </p>
+        <p v-if="localityCount === 0" class="text-red-600 text-xs">
+            {{ t('search.missingCoords') }}
+        </p>
+      </SearchMapWrapper>
 
     <UTabs
     v-model="tab"

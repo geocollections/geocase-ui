@@ -565,6 +565,7 @@
     "copySearchLink": "Kopeeri otsingu link",
     "linkCopied": "Otsingu link on kopeeritud.",
     "linkCopyFailed": "Lingi kopeerimine ebaõnnestus. Kopeeri aadress brauseri aadressiribalt.",
+    "missingCoords": "Kirjetel puuduvad koordinaadid",
     "layout": {
       "results": "Tulemused",
       "mapLocationSummary": "Kaardil {count} asukohta · tabelis {records} kirjet",

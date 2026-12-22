@@ -9,7 +9,14 @@ const toggleLabel = computed(() => t(open.value ? "search.layout.hideMap" : "sea
 
 <template>
   <section :aria-label="t('search.tab.map')">
-    <div class="flex items-center border-y border-default bg-default">
+    <div class="flex flex-col  border-y border-default bg-muted w-full">
+        <div class="pl-6 pt-2">
+            <span class="flex gap-2 items-center">
+                <UIcon name="i-lucide-map" />
+                <h1>{{t('search.tab.map')}}</h1>
+            </span>
+            <slot />
+        </div>
       <button
         type="button"
         aria-controls="search-map"
