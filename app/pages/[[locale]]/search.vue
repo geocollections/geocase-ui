@@ -80,7 +80,6 @@ const deconstructQueryParams = queryMixin.methods.deconstructQueryParams.bind(qu
 const showCountries = ref(false);
 const localityCount = ref<number>();
 const countryCount = ref<number>();
-const locationCount = computed(() => showCountries.value ? countryCount.value : localityCount.value);
 
 const tab = ref(0);
 const tableGalleryOpen = ref(false);
@@ -219,7 +218,7 @@ defineExpose({ updateSearchParamDebounced });
       </SearchFiltersToolbar>
 
       <SearchMapWrapper v-model:show-countries="showCountries" >
-        <p class="text-muted">
+        <p v-if="localityCount && countryCount" class="text-muted">
             {{ $n(localityCount) }} {{ t('search.uniqueLocalities', localityCount) }}
             •
             {{ $n(countryCount) }} {{ t('search.uniqueCountries', countryCount) }}

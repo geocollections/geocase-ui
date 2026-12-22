@@ -17,7 +17,6 @@ const toggleLabel = computed(() => t(open.value ? "search.layout.hideMap" : "sea
             </span>
             <slot />
         </div>
-
       <button
         type="button"
         aria-controls="search-map"
@@ -31,7 +30,6 @@ const toggleLabel = computed(() => t(open.value ? "search.layout.hideMap" : "sea
         <span class="text-sm font-semibold">{{ toggleLabel }}</span>
       </button>
     </div>
-
     <GeocaseMap v-model:show-countries="showCountries" v-show="open" map-id="search-map" />
   </section>
 </template>
