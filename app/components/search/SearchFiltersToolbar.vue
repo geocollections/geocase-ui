@@ -1,8 +1,4 @@
 <script setup>
-import { computed } from "vue";
-import { useSearchStore } from "@/stores/search";
-const search = useSearchStore();
-const route = useRoute();
 const { t } = useI18n();
 const toast = useToast();
 
@@ -15,23 +11,12 @@ async function copySearchLink() {
   }
 }
 
-const filterIds = computed(() => {
-  const ids = search.searchIds.filter((id) => {
-    const value = search.search[id]?.value;
-    return value != null && String(value).trim() !== "";
-  });
-  if (route.query.wkt) {
-    ids.push("wkt");
-  }
-  return ids;
-});
 </script>
 
 <template>
   <header class="flex items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
       <slot />
-      <ActiveSearchFilters v-if="filterIds.length" :filter-ids="filterIds" />
     </div>
     <UButton
       type="button"

@@ -138,7 +138,7 @@ async function fetchResults() {
 watch(
   () => route.query,
   (query) => {
-    // The toolbar, active chips and pagination still read the search store.
+    // Pagination still reads the search store.
     store.resetSearch();
     deconstructQueryParams(query);
     queryStore.resetFilters();
@@ -216,6 +216,8 @@ defineExpose({ updateSearchParamDebounced });
           </h1>
         </div>
       </SearchFiltersToolbar>
+
+      <ActiveSearchFilters />
 
       <SearchMapWrapper v-model:show-countries="showCountries" >
         <p v-if="localityCount && countryCount" class="text-muted">

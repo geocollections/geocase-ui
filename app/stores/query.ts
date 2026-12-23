@@ -1,4 +1,5 @@
-import { buildSearchQuery, checkboxFields, checkboxFilterClauses } from "#shared/utils/searchQuery";
+import { buildSearchQuery, checkboxFields } from "#shared/utils/searchQuery";
+import { computed, reactive } from "vue";
 import type { LocationQuery } from "vue-router";
 import { defineStore } from 'pinia'
 
@@ -39,8 +40,14 @@ export const filterKeys: ReadonlySet<string> = new Set([
 
 export type FilterField = (typeof filters)[number];
 
+type ActiveFilter = {
+    id: string;
+    value: string | number | boolean | string[];
+};
+
 export const useQueryStore = defineStore('query', () => {
-    const route = useRoute();
+  const route = useRoute();
+  const router = useRouter();
     const wkt = computed(() => route.query.wkt);
 
     const age = reactive<{age_min?: number; age_max?: number; age_unit: string}>({
@@ -68,18 +75,54 @@ export const useQueryStore = defineStore('query', () => {
         providercountry: new Set<string>()
     });
 
-    const hasActiveFilters = computed(() => {
-        const hasRange = age.age_min != null || age.age_max != null
-        const hasInput = Object.values(selectedInputFilters).some(
-            value => value.trim() !== ''
-        )
+    const activeFilters = computed(() => {
+        const entries: ActiveFilter[] = [];
+        for (const id of inputFilters) {
+          const value = selectedInputFilters[id];
 
-        const hasSelection = Object.values(selectedFilters).some(
-            values => values.size > 0
-        )
+          if (!value) {
+            continue;
+          }
 
-        return hasRange || hasInput || hasSelection || !!wkt.value || checkboxFilterClauses(route.query).length > 0
-    })
+          if (id === 'q') {
+            entries.push({ id: "Search", value: [value] });
+            continue;
+          }
+
+          entries.push({ id, value: [value] });
+      }
+
+        for (const id of filters) {
+            if (selectedFilters[id].size) {
+                entries.push({ id, value: [...selectedFilters[id]] });
+            }
+      }
+
+        for (const id of ["age_min", "age_max"] as const) {
+          const value = age[id];
+          if (!value) {
+              continue
+          }
+          entries.push({ id, value: [value.toString()] });
+
+      }
+
+        if (route.query["has_image"]) {
+          entries.push({id: "has_image", value: true})
+        }
+
+        if (route.query["has_map"]) {
+          entries.push({id: "has_map", value: true})
+        }
+
+        if (typeof wkt.value === "string" && wkt.value.trim()) {
+          entries.push({ id: "wkt", value: [wkt.value] });
+      }
+
+      return entries;
+    });
+
+    const hasActiveFilters = computed(() => activeFilters.value.length > 0);
 
     const resetFilters = () => {
         for (const filter of filters){
@@ -99,17 +142,24 @@ export const useQueryStore = defineStore('query', () => {
         buildSearchQuery(selectedFilters, selectedInputFilters, wkt.value, route.query)
     );
 
+    const removeFilter = async (id: string) => {
+      const query = { ...route.query };
+      delete query[id];
+      query.page = "1";
+      await router.push({ path: route.path, query, hash: route.hash });
+    }
+
     const readQueryParams = (urlQueryParams: LocationQuery) => {
         if (!urlQueryParams) {
             return;
         }
-    
+
         for (const field of filters) {
             const queryParams = urlQueryParams[field];
             if (typeof queryParams !== "string" || !queryParams) {
                 continue;
             }
-            
+
             for (const match of queryParams.matchAll(/"([^"]+)"/g)) {
                 selectedFilters[field].add(match[1]!);
             }
@@ -139,5 +189,5 @@ export const useQueryStore = defineStore('query', () => {
 
     };
 
-  return { selectedInputFilters, selectedFilters, age, wkt, searchQuery, hasActiveFilters, readQueryParams, resetFilters };
+  return { selectedInputFilters, selectedFilters, age, wkt, searchQuery, activeFilters, hasActiveFilters, removeFilter, readQueryParams, resetFilters };
 })
