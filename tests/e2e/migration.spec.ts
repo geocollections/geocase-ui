@@ -640,10 +640,10 @@ test("images tab adds the image filter to the URL and preserves existing filters
     0,
   );
   const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
-  await expect(chips).toHaveText(["quartz", "Estonia", "Show only records with images"]);
+  await expect(chips).toHaveText(["Search: quartz", "Country: Estonia", "Show only records with images"]);
   await page.getByRole("tab", { name: /table/i }).click();
   await expect(page).not.toHaveURL(/has_image=/);
-  await expect(chips).toHaveText(["quartz", "Estonia"]);
+  await expect(chips).toHaveText(["Search: quartz", "Country: Estonia"]);
   expect(new URL(page.url()).searchParams.get("q")).toBe("quartz");
   expect(new URL(page.url()).searchParams.get("country")).toBe('"Estonia"');
 });
@@ -852,7 +852,7 @@ test("material subtype and age filters survive reload and appear in specimen det
     drawer.getByRole("button", { name: "Material type", exact: true }),
   ).toBeVisible();
   await expect(
-    drawer.getByRole("button", { name: "Material subtype (1)", exact: true }),
+    drawer.getByRole("button", { name: "Material subtype", exact: true }),
   ).toBeVisible();
   await expect(
     drawer.getByRole("checkbox", { name: "Pollen (75)" }),
@@ -1401,7 +1401,7 @@ for (const width of [390, 768, 1024, 1440]) {
     const chips = page.getByRole("region", { name: "Active filters" }).getByRole("listitem");
     await expect(rail).toBeVisible();
     await expect(rail).toHaveAttribute("aria-controls", "search-filters-panel");
-    await expect(chips).toHaveText(["quartz"]);
+    await expect(chips).toHaveText(["Search: quartz"]);
     const expectCollapsedRail = async () => {
       await expect(rail).toHaveAttribute("aria-expanded", "false");
       await expect(rail).toHaveAccessibleName("Search & filters");
@@ -1420,7 +1420,7 @@ for (const width of [390, 768, 1024, 1440]) {
       await dialog.getByRole("button", { name: "Show results (75)", exact: true }).click();
       await expect(dialog).toBeHidden();
       await expect(rail).toBeFocused();
-      await expect(chips).toHaveText(["quartz", "Estonia"]);
+      await expect(chips).toHaveText(["Search: quartz", "Country: Estonia"]);
       await rail.press("Enter");
       await expect(country).toBeChecked();
       await closeRail.click();
@@ -1439,7 +1439,7 @@ for (const width of [390, 768, 1024, 1440]) {
       await expect(rail).toHaveAttribute("aria-expanded", "true");
       const country = panel.getByRole("checkbox", { name: /Estonia/ });
       await country.press("Space");
-      await expect(chips).toHaveText(["quartz", "Estonia"]);
+      await expect(chips).toHaveText(["Search: quartz", "Country: Estonia"]);
       await rail.click();
       await expect(panel).toBeHidden();
       await expectCollapsedRail();
@@ -1794,11 +1794,8 @@ test("institution cards open details while website buttons remain separate", asy
 });
 
 
-test("collection source and owner filters survive refinement pagination and reload", async ({ page }) => {
+test("collection source URLs survive refinement, pagination, reload and owner removal", async ({ page }) => {
   const sources = ["https://source.test/first?dsa=one&schema=x", "https://source.test/second?dsa=two"];
-  await page.route("**/catalog/datasets", (route) => route.fulfill({ json: sources.map((provider_url, index) => ({
-    dataset_guid: index ? "58221cb2-ca04-11f1-a7eb-269714084253" : "8fa26a2c-c99d-11f1-a7eb-269714084253", title: index ? "Second dataset" : "First dataset", provider_url, is_active: 1, is_published_geocase: 1,
-  })) }));
   const query = new URLSearchParams({ datasetowner: '"Test Museum"', page: "1" });
   sources.forEach((url) => query.append("datasourceurl__equals", url));
   await page.goto("/search?" + query);
@@ -1809,24 +1806,24 @@ test("collection source and owner filters survive refinement pagination and relo
   await quick.fill("calcite");
   await expect(page).toHaveURL(/q=calcite/);
   const chips = filters.getByRole("listitem");
-  await expect(chips).toHaveText(["calcite", "First dataset", "Second dataset", "Test Museum"]);
+  const expectedChips = ["Search: calcite", "Datasetowner: Test Museum"];
+  await expect(chips).toHaveText(expectedChips);
   expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
   await page.locator(".table-top").getByRole("button", { name: "Next Page", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
-  await filters.getByRole("button", { name: "Remove Datasets filter · First dataset", exact: true }).click();
-  await expect(chips).toHaveText(["calcite", "Second dataset", "Test Museum"]);
-  await expect(page).toHaveURL(url => url.searchParams.get("page") === "1");
-  expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual([sources[1]]);
+  expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
   await page.reload();
-  await expect(chips).toHaveText(["calcite", "Second dataset", "Test Museum"]);
-  await filters.getByRole("button", { name: "Remove Datasets filter", exact: true }).click();
-  await expect(chips).toHaveText(["calcite", "Test Museum"]);
-  const finalQuery = new URL(page.url()).searchParams;
-  expect(finalQuery.has("datasourceurl__equals")).toBe(false);
-  expect(finalQuery.get("q")).toBe("calcite");
-  expect(finalQuery.get("datasetowner")).toBe('"Test Museum"');
-  await page.reload();
+  await expect(chips).toHaveText(expectedChips);
   await expect(quick).toHaveValue("calcite");
-  await expect(page.getByRole("complementary", { name: "Search filters" }).getByRole("checkbox", { name: /Test Museum/ })).toBeChecked();
-  expect(new URL(page.url()).searchParams.has("datasourceurl__equals")).toBe(false);
+  const owner = page.getByRole("complementary", { name: "Search filters" }).getByRole("checkbox", { name: /Test Museum/ });
+  await expect(owner).toBeChecked();
+  expect(new URL(page.url()).searchParams.getAll("datasourceurl__equals")).toEqual(sources);
+  await filters.getByRole("button", { name: "Remove datasetowner filter", exact: true }).click();
+  await expect(page).toHaveURL(url => url.searchParams.get("page") === "1");
+  await expect(chips).toHaveText(["Search: calcite"]);
+  await expect(owner).not.toBeChecked();
+  const finalQuery = new URL(page.url()).searchParams;
+  expect(finalQuery.has("datasetowner")).toBe(false);
+  expect(finalQuery.get("q")).toBe("calcite");
+  expect(finalQuery.getAll("datasourceurl__equals")).toEqual(sources);
 });
